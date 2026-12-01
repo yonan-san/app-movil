@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,12 +16,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
+import com.agrosoft.app.core.di.LocalAppContainer
+import com.agrosoft.app.core.ui.asString
+import com.agrosoft.app.core.ui.components.ErrorMessage
 import com.agrosoft.app.core.ui.components.AgrosoftAuthLayout
 import com.agrosoft.app.core.ui.components.AgrosoftAvatarPicker
 import com.agrosoft.app.core.ui.components.AgrosoftBackButton
 import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftDropdownField
-import com.agrosoft.app.core.ui.components.AgrosoftInfoMessage
 import com.agrosoft.app.core.ui.components.AgrosoftPasswordField
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftTextField
@@ -32,10 +35,17 @@ import com.agrosoft.app.core.ui.theme.Green800
 @Composable
 fun RegisterScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToVerify: (email: String) -> Unit,
-    viewModel: RegisterViewModel = viewModel(),
+    onRegistered: (email: String, resendCode: Boolean) -> Unit,
+    viewModel: RegisterViewModel = viewModel(factory = RegisterViewModel.factory(LocalAppContainer.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.emailToVerify) {
+        uiState.emailToVerify?.let {
+            viewModel.onVerificationNavigationHandled()
+            onRegistered(it, uiState.resendOnVerify)
+        }
+    }
 
     RegisterContent(
         uiState = uiState,
@@ -45,13 +55,12 @@ fun RegisterScreen(
         onIdentificationChange = viewModel::onIdentificationChange,
         onPhoneChange = viewModel::onPhoneChange,
         onEmailChange = viewModel::onEmailChange,
-        onRoleChange = viewModel::onRoleChange,
         onProgramChange = viewModel::onProgramChange,
         onFichaChange = viewModel::onFichaChange,
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
         onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
-        onSubmit = { onNavigateToVerify(uiState.email) },
+        onSubmit = viewModel::onSubmit,
     )
 }
 
@@ -64,7 +73,6 @@ private fun RegisterContent(
     onIdentificationChange: (String) -> Unit,
     onPhoneChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
-    onRoleChange: (RegisterRole) -> Unit,
     onProgramChange: (RegisterProgram) -> Unit,
     onFichaChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
@@ -72,10 +80,6 @@ private fun RegisterContent(
     onTogglePasswordVisibility: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    val roleNames = mapOf(
-        RegisterRole.APPRENTICE to stringResource(R.string.register_role_apprentice),
-        RegisterRole.TECHNICIAN to stringResource(R.string.register_role_technician),
-    )
     val programNames = mapOf(
         RegisterProgram.ADSO to stringResource(R.string.register_program_adso),
         RegisterProgram.FARMERS to stringResource(R.string.register_program_farmers),
@@ -163,16 +167,6 @@ private fun RegisterContent(
         Spacer(Modifier.height(fieldGap))
 
         AgrosoftDropdownField(
-            label = stringResource(R.string.register_role_label),
-            leadingIcon = R.drawable.ic_shield,
-            options = roleNames.keys.toList(),
-            selectedOption = uiState.role,
-            optionLabel = { roleNames.getValue(it) },
-            onOptionSelected = onRoleChange,
-        )
-        Spacer(Modifier.height(fieldGap))
-
-        AgrosoftDropdownField(
             label = stringResource(R.string.register_program_label),
             placeholder = stringResource(R.string.register_program_placeholder),
             leadingIcon = R.drawable.ic_book_open,
@@ -210,15 +204,17 @@ private fun RegisterContent(
             label = stringResource(R.string.register_confirm_password_label),
             placeholder = stringResource(R.string.register_confirm_password_placeholder),
         )
-        Spacer(Modifier.height(fieldGap))
+        Spacer(Modifier.height(AgrosoftDimens.SpaceLg))
 
-        AgrosoftInfoMessage(text = stringResource(R.string.register_review_notice))
-        Spacer(Modifier.height(AgrosoftDimens.SpaceScreen))
-
+        uiState.error?.let {
+            ErrorMessage(message = it.asString())
+            Spacer(Modifier.height(AgrosoftDimens.SpaceMd))
+        }
         AgrosoftButton(
             text = stringResource(R.string.register_button),
             onClick = onSubmit,
             containerColor = Green800,
+            isLoading = uiState.isLoading,
         )
     }
 }
@@ -235,7 +231,6 @@ private fun RegisterContentPreview() {
             onIdentificationChange = {},
             onPhoneChange = {},
             onEmailChange = {},
-            onRoleChange = {},
             onProgramChange = {},
             onFichaChange = {},
             onPasswordChange = {},

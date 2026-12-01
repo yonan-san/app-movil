@@ -32,6 +32,8 @@ object AgrosoftDimens {
     val IconAction = 16.dp
     val IconBack = 14.dp
     val IconMessage = 14.dp
+    val ProgressSize = 18.dp
+    val ProgressStroke = 2.dp
 
     // Casilla de verificación
     val CheckboxSize = 14.dp

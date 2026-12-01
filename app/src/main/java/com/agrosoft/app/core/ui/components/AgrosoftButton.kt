@@ -29,7 +29,8 @@ import com.agrosoft.app.core.ui.theme.Green700
 
 /**
  * Botón principal: ancho completo. Por defecto tiene fondo verde en degradado;
- * con [containerColor] el fondo es de un solo color.
+ * con [containerColor] el fondo es de un solo color. Con [isLoading] muestra un indicador
+ * y no responde a toques.
  */
 @Composable
 fun AgrosoftButton(
@@ -39,6 +40,7 @@ fun AgrosoftButton(
     @DrawableRes trailingIcon: Int? = null,
     containerColor: Color? = null,
     enabled: Boolean = true,
+    isLoading: Boolean = false,
 ) {
     val shape = RoundedCornerShape(AgrosoftDimens.RadiusControl)
     val primary = MaterialTheme.colorScheme.primary
@@ -48,7 +50,7 @@ fun AgrosoftButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = AgrosoftDimens.TouchTarget)
-            .alpha(if (enabled) 1f else AgrosoftAlpha.Disabled)
+            .alpha(if (enabled || isLoading) 1f else AgrosoftAlpha.Disabled)
             // El color de la sombra solo se aplica desde Android 9.
             .shadow(
                 elevation = AgrosoftDimens.ButtonShadow,
@@ -64,7 +66,7 @@ fun AgrosoftButton(
                     Brush.linearGradient(listOf(Green700, primary))
                 }
             )
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled && !isLoading, role = Role.Button, onClick = onClick)
             .padding(horizontal = AgrosoftDimens.SpaceScreen),
         horizontalArrangement = Arrangement.spacedBy(
             AgrosoftDimens.SpaceSm,
@@ -72,8 +74,11 @@ fun AgrosoftButton(
         ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (isLoading) {
+            LoadingIndicator(color = onPrimary)
+        }
         Text(text = text, style = MaterialTheme.typography.titleSmall, color = onPrimary)
-        if (trailingIcon != null) {
+        if (trailingIcon != null && !isLoading) {
             Icon(
                 painter = painterResource(trailingIcon),
                 contentDescription = null,

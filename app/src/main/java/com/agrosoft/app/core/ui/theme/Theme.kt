@@ -16,6 +16,8 @@ private val AgrosoftColorScheme = lightColorScheme(
     onSurfaceVariant = Slate500,
     outline = Slate400,
     outlineVariant = Slate200,
+    error = Red700,
+    errorContainer = Red50,
 )
 
 @Composable

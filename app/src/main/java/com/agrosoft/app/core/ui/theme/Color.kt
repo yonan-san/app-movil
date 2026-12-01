@@ -22,6 +22,10 @@ val Slate400 = Color(0xFF94A3B8)
 val Slate200 = Color(0xFFE2E8F0)
 val Slate50 = Color(0xFFF8FAFC)
 
+val Red700 = Color(0xFFB91C1C)
+val Red200 = Color(0xFFFECACA)
+val Red50 = Color(0xFFFEF2F2)
+
 val White = Color(0xFFFFFFFF)
 val Transparent = Color.Transparent
 

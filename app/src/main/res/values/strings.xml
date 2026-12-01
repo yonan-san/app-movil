@@ -8,6 +8,10 @@
     <string name="password_placeholder">••••••••</string>
     <string name="password_show">Mostrar contraseña</string>
     <string name="password_hide">Ocultar contraseña</string>
+    <string name="error_email_invalid">El formato del correo no es válido.</string>
+    <string name="error_no_connection">No hay conexión a internet.</string>
+    <string name="error_server_unavailable">El servidor no está disponible. Intenta más tarde.</string>
+    <string name="error_unknown">Ocurrió un error inesperado. Intenta de nuevo.</string>
     <string name="footer_copyright">© 2026 AGROSOFT · Sistema de Gestión Agrícola</string>
 
     <!-- Inicio de sesión -->
@@ -19,6 +23,13 @@
     <string name="login_divider">o</string>
     <string name="login_no_account">¿No tienes cuenta?</string>
     <string name="login_register">Regístrate aquí</string>
+    <string name="login_error_email_required">Ingresa tu correo electrónico.</string>
+    <string name="login_error_password_required">Ingresa tu contraseña.</string>
+    <string name="login_error_credentials">Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.</string>
+    <string name="login_error_admin">El administrador usa la plataforma web</string>
+    <string name="login_error_inactive">Tu cuenta está desactivada. Comunícate con el administrador</string>
+    <string name="login_session_expired">Tu sesión venció. Inicia sesión de nuevo.</string>
+    <string name="login_notice_verified">Correo verificado. Ya puedes iniciar sesión con tu cuenta.</string>
 
     <!-- Registro -->
     <string name="register_back">Volver al inicio de sesión</string>
@@ -35,9 +46,6 @@
     <string name="register_phone_label">Teléfono</string>
     <string name="register_phone_placeholder">300 000 0000</string>
     <string name="register_email_placeholder">correo@ejemplo.com</string>
-    <string name="register_role_label">Rol solicitado</string>
-    <string name="register_role_apprentice">Aprendiz</string>
-    <string name="register_role_technician">Encargado técnico</string>
     <string name="register_program_label">Programa de formación</string>
     <string name="register_program_placeholder">Seleccionar programa</string>
     <string name="register_program_adso">Análisis y desarrollo de software</string>
@@ -47,9 +55,13 @@
     <string name="register_password_placeholder">Mín. 8 caracteres, 1 mayúscula, 1 número</string>
     <string name="register_confirm_password_label">Confirmar contraseña</string>
     <string name="register_confirm_password_placeholder">Repite la contraseña</string>
-    <!-- Pendiente de confirmar con el backend: hoy no existe aprobación de cuentas. -->
-    <string name="register_review_notice">Tu solicitud será revisada por un administrador antes de activar el acceso.</string>
     <string name="register_button">Crear cuenta</string>
+    <string name="register_error_required">Completa todos los campos obligatorios.</string>
+    <string name="register_error_ficha">El ID de ficha debe ser un número.</string>
+    <string name="register_error_password_short">La contraseña debe tener al menos 8 caracteres.</string>
+    <string name="register_error_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="register_error_email_taken">Este correo ya está registrado. Intenta iniciar sesión.</string>
+    <string name="register_error_id_taken">Esa identificación ya está registrada.</string>
 
     <!-- Verificación del correo -->
     <string name="verify_back">Volver a crear cuenta</string>
@@ -57,7 +69,10 @@
     <!-- Entre comillas para conservar el espacio final. -->
     <string name="verify_subtitle_prefix">"Enviamos un código de 6 caracteres a "</string>
     <string name="verify_subtitle_suffix">. Es de un solo uso.</string>
-    <string name="verify_expires">El código vence en 10 min</string>
+    <string name="verify_expires">El código vence en %1$s min</string>
+    <string name="verify_expired">El código venció. Solicita uno nuevo.</string>
+    <string name="verify_error_expired">El código venció. Solicita uno nuevo.</string>
+    <string name="verify_resent">Te enviamos un código nuevo. Revisa también la carpeta de spam.</string>
     <string name="verify_button">Verificar</string>
     <string name="verify_no_code">¿No recibiste el código?</string>
     <string name="verify_resend">Reenviar correo</string>
@@ -74,4 +89,10 @@
     <string name="recover_sent_subtitle_prefix">"Enviamos un enlace a "</string>
     <string name="recover_sent_subtitle_suffix">. Revisa tu bandeja de entrada y la carpeta de spam.</string>
     <string name="recover_sent_button">Volver al inicio de sesión</string>
+
+    <!-- Inicio provisional por rol -->
+    <string name="home_greeting">Hola, %1$s</string>
+    <string name="home_role_tecnico">Encargado técnico</string>
+    <string name="home_role_aprendiz">Aprendiz</string>
+    <string name="home_logout">Cerrar sesión</string>
 </resources>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,7 +20,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
+import com.agrosoft.app.core.di.LocalAppContainer
+import com.agrosoft.app.core.ui.asString
 import com.agrosoft.app.core.ui.components.AgrosoftAuthLayout
+import com.agrosoft.app.core.ui.components.AgrosoftInfoMessage
+import com.agrosoft.app.core.ui.components.ErrorMessage
 import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftCheckbox
 import com.agrosoft.app.core.ui.components.AgrosoftFooter
@@ -35,9 +40,17 @@ import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
     onNavigateToRecover: () -> Unit,
-    viewModel: LoginViewModel = viewModel(),
+    onNeedsVerification: (email: String) -> Unit,
+    viewModel: LoginViewModel = viewModel(factory = LoginViewModel.factory(LocalAppContainer.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.emailToVerify) {
+        uiState.emailToVerify?.let {
+            viewModel.onVerificationNavigationHandled()
+            onNeedsVerification(it)
+        }
+    }
 
     LoginContent(
         uiState = uiState,
@@ -47,6 +60,7 @@ fun LoginScreen(
         onRememberMeChange = viewModel::onRememberMeChange,
         onForgotPasswordClick = onNavigateToRecover,
         onRegisterClick = onNavigateToRegister,
+        onSubmit = viewModel::onSubmit,
     )
 }
 
@@ -59,6 +73,7 @@ private fun LoginContent(
     onRememberMeChange: (Boolean) -> Unit,
     onForgotPasswordClick: () -> Unit,
     onRegisterClick: () -> Unit,
+    onSubmit: () -> Unit,
 ) {
     AgrosoftAuthLayout {
         AgrosoftScreenHeader(
@@ -110,10 +125,19 @@ private fun LoginContent(
         }
         Spacer(Modifier.height(AgrosoftDimens.SpaceXs))
 
+        uiState.notice?.let {
+            AgrosoftInfoMessage(text = it.asString())
+            Spacer(Modifier.height(AgrosoftDimens.SpaceMd))
+        }
+        uiState.error?.let {
+            ErrorMessage(message = it.asString())
+            Spacer(Modifier.height(AgrosoftDimens.SpaceMd))
+        }
         AgrosoftButton(
             text = stringResource(R.string.login_button),
-            onClick = {}, // Sin acción hasta conectar el backend.
+            onClick = onSubmit,
             trailingIcon = R.drawable.ic_chevron_right,
+            isLoading = uiState.isLoading,
         )
         Spacer(Modifier.height(AgrosoftDimens.SpaceLg))
 
@@ -144,6 +168,7 @@ private fun LoginContentPreview() {
             onRememberMeChange = {},
             onForgotPasswordClick = {},
             onRegisterClick = {},
+            onSubmit = {},
         )
     }
 }

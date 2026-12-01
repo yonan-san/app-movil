@@ -33,17 +33,31 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Sesión:** no hay refresh token. Al vencer el JWT se pide iniciar sesión de nuevo, **sin borrar los datos pendientes de sincronizar**.
 - **Permisos:** se cargan con `GET /permisos/mios` al iniciar sesión y se guardan en **Room**. Las pantallas y los botones dependen de ellos.
 - **Recuperar contraseña:** la app solo solicita el correo (`POST /auth/forgot-password`). El cambio se hace en la web, desde el enlace. La app no usa `/auth/reset-password` ni necesita deep link.
-- **Registro y verificación:** solo está hecha la **interfaz** (`feature/auth/register/` y `feature/auth/verify/`), sin validaciones ni backend. Pendientes de decisión del equipo:
-  - **Rol solicitado:** el registro tiene el selector "Rol solicitado" (Aprendiz por defecto, o Encargado técnico). Es un rol **solicitado**: la móvil lo envía en `rol` (`APRENDIZ` / `ENCARGADO_TECNICO`, enum `RolNombre`; el Administrador no se puede pedir) y **el administrador decide**. Hoy el backend no lo aplica así: asigna directamente el rol elegido al verificar el correo. Pendiente de confirmar con el backend cómo se aprueba o se cambia el rol solicitado.
-  - **Aviso del registro** ("Tu solicitud será revisada por un administrador antes de activar el acceso"): se muestra igual que el diseño porque lo quiere el equipo, pero está **pendiente de confirmar con el backend**: hoy no existe aprobación de cuentas (ver sección 4); al verificar el código la cuenta queda activa.
-  - El código vence en **10 min** (backend), no en 4 como el prototipo; el texto es fijo, sin cuenta regresiva.
+- **Registro:** solo para **Aprendiz**. `feature/auth/register/` no tiene selector de rol y siempre envía `rol = APRENDIZ` (`REGISTER_ROLE` en `data/auth/AuthRepository.kt`). El Encargado técnico **no se registra**: el administrador le crea la cuenta (web) y entra con esas credenciales.
+- **Flujo de verificación (replica la web, `pages/Login.tsx` y `VerifyEmailForm.tsx`):**
+  1. Registro → `POST /auth/register` (201, sin token; la cuenta queda `pendiente`) → pantalla del código (`verify`).
+  2. Código de 6 caracteres → `POST /auth/verificar-correo` → **vuelve al Login** con el aviso verde "Correo verificado. Ya puedes iniciar sesión con tu cuenta." **No entra directo**: el backend no devuelve token al verificar.
+  3. "Reenviar correo" → `POST /auth/reenviar-codigo`: vacía el código, reinicia la cuenta regresiva de 10 min y avisa; los errores (429 a los 60 s) muestran el mensaje del servidor.
+  4. Cuenta regresiva real de 10 min (decisión del plan); el botón se deshabilita al vencer.
+  5. Login sin verificar (401 "Debes verificar tu correo…"): **a diferencia de la web** (que muestra "Correo o contraseña incorrectos"), la móvil lleva a la pantalla del código y pide un código nuevo. Se reconoce por el texto del mensaje (`UNVERIFIED_MARKER`); si el backend lo cambia, hay que actualizarlo (hay prueba unitaria).
+  6. Registro con 503 (el correo no salió): la cuenta quedó creada; se abre la verificación pidiendo un código nuevo.
+- **Errores del registro:** 409 → "Este correo ya está registrado…" (o "Esa identificación…" si el mensaje la menciona). La identificación es única en la base, pero `verificacion-correo.service.ts` no lo comprueba: un duplicado probablemente llega como 500 ("servidor no disponible"). Sin verificar con una llamada real.
+- **Autenticación conectada** (`data/auth/`, `data/permisos/`, `core/network/`, `core/session/`, `core/di/`):
+  - Retrofit + OkHttp + kotlinx.serialization; URL base por `BuildConfig.API_BASE_URL` (`http://10.0.2.2:3000/` en debug).
+  - Login: `email.trim().lowercase()`. Con el token se llama a `GET /permisos/mios` **antes de guardarlo**; si `rol` es `ADMINISTRADOR` o `null` no se guarda nada y se muestra "El administrador usa la plataforma web". Un 403 en `/permisos/mios` o un 401 "inactiva" muestra "Tu cuenta está desactivada. Comunícate con el administrador".
+  - Token cifrado con Android Keystore (AES-GCM) en DataStore; usuario en DataStore; permisos en Room (`permisos`).
+  - Sesión vigente (lee `exp` del JWT, 24 h) abre directo en el inicio **sin internet**. Token vencido → Login con "Tu sesión venció" y se borra solo la sesión. Cerrar sesión borra token y permisos; los datos pendientes de sincronizar (aún no existen) nunca se tocan.
+  - Revalidación (`GET /permisos/mios`) al abrir la app, al volver al primer plano y al recuperar red: 403 → cierra por desactivación; rol Administrador → cierra; 401 → vencida; sin red → no hace nada.
+  - Inicio por rol: `feature/home/tecnico/` y `feature/home/aprendiz/` (provisionales: nombre, rol y "Cerrar sesión").
+  - Errores: sin conexión, servidor no disponible (timeout 15 s o 5xx), mensaje del servidor en 4xx. El registro de errores técnicos va al Logcat con la etiqueta `Agrosoft`.
+- **Android 17 (debug):** con `targetSdk` 37, hablar con `10.0.2.2` exige el permiso `ACCESS_LOCAL_NETWORK` (en `app/src/debug/AndroidManifest.xml`); `MainActivity` lo pide al abrir solo en debug. Sin él, las llamadas fallan con `SocketTimeoutException` y la app muestra "El servidor no está disponible".
 - **Recuperar contraseña (interfaz):** `feature/auth/recover/` pide el correo y `feature/auth/recover/sent/` confirma. El diseño no tiene pantalla de contraseña nueva, de acuerdo con la decisión anterior.
 
 ## Notas Android
 
 - El permiso `INTERNET` está en el manifest principal.
 - HTTP en claro: permitido **solo en debug y solo hacia `10.0.2.2`** (`app/src/debug/AndroidManifest.xml` y `app/src/debug/res/xml/network_security_config.xml`). No usar `usesCleartextTraffic="true"`.
-- Hay navegación (`core/navigation/AppNavHost.kt`) y ViewModel para Compose. Todavía no hay dependencias de red, Room ni almacenamiento seguro.
+- Hay navegación (`core/navigation/AppNavHost.kt`), red (Retrofit), Room y sesión cifrada. Sin Hilt: las dependencias salen de `core/di/AppContainer.kt`.
 - En un teléfono físico `10.0.2.2` no funciona.
 
 ---
@@ -186,7 +200,7 @@ Ninguno tiene `*.eliminar`, `sensores.gestionar` ni `fitosanitario.aprobar`.
 
 ## 4. "Pendiente de aprobación"
 
-**No existe aprobación de cuentas.** `estado = "pendiente"` significa solo **correo sin verificar**: al verificar el código la cuenta pasa a `activo` con el rol elegido, incluido Técnico. No crear una pantalla "esperando aprobación"; sí la de verificación de código. El selector de la web se llama "Rol solicitado", pero el backend lo asigna directamente.
+**No existe aprobación de cuentas.** `estado = "pendiente"` significa solo **correo sin verificar**: al verificar el código la cuenta pasa a `activo` con el rol elegido, incluido Técnico. No crear una pantalla "esperando aprobación"; sí la de verificación de código. El selector de la web se llama "Rol solicitado", pero el backend lo asigna directamente. La móvil no ofrece ese selector: siempre registra Aprendiz (el backend igualmente acepta `ENCARGADO_TECNICO` en `rol`; ver hallazgo 2).
 
 El Administrador no asigna el rol como paso de alta. Puede:
 - Cambiarlo después: `PATCH /usuarios/:id` con `{ "rol": "ENCARGADO_TECNICO" | "APRENDIZ" }` (también `estado`: `activo` o `inactivo`, `programaFormacion`, `idFicha`). Un Aprendiz requiere `programaFormacion`.

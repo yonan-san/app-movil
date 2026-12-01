@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +16,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
+import com.agrosoft.app.core.di.LocalAppContainer
+import com.agrosoft.app.core.ui.asString
+import com.agrosoft.app.core.ui.components.ErrorMessage
 import com.agrosoft.app.core.ui.components.AgrosoftAuthLayout
 import com.agrosoft.app.core.ui.components.AgrosoftBackButton
 import com.agrosoft.app.core.ui.components.AgrosoftButton
@@ -28,15 +32,22 @@ import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 fun RecoverScreen(
     onNavigateBack: () -> Unit,
     onEmailSent: (email: String) -> Unit,
-    viewModel: RecoverViewModel = viewModel(),
+    viewModel: RecoverViewModel = viewModel(factory = RecoverViewModel.factory(LocalAppContainer.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.sentToEmail) {
+        uiState.sentToEmail?.let {
+            viewModel.onSentHandled()
+            onEmailSent(it)
+        }
+    }
 
     RecoverContent(
         uiState = uiState,
         onBackClick = onNavigateBack,
         onEmailChange = viewModel::onEmailChange,
-        onSubmit = { onEmailSent(uiState.email) },
+        onSubmit = viewModel::onSubmit,
     )
 }
 
@@ -75,9 +86,14 @@ private fun RecoverContent(
         )
         Spacer(Modifier.height(AgrosoftDimens.SpaceLg))
 
+        uiState.error?.let {
+            ErrorMessage(message = it.asString())
+            Spacer(Modifier.height(AgrosoftDimens.SpaceMd))
+        }
         AgrosoftButton(
             text = stringResource(R.string.recover_button),
             onClick = onSubmit,
+            isLoading = uiState.isLoading,
         )
         Spacer(Modifier.height(AgrosoftDimens.SpaceXl))
 
