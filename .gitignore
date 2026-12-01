@@ -1,0 +1,36 @@
+# Gradle y salidas de compilación
+.gradle/
+build/
+/captures
+.externalNativeBuild/
+.cxx/
+
+# Kotlin
+.kotlin/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# Configuración local (ruta del SDK)
+local.properties
+
+# Artefactos generados
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Firma y secretos: nunca versionar
+*.jks
+*.keystore
+keystore.properties
+.env
+
+# Registros y volcados
+*.log
+*.hprof
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
