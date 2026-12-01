@@ -10,7 +10,7 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 ## Reglas de la app (obligatorias)
 
 - Todo el código en **Kotlin** con **Jetpack Compose** y arquitectura **MVVM**.
-- Solo roles **Técnico** (`ENCARGADO_TECNICO`) y **Aprendiz** (`APRENDIZ`). El Administrador usa solo la web: si inicia sesión en la móvil, **mostrar un mensaje y no dejarlo entrar** (no guardar el token; si `rol` es `ADMINISTRADOR` o `null`, no navegar). Aplicar la misma comprobación al restaurar una sesión, usando `GET /permisos/mios`, que devuelve `rol`.
+- Solo roles **Técnico** (`ENCARGADO_TECNICO`) y **Aprendiz** (`APRENDIZ`). En la interfaz de la móvil se muestran como **"Encargado técnico"** y **"Aprendiz"**. El Administrador usa solo la web: si inicia sesión en la móvil, **mostrar un mensaje y no dejarlo entrar** (no guardar el token; si `rol` es `ADMINISTRADOR` o `null`, no navegar). Aplicar la misma comprobación al restaurar una sesión, usando `GET /permisos/mios`, que devuelve `rol`.
 - Los diseños salen de **Figma** (se pasa un enlace por pantalla).
 - URL base en el emulador: `http://10.0.2.2:3000`. `main.ts` usa `PORT` o 3000, y el `.env` actual no define `PORT`.
 
@@ -19,6 +19,7 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - `feature/auth/login/` contiene `LoginScreen.kt`, `LoginViewModel.kt` y `LoginUiState.kt`.
 - `feature/auth/register/` contiene `RegisterScreen.kt`, `RegisterViewModel.kt` y `RegisterUiState.kt`.
 - `feature/auth/recover/` contiene `RecoverScreen.kt`, `RecoverViewModel.kt` y `RecoverUiState.kt`.
+- Cada paso de un flujo va en su propia carpeta con el mismo patrón: `feature/auth/recover/sent/` ("Correo enviado") y `feature/auth/verify/` (código de verificación).
 - **Nunca** mezclar dos pantallas en un mismo archivo.
 - Cada módulo nuevo va en su propia carpeta dentro de `feature/` con el mismo patrón.
 - Lo compartido va en `core/` y la conexión con el backend en `data/<modulo>/`.
@@ -32,13 +33,17 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Sesión:** no hay refresh token. Al vencer el JWT se pide iniciar sesión de nuevo, **sin borrar los datos pendientes de sincronizar**.
 - **Permisos:** se cargan con `GET /permisos/mios` al iniciar sesión y se guardan en **Room**. Las pantallas y los botones dependen de ellos.
 - **Recuperar contraseña:** la app solo solicita el correo (`POST /auth/forgot-password`). El cambio se hace en la web, desde el enlace. La app no usa `/auth/reset-password` ni necesita deep link.
-- **Registro y verificación: NO implementarlos todavía.** El equipo aún debe decidir quién asigna el rol. Cuando se hagan, la verificación va en `feature/auth/verify/` (`VerifyScreen.kt`, `VerifyViewModel.kt`, `VerifyUiState.kt`).
+- **Registro y verificación:** solo está hecha la **interfaz** (`feature/auth/register/` y `feature/auth/verify/`), sin validaciones ni backend. Pendientes de decisión del equipo:
+  - **Rol solicitado:** el registro tiene el selector "Rol solicitado" (Aprendiz por defecto, o Encargado técnico). Es un rol **solicitado**: la móvil lo envía en `rol` (`APRENDIZ` / `ENCARGADO_TECNICO`, enum `RolNombre`; el Administrador no se puede pedir) y **el administrador decide**. Hoy el backend no lo aplica así: asigna directamente el rol elegido al verificar el correo. Pendiente de confirmar con el backend cómo se aprueba o se cambia el rol solicitado.
+  - **Aviso del registro** ("Tu solicitud será revisada por un administrador antes de activar el acceso"): se muestra igual que el diseño porque lo quiere el equipo, pero está **pendiente de confirmar con el backend**: hoy no existe aprobación de cuentas (ver sección 4); al verificar el código la cuenta queda activa.
+  - El código vence en **10 min** (backend), no en 4 como el prototipo; el texto es fijo, sin cuenta regresiva.
+- **Recuperar contraseña (interfaz):** `feature/auth/recover/` pide el correo y `feature/auth/recover/sent/` confirma. El diseño no tiene pantalla de contraseña nueva, de acuerdo con la decisión anterior.
 
 ## Notas Android
 
 - El permiso `INTERNET` está en el manifest principal.
 - HTTP en claro: permitido **solo en debug y solo hacia `10.0.2.2`** (`app/src/debug/AndroidManifest.xml` y `app/src/debug/res/xml/network_security_config.xml`). No usar `usesCleartextTraffic="true"`.
-- Todavía no hay dependencias de red, navegación, ViewModel para Compose ni almacenamiento seguro. El proyecto es la plantilla inicial.
+- Hay navegación (`core/navigation/AppNavHost.kt`) y ViewModel para Compose. Todavía no hay dependencias de red, Room ni almacenamiento seguro.
 - En un teléfono físico `10.0.2.2` no funciona.
 
 ---

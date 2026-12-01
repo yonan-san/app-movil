@@ -16,21 +16,29 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import com.agrosoft.app.core.ui.theme.AgrosoftAlpha
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.Green700
 
-/** Botón principal: ancho completo y fondo verde en degradado. */
+/**
+ * Botón principal: ancho completo. Por defecto tiene fondo verde en degradado;
+ * con [containerColor] el fondo es de un solo color.
+ */
 @Composable
 fun AgrosoftButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     @DrawableRes trailingIcon: Int? = null,
+    containerColor: Color? = null,
+    enabled: Boolean = true,
 ) {
     val shape = RoundedCornerShape(AgrosoftDimens.RadiusControl)
     val primary = MaterialTheme.colorScheme.primary
@@ -40,6 +48,7 @@ fun AgrosoftButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = AgrosoftDimens.TouchTarget)
+            .alpha(if (enabled) 1f else AgrosoftAlpha.Disabled)
             // El color de la sombra solo se aplica desde Android 9.
             .shadow(
                 elevation = AgrosoftDimens.ButtonShadow,
@@ -48,8 +57,14 @@ fun AgrosoftButton(
                 spotColor = primary,
             )
             .clip(shape)
-            .background(Brush.linearGradient(listOf(Green700, primary)))
-            .clickable(role = Role.Button, onClick = onClick)
+            .background(
+                if (containerColor != null) {
+                    Brush.linearGradient(listOf(containerColor, containerColor))
+                } else {
+                    Brush.linearGradient(listOf(Green700, primary))
+                }
+            )
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = AgrosoftDimens.SpaceScreen),
         horizontalArrangement = Arrangement.spacedBy(
             AgrosoftDimens.SpaceSm,

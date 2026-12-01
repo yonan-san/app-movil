@@ -21,18 +21,23 @@ import com.agrosoft.app.R
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.Slate400
 
-/** [AgrosoftTextField] para contraseñas, con botón para mostrarlas u ocultarlas. */
+/**
+ * [AgrosoftTextField] para contraseñas. Con [onToggleVisibility] muestra el botón para
+ * mostrarlas u ocultarlas; sin él (null) no hay botón y la contraseña queda oculta.
+ */
 @Composable
 fun AgrosoftPasswordField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String,
-    isPasswordVisible: Boolean,
-    onToggleVisibility: () -> Unit,
     modifier: Modifier = Modifier,
+    isPasswordVisible: Boolean = false,
+    onToggleVisibility: (() -> Unit)? = null,
     imeAction: ImeAction = ImeAction.Done,
 ) {
+    val showPassword = isPasswordVisible && onToggleVisibility != null
+
     AgrosoftTextField(
         value = value,
         onValueChange = onValueChange,
@@ -46,29 +51,31 @@ fun AgrosoftPasswordField(
             keyboardType = KeyboardType.Password,
             imeAction = imeAction,
         ),
-        visualTransformation = if (isPasswordVisible) {
+        visualTransformation = if (showPassword) {
             VisualTransformation.None
         } else {
             PasswordVisualTransformation()
         },
-        trailingContent = {
-            Box(
-                modifier = Modifier
-                    .size(AgrosoftDimens.TouchTarget)
-                    .clickable(role = Role.Button, onClick = onToggleVisibility)
-                    .padding(end = AgrosoftDimens.SpaceMd),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (isPasswordVisible) R.drawable.ic_eye_off else R.drawable.ic_eye
-                    ),
-                    contentDescription = stringResource(
-                        if (isPasswordVisible) R.string.password_hide else R.string.password_show
-                    ),
-                    tint = Slate400,
-                    modifier = Modifier.size(AgrosoftDimens.IconAction),
-                )
+        trailingContent = onToggleVisibility?.let { toggle ->
+            {
+                Box(
+                    modifier = Modifier
+                        .size(AgrosoftDimens.TouchTarget)
+                        .clickable(role = Role.Button, onClick = toggle)
+                        .padding(end = AgrosoftDimens.SpaceMd),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (isPasswordVisible) R.drawable.ic_eye_off else R.drawable.ic_eye
+                        ),
+                        contentDescription = stringResource(
+                            if (isPasswordVisible) R.string.password_hide else R.string.password_show
+                        ),
+                        tint = Slate400,
+                        modifier = Modifier.size(AgrosoftDimens.IconAction),
+                    )
+                }
             }
         },
     )

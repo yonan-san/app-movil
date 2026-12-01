@@ -30,10 +30,34 @@ object AgrosoftDimens {
     // Iconos
     val IconField = 15.dp
     val IconAction = 16.dp
+    val IconBack = 14.dp
+    val IconMessage = 14.dp
 
     // Casilla de verificación
     val CheckboxSize = 14.dp
     val CheckboxIcon = 11.dp
 
     val ButtonShadow = 6.dp
+
+    // Tarjeta y avisos
+    val RadiusCard = 20.dp
+    val RadiusMessage = 8.dp
+    val SpaceMessageVertical = 10.dp
+
+    // Foto de perfil
+    val AvatarSize = 58.dp
+    val AvatarHintWidth = 112.dp
+    val AvatarDash = 4.dp
+
+    // Insignia con icono (verificación y "Correo enviado")
+    val BadgeSize = 64.dp
+    val BadgeIcon = 30.dp
+
+    // Campos
+    const val PlaceholderMaxLines = 2
+
+    // Código de verificación
+    val CodeBoxHeight = 54.dp
+    val CodeBoxSpacing = 9.dp
+    val RadiusCodeBox = 10.dp
 }

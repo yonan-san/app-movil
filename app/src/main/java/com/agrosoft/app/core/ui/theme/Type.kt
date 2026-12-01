@@ -1,10 +1,14 @@
 package com.agrosoft.app.core.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.agrosoft.app.R
@@ -44,12 +48,19 @@ val AgrosoftTypography = Typography(
         lineHeight = 1.5.em,
         letterSpacing = (-0.01).em,
     ),
+    // Código de verificación.
+    titleLarge = TextStyle(
+        fontFamily = Outfit,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 20.sp,
+        lineHeight = 1.2.em,
+    ),
     // Subtítulo y texto escrito en los campos.
     bodyLarge = inter(14),
     // Textos secundarios.
     bodyMedium = inter(13),
-    // Pie de página.
-    bodySmall = inter(11),
+    // Textos de apoyo, avisos y separadores.
+    bodySmall = inter(12),
     // Enlaces destacados.
     labelLarge = inter(13, FontWeight.Bold),
     // Enlaces.
@@ -57,3 +68,17 @@ val AgrosoftTypography = Typography(
     // Etiqueta de los campos y separadores.
     labelSmall = inter(12, FontWeight.SemiBold),
 )
+
+/** Estilo del dato destacado dentro de una frase, por ejemplo el correo. */
+val EmphasisSpanStyle = SpanStyle(fontWeight = FontWeight.Bold, color = Slate700)
+
+/** Frase con [emphasis] destacado entre [prefix] y [suffix]. */
+fun emphasizedText(prefix: String, emphasis: String, suffix: String): AnnotatedString =
+    buildAnnotatedString {
+        append(prefix)
+        withStyle(EmphasisSpanStyle) { append(emphasis) }
+        append(suffix)
+    }
+
+/** Pie de página: más pequeño que el resto de textos de apoyo. */
+val FooterTextStyle = inter(11)
