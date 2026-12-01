@@ -22,6 +22,10 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Nunca** mezclar dos pantallas en un mismo archivo.
 - Cada módulo nuevo va en su propia carpeta dentro de `feature/` con el mismo patrón.
 - Lo compartido va en `core/` y la conexión con el backend en `data/<modulo>/`.
+- Los elementos de interfaz que se repiten van en `core/ui/components/`, cada uno en su propio archivo: por ejemplo `AgrosoftTextField.kt`, `AgrosoftPasswordField.kt`, `AgrosoftButton.kt`, `AgrosoftLogo.kt`, `AgrosoftTopBar.kt`, `ErrorMessage.kt`, `LoadingIndicator.kt`.
+- Las pantallas (`LoginScreen`, `RecoverScreen`, etc.) **solo combinan** esos componentes; no definen sus propios campos o botones.
+- Antes de crear un componente nuevo, revisar si ya existe uno que sirva.
+- Colores, tipografías y tamaños salen **siempre** del tema en `core/ui/theme/`, nunca escritos a mano.
 
 ## Decisiones del proyecto
 

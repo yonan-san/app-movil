@@ -1,0 +1,39 @@
+package com.agrosoft.app.core.ui.theme
+
+import androidx.compose.ui.unit.dp
+
+/** Tamaños del diseño. Los componentes y las pantallas no escriben valores sueltos. */
+object AgrosoftDimens {
+    // Espacios
+    val SpaceXxs = 4.dp
+    val SpaceXs = 6.dp
+    val SpaceSm = 8.dp
+    val SpaceMd = 12.dp
+    val SpaceField = 14.dp
+    val SpaceScreen = 16.dp
+    val SpaceLg = 20.dp
+    val SpaceVertical = 24.dp
+    val SpaceXl = 28.dp
+    val SpaceXxl = 32.dp
+
+    /** Alto mínimo táctil de Android: campos, botones y enlaces. */
+    val TouchTarget = 48.dp
+
+    val ContentMaxWidth = 440.dp
+
+    // Bordes y esquinas
+    val BorderThin = 1.dp
+    val BorderField = 1.5.dp
+    val RadiusSm = 3.dp
+    val RadiusControl = 9.dp
+
+    // Iconos
+    val IconField = 15.dp
+    val IconAction = 16.dp
+
+    // Casilla de verificación
+    val CheckboxSize = 14.dp
+    val CheckboxIcon = 11.dp
+
+    val ButtonShadow = 6.dp
+}
