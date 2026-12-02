@@ -95,4 +95,23 @@
     <string name="home_role_tecnico">Encargado técnico</string>
     <string name="home_role_aprendiz">Aprendiz</string>
     <string name="home_logout">Cerrar sesión</string>
+
+    <!-- Estructura del Encargado técnico -->
+    <string name="main_nav_label">Navegación principal</string>
+    <string name="main_tab_home">Inicio</string>
+    <string name="main_tab_territory">Territorio</string>
+    <string name="main_tab_notifications">Notificaciones</string>
+    <string name="main_logout_description">Cerrar sesión</string>
+    <string name="main_user_line">%1$s · %2$s</string>
+    <string name="sync_pending_one">1 registro pendiente de sincronizar</string>
+    <string name="sync_pending_many">%1$d registros pendientes de sincronizar</string>
+    <string name="sync_offline">Sin conexión</string>
+    <string name="sync_offline_pending">Sin conexión · %1$s</string>
+    <string name="home_tecnico_subtitle">Resumen del día</string>
+    <string name="home_tecnico_empty">Aquí verás el resumen de tu trabajo de campo.</string>
+    <string name="territory_title">Territorio</string>
+    <string name="territory_subtitle">Unidades productivas, lotes y cultivos</string>
+    <string name="notifications_title">Notificaciones</string>
+    <string name="notifications_subtitle">Avisos de tu trabajo en Agrosoft</string>
+    <string name="module_coming_soon">Este módulo se está construyendo.</string>
 </resources>

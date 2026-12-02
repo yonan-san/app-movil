@@ -26,7 +26,7 @@ import com.agrosoft.app.feature.auth.recover.sent.RecoverSentScreen
 import com.agrosoft.app.feature.auth.register.RegisterScreen
 import com.agrosoft.app.feature.auth.verify.VerifyScreen
 import com.agrosoft.app.feature.home.aprendiz.AprendizHomeScreen
-import com.agrosoft.app.feature.home.tecnico.TecnicoHomeScreen
+import com.agrosoft.app.feature.main.tecnico.TecnicoMainScreen
 
 object AppRoutes {
     /** Nombre del argumento con el correo que viaja entre pantallas. */
@@ -123,7 +123,7 @@ fun AppNavHost() {
                 onBackToLogin = { navController.popBackStack(AppRoutes.LOGIN, inclusive = false) },
             )
         }
-        composable(AppRoutes.HOME_TECNICO) { TecnicoHomeScreen() }
+        composable(AppRoutes.HOME_TECNICO) { TecnicoMainScreen() }
         composable(AppRoutes.HOME_APRENDIZ) { AprendizHomeScreen() }
     }
 

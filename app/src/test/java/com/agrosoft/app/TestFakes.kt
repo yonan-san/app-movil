@@ -29,6 +29,7 @@ class FakeSessionStore(var stored: StoredSession? = null) : SessionStore {
 }
 
 class FakePermisosStore : PermisosStore {
+    override fun observe() = kotlinx.coroutines.flow.flowOf(keys)
     var keys: List<String> = emptyList()
     override suspend fun replace(keys: List<String>) { this.keys = keys }
     override suspend fun keys() = keys
@@ -73,7 +74,7 @@ class AuthFixture(online: Boolean = true) {
     val sessionStore = FakeSessionStore()
     val session = SessionManager(sessionStore)
     private var onlineFlag = online
-    val repository = AuthRepository(authApi, permisosApi, permisosStore, session, ApiCaller { onlineFlag })
+    val repository = AuthRepository(authApi, permisosApi, permisosStore, session, ApiCaller(isOnline = { onlineFlag }))
 
     fun goOffline() { onlineFlag = false }
 }

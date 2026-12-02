@@ -1,0 +1,71 @@
+package com.agrosoft.app.feature.main.tecnico
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.agrosoft.app.core.di.AppContainer
+import com.agrosoft.app.core.network.ConnectivityMonitor
+import com.agrosoft.app.core.permissions.UserPermissions
+import com.agrosoft.app.core.session.SessionManager
+import com.agrosoft.app.core.session.SessionState
+import com.agrosoft.app.core.sync.OutboxRepository
+import com.agrosoft.app.data.auth.AuthRepository
+import com.agrosoft.app.data.permisos.PermisosStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Estructura común del técnico: permisos, conexión, pendientes por sincronizar y cierre de sesión. */
+class TecnicoMainViewModel(
+    sessionManager: SessionManager,
+    permisosStore: PermisosStore,
+    connectivity: ConnectivityMonitor,
+    outbox: OutboxRepository,
+    private val authRepository: AuthRepository,
+) : ViewModel() {
+
+    private val loggingOut = MutableStateFlow(false)
+
+    val uiState: StateFlow<TecnicoMainUiState> = combine(
+        permisosStore.observe(),
+        connectivity.online,
+        outbox.pendingCount,
+        loggingOut,
+    ) { keys, online, pending, isLoggingOut ->
+        TecnicoMainUiState(
+            name = (sessionManager.state.value as? SessionState.LoggedIn)?.user?.fullName.orEmpty(),
+            permissions = UserPermissions(keys.toSet()),
+            isOffline = !online,
+            pendingCount = pending,
+            isLoggingOut = isLoggingOut,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TecnicoMainUiState())
+
+    fun onLogout() {
+        if (loggingOut.value) return
+        loggingOut.update { true }
+        // Al cerrar la sesión, la navegación vuelve sola al Login. Los pendientes se conservan.
+        viewModelScope.launch { authRepository.logout() }
+    }
+
+    companion object {
+        private const val STOP_TIMEOUT_MS = 5_000L
+
+        fun factory(container: AppContainer) = viewModelFactory {
+            initializer {
+                TecnicoMainViewModel(
+                    sessionManager = container.sessionManager,
+                    permisosStore = container.permisosStore,
+                    connectivity = container.connectivity,
+                    outbox = container.outbox,
+                    authRepository = container.authRepository,
+                )
+            }
+        }
+    }
+}

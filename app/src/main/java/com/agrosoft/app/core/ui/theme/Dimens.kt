@@ -62,4 +62,16 @@ object AgrosoftDimens {
     val CodeBoxHeight = 54.dp
     val CodeBoxSpacing = 9.dp
     val RadiusCodeBox = 10.dp
+
+    // Barra superior y barra de sincronización
+    val TopBarMinHeight = 68.dp
+    val TopBarActionSize = 44.dp
+    val IconTopBar = 20.dp
+    val SyncBarMinHeight = 38.dp
+    val IconSyncBar = 16.dp
+
+    // Barra inferior
+    val BottomBarHeight = 68.dp
+    val IconBottomBar = 21.dp
+    val RadiusTab = 10.dp
 }

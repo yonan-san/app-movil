@@ -48,6 +48,13 @@ val AgrosoftTypography = Typography(
         lineHeight = 1.5.em,
         letterSpacing = (-0.01).em,
     ),
+    // Nombre de la app en la barra superior.
+    titleMedium = TextStyle(
+        fontFamily = Outfit,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 17.sp,
+        lineHeight = 1.1.em,
+    ),
     // Código de verificación.
     titleLarge = TextStyle(
         fontFamily = Outfit,

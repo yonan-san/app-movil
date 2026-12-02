@@ -2,46 +2,87 @@ package com.agrosoft.app.core.di
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.Network
 import android.util.Log
-import android.net.NetworkCapabilities
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.room.Room
 import com.agrosoft.app.BuildConfig
+import com.agrosoft.app.core.database.AppDatabase
+import com.agrosoft.app.core.network.AndroidConnectivityMonitor
 import com.agrosoft.app.core.network.ApiCaller
 import com.agrosoft.app.core.network.ApiClient
+import com.agrosoft.app.core.network.ConnectivityMonitor
 import com.agrosoft.app.core.session.DataStoreSessionStore
 import com.agrosoft.app.core.session.KeystoreTokenCipher
+import com.agrosoft.app.core.session.LogoutReason
 import com.agrosoft.app.core.session.SessionManager
+import com.agrosoft.app.core.session.SessionState
+import com.agrosoft.app.core.sync.OutboxRepository
+import com.agrosoft.app.core.sync.SyncEngine
+import com.agrosoft.app.core.sync.SyncHandler
+import com.agrosoft.app.core.sync.SyncResult
+import com.agrosoft.app.core.sync.SyncScheduler
+import com.agrosoft.app.core.sync.WorkManagerSyncScheduler
 import com.agrosoft.app.data.auth.AuthApi
 import com.agrosoft.app.data.auth.AuthRepository
-import com.agrosoft.app.data.permisos.AppDatabase
 import com.agrosoft.app.data.permisos.PermisosApi
+import com.agrosoft.app.data.permisos.PermisosStore
 import com.agrosoft.app.data.permisos.RoomPermisosStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /** Crea y comparte las dependencias de la app (sin librería de inyección por ahora). */
 class AppContainer(context: Context) {
 
     private val appContext = context.applicationContext
-    private val connectivity = appContext.getSystemService(ConnectivityManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val connectivity: ConnectivityMonitor =
+        AndroidConnectivityMonitor(appContext.getSystemService(ConnectivityManager::class.java))
 
     val sessionManager = SessionManager(DataStoreSessionStore(appContext, KeystoreTokenCipher()))
 
-    private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db").build()
+    private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db")
+        .addMigrations(AppDatabase.MIGRATION_1_2)
+        .build()
     private val apiClient = ApiClient(BuildConfig.API_BASE_URL) { sessionManager.token }
+
+    val permisosStore: PermisosStore = RoomPermisosStore(database.permisosDao())
 
     val authRepository = AuthRepository(
         authApi = apiClient.create<AuthApi>(),
         permisosApi = apiClient.create<PermisosApi>(),
-        permisosStore = RoomPermisosStore(database.permisosDao()),
+        permisosStore = permisosStore,
         session = sessionManager,
-        caller = ApiCaller(::isOnline) { Log.w(TAG, "Fallo de red", it) },
+        caller = ApiCaller(connectivity::isOnline) { Log.w(TAG, "Fallo de red", it) },
     )
+
+    // --- Sincronización: cola de pendientes, enviada por WorkManager cuando hay red ---
+
+    private val syncScheduler: SyncScheduler = WorkManagerSyncScheduler(appContext)
+
+    /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */
+    private val syncHandlers: List<SyncHandler> = emptyList()
+
+    private val syncEngine = SyncEngine(database.outboxDao(), syncHandlers)
+
+    val outbox = OutboxRepository(database.outboxDao(), sessionManager, syncScheduler)
+
+    /** Envía la cola del usuario con la sesión abierta. Lo llama el [com.agrosoft.app.core.sync.SyncWorker]. */
+    suspend fun syncOutbox(): SyncResult {
+        val user = (sessionManager.state.value as? SessionState.LoggedIn)?.user ?: return SyncResult.DONE
+        val result = syncEngine.run(user.id)
+        // Token vencido: se pide iniciar sesión de nuevo y los pendientes se conservan.
+        if (result == SyncResult.UNAUTHORIZED) sessionManager.close(LogoutReason.EXPIRED)
+        return result
+    }
 
     init {
         // Primero se lee la sesión guardada y después se comprueba con el servidor (si hay red).
@@ -49,12 +90,22 @@ class AppContainer(context: Context) {
             sessionManager.restore()
             authRepository.revalidateSession()
         }
-        // Al recuperar la conexión se comprueba que la cuenta siga activa.
-        connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                scope.launch { authRepository.revalidateSession() }
+        // Al recuperar la conexión se comprueba que la cuenta siga activa y se envían los pendientes.
+        connectivity.online
+            .drop(1)
+            .filter { it }
+            .onEach {
+                authRepository.revalidateSession()
+                syncScheduler.requestSync()
             }
-        })
+            .launchIn(scope)
+        // Al abrir sesión (o restaurarla) se retoman los pendientes de ese usuario.
+        sessionManager.state
+            .map { (it as? SessionState.LoggedIn)?.user?.id }
+            .distinctUntilChanged()
+            .filter { it != null }
+            .onEach { syncScheduler.requestSync() }
+            .launchIn(scope)
     }
 
     private companion object {
@@ -64,11 +115,6 @@ class AppContainer(context: Context) {
     /** Se llama cuando la app vuelve al primer plano. */
     fun revalidateSession() {
         scope.launch { authRepository.revalidateSession() }
-    }
-
-    private fun isOnline(): Boolean {
-        val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 }
 

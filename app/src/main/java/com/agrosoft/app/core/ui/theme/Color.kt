@@ -26,6 +26,13 @@ val Red700 = Color(0xFFB91C1C)
 val Red200 = Color(0xFFFECACA)
 val Red50 = Color(0xFFFEF2F2)
 
+val Amber50 = Color(0xFFFFFBEB)
+val Amber300 = Color(0xFFFCD34D)
+val Amber800 = Color(0xFF92400E)
+
+/** Fondo de la pestaña seleccionada en la barra inferior. */
+val Mint100 = Color(0xFFE3F6EA)
+
 val White = Color(0xFFFFFFFF)
 val Transparent = Color.Transparent
 

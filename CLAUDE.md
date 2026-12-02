@@ -53,6 +53,28 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Android 17 (debug):** con `targetSdk` 37, hablar con `10.0.2.2` exige el permiso `ACCESS_LOCAL_NETWORK` (en `app/src/debug/AndroidManifest.xml`); `MainActivity` lo pide al abrir solo en debug. Sin él, las llamadas fallan con `SocketTimeoutException` y la app muestra "El servidor no está disponible".
 - **Recuperar contraseña (interfaz):** `feature/auth/recover/` pide el correo y `feature/auth/recover/sent/` confirma. El diseño no tiene pantalla de contraseña nueva, de acuerdo con la decisión anterior.
 
+## Decisiones: Encargado técnico y offline (aprobadas)
+
+- **Diseño de referencia:** Figma Make `DZZsf0U1NpSciuwlvSFCh1` (archivo `src/agrosoft/MobileFieldClient.tsx`). Las herramientas de capturas de Figma no sirven con Make: el código se lee con `get_design_context` (nodo `0:1`) y los recursos `file://figma/make/source/...`.
+- **Navegación del técnico (según Figma):** barra superior verde (AGROSOFT, "nombre · Encargado técnico", botón cerrar sesión), aviso ámbar de sincronización y barra inferior de **3 pestañas**: Inicio, Territorio, Notificaciones. Ventas, actividades y contingencias se abren **dentro del cultivo** (Territorio → unidad → cultivo), no como pestañas. Cada pestaña sale de un permiso (`TecnicoTab`); una pestaña sin permiso ni se muestra ni se registra en la navegación.
+- **Pendientes por usuario:** la cola (`outbox`) guarda `userId`. Nadie ve ni envía los pendientes de otra cuenta; cerrar sesión o vencer el token **no los borra**.
+- **Territorio:** ver sin internet. **Crear y editar unidades, lotes, sublotes y cultivos solo con internet** (primera versión). Finalizar o reabrir un cultivo también requiere red.
+- **Trabajo de campo sin internet:** registrar actividades, observaciones/contingencias y evidencias (cola de pendientes).
+- **Ventas sin internet:** se registran y quedan pendientes; **no hay factura ni QR hasta sincronizar**.
+- **Fuera de la primera versión:** Reportes y Sensores.
+- **Orden de construcción:** 0 base offline y navegación (hecho) → Territorio (solo lectura) → Actividades y evidencias → Fitosanitario → Inventario → Producción → Wiki → Ventas → Notificaciones → Perfil.
+
+### Base offline (`core/`)
+
+- `core/database/AppDatabase.kt`: Room único (v2: `permisos` y `outbox`). Cada cambio de esquema lleva su `Migration`.
+- `core/sync/`: `OutboxEntity`/`OutboxDao` (cola), `OutboxRepository.enqueue(...)` (los módulos guardan aquí lo que hacen sin red), `SyncHandler` (un manejador por módulo, se registra en `AppContainer.syncHandlers`), `SyncEngine` (envía en orden; sin red o 5xx se detiene; un 4xx queda en `ERROR`; 401 detiene y pide iniciar sesión conservando todo), `SyncWorker` + `WorkManagerSyncScheduler` (trabajo único `outbox-sync`, exige red, reintento exponencial).
+- Se pide sincronizar al guardar un pendiente, al abrir o restaurar sesión y al recuperar la red.
+- `core/network/ConnectivityMonitor.kt`: estado de la conexión como `Flow`.
+- `core/permissions/UserPermissions.kt`: claves (`Permiso`) y comprobación `can(...)`; sin permisos cargados no se concede ninguno. `PermisosStore.observe()` emite los cambios.
+- Componentes: `AgrosoftTopBar`, `AgrosoftSyncBar` (solo se ve sin conexión o con pendientes), `AgrosoftBottomBar`.
+- **Riesgos conocidos del backend:** no hay clave de idempotencia ni parámetro `since`; un POST reintentado puede duplicar el registro (cada manejador debe comprobar antes de reintentar) y la actualización de datos es por carga completa. Los IDs los asigna el servidor: lo creado sin red usa un id local negativo hasta sincronizar.
+- Pendiente: pantalla "Pendientes" (ver, reintentar con `retryFailed()` y descartar) y logo en la barra superior (el diseño usa una imagen del SENA).
+
 ## Notas Android
 
 - El permiso `INTERNET` está en el manifest principal.
