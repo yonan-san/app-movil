@@ -44,7 +44,16 @@ class TecnicoMainViewModel(
             pendingCount = pending,
             isLoggingOut = isLoggingOut,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TecnicoMainUiState())
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        // La sesión ya está en memoria: el nombre se ve desde el primer cuadro, sin esperar a Room.
+        TecnicoMainUiState(
+            name = (sessionManager.state.value as? SessionState.LoggedIn)?.user?.fullName.orEmpty(),
+            permissions = UserPermissions(permisosStore.current.toSet()),
+            isOffline = !connectivity.isOnline(),
+        ),
+    )
 
     fun onLogout() {
         if (loggingOut.value) return

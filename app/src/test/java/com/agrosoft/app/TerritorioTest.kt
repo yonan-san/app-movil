@@ -226,3 +226,28 @@ class TerritorioTest {
         assertEquals(listOf(7L), ids)
     }
 }
+
+class PermisosStoreCacheTest {
+    private class FakePermisosDao : com.agrosoft.app.data.permisos.PermisosDao {
+        var rows = listOf("territorio.ver")
+        override suspend fun keys() = rows
+        override fun observeKeys() = kotlinx.coroutines.flow.flowOf(rows)
+        override suspend fun deleteAll() { rows = emptyList() }
+        override suspend fun insertAll(items: List<com.agrosoft.app.data.permisos.PermisoEntity>) { rows = items.map { it.clave } }
+    }
+
+    @Test
+    fun `los permisos leídos quedan en memoria para dibujar sin esperar a Room`() = runTest {
+        val store = com.agrosoft.app.data.permisos.RoomPermisosStore(FakePermisosDao())
+        assertEquals(emptyList<String>(), store.current) // antes de la primera lectura
+
+        store.keys()
+        assertEquals(listOf("territorio.ver"), store.current)
+
+        store.replace(listOf("a.ver", "b.ver"))
+        assertEquals(listOf("a.ver", "b.ver"), store.current)
+
+        store.clear()
+        assertEquals(emptyList<String>(), store.current)
+    }
+}

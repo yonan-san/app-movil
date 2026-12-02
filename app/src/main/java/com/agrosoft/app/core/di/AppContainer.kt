@@ -97,17 +97,25 @@ class AppContainer(context: Context) {
     }
 
     init {
-        // Primero se lee la sesión guardada y después se comprueba con el servidor (si hay red).
+        // Offline-first: la sesión guardada y la base de datos se preparan en paralelo, sin tocar la red,
+        // para que la pantalla abra al instante con lo guardado.
+        scope.launch(Dispatchers.IO) {
+            // Room abre la base la primera vez que alguien la consulta; hacerlo aquí evita esa espera en pantalla.
+            database.openHelper.writableDatabase
+            // Deja los permisos en memoria para que la barra de pestañas se dibuje completa en el primer cuadro.
+            permisosStore.keys()
+        }
         scope.launch {
             sessionManager.restore()
-            authRepository.revalidateSession()
+            // La revalidación con el servidor va en segundo plano y solo si hay red.
+            revalidateIfOnline()
         }
         // Al recuperar la conexión se comprueba que la cuenta siga activa y se envían los pendientes.
         connectivity.online
             .drop(1)
             .filter { it }
             .onEach {
-                authRepository.revalidateSession()
+                revalidateIfOnline()
                 syncScheduler.requestSync()
             }
             .launchIn(scope)
@@ -126,7 +134,12 @@ class AppContainer(context: Context) {
 
     /** Se llama cuando la app vuelve al primer plano. */
     fun revalidateSession() {
-        scope.launch { authRepository.revalidateSession() }
+        scope.launch { revalidateIfOnline() }
+    }
+
+    /** Sin red no hay nada que comprobar: la sesión guardada sigue abierta y no se espera al servidor. */
+    private suspend fun revalidateIfOnline() {
+        if (connectivity.isOnline()) authRepository.revalidateSession()
     }
 }
 

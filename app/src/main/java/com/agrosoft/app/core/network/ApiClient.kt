@@ -17,8 +17,9 @@ val AgrosoftJson = Json {
 class ApiClient(baseUrl: String, tokenProvider: () -> String?) {
 
     private val okHttp = OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(IO_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .writeTimeout(IO_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             val request = chain.request()
             // No pisar el encabezado cuando una llamada trae su propio token (login).
@@ -41,6 +42,8 @@ class ApiClient(baseUrl: String, tokenProvider: () -> String?) {
     inline fun <reified T> create(): T = retrofit.create(T::class.java)
 
     private companion object {
-        const val TIMEOUT_SECONDS = 15L
+        // Cortos: sin buena señal es mejor fallar pronto y mostrar lo guardado que dejar esperando.
+        const val CONNECT_TIMEOUT_SECONDS = 5L
+        const val IO_TIMEOUT_SECONDS = 10L
     }
 }

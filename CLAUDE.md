@@ -43,13 +43,13 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
   6. Registro con 503 (el correo no salió): la cuenta quedó creada; se abre la verificación pidiendo un código nuevo.
 - **Errores del registro:** 409 → "Este correo ya está registrado…" (o "Esa identificación…" si el mensaje la menciona). La identificación es única en la base, pero `verificacion-correo.service.ts` no lo comprueba: un duplicado probablemente llega como 500 ("servidor no disponible"). Sin verificar con una llamada real.
 - **Autenticación conectada** (`data/auth/`, `data/permisos/`, `core/network/`, `core/session/`, `core/di/`):
-  - Retrofit + OkHttp + kotlinx.serialization; URL base por `BuildConfig.API_BASE_URL` (`http://10.0.2.2:3000/` en debug).
+  - Retrofit + OkHttp (tiempos de espera cortos: conexión 5 s, lectura y escritura 10 s) + kotlinx.serialization; URL base por `BuildConfig.API_BASE_URL` (`http://10.0.2.2:3000/` en debug).
   - Login: `email.trim().lowercase()`. Con el token se llama a `GET /permisos/mios` **antes de guardarlo**; si `rol` es `ADMINISTRADOR` o `null` no se guarda nada y se muestra "El administrador usa la plataforma web". Un 403 en `/permisos/mios` o un 401 "inactiva" muestra "Tu cuenta está desactivada. Comunícate con el administrador".
   - Token cifrado con Android Keystore (AES-GCM) en DataStore; usuario en DataStore; permisos en Room (`permisos`).
   - Sesión vigente (lee `exp` del JWT, 24 h) abre directo en el inicio **sin internet**. Token vencido → Login con "Tu sesión venció" y se borra solo la sesión. Cerrar sesión borra token y permisos; los datos pendientes de sincronizar (aún no existen) nunca se tocan.
   - Revalidación (`GET /permisos/mios`) al abrir la app, al volver al primer plano y al recuperar red: 403 → cierra por desactivación; rol Administrador → cierra; 401 → vencida; sin red → no hace nada.
   - Inicio por rol: `feature/home/tecnico/` y `feature/home/aprendiz/` (provisionales: nombre, rol y "Cerrar sesión").
-  - Errores: sin conexión, servidor no disponible (timeout 15 s o 5xx), mensaje del servidor en 4xx. El registro de errores técnicos va al Logcat con la etiqueta `Agrosoft`.
+  - Errores: sin conexión, servidor no disponible (tiempo de espera o 5xx), mensaje del servidor en 4xx. El registro de errores técnicos va al Logcat con la etiqueta `Agrosoft`.
 - **Android 17 (debug):** con `targetSdk` 37, hablar con `10.0.2.2` exige el permiso `ACCESS_LOCAL_NETWORK` (en `app/src/debug/AndroidManifest.xml`); `MainActivity` lo pide al abrir solo en debug. Sin él, las llamadas fallan con `SocketTimeoutException` y la app muestra "El servidor no está disponible".
 - **Recuperar contraseña (interfaz):** `feature/auth/recover/` pide el correo y `feature/auth/recover/sent/` confirma. El diseño no tiene pantalla de contraseña nueva, de acuerdo con la decisión anterior.
 
@@ -72,7 +72,7 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Reutilizable por otros roles:** `territorioGraph(...)` registra las pantallas solo si hay `territorio.ver`, sin mirar el rol. El Aprendiz solo tendrá que llamarla en su navegación.
 - **Pendiente:** pestaña **Mapa** del diseño (polígonos de lotes y sublotes y sensores); ventas, actividades y contingencias dentro del cultivo (módulos posteriores); actualizar con "tirar para refrescar".
 - **Datos de prueba** en la base local del backend: ver `docs/datos-de-prueba-territorio.md`.
-- **Observación (sin resolver, anterior a este módulo):** en el emulador, al abrir la app **sin conexión** (modo avión) la estructura del técnico tarda ~20-25 s en mostrar nombre y pestañas (coincide con el intento de revalidar la sesión, que espera ~15 s). Después funciona con normalidad. Conviene investigarlo en `TecnicoMainViewModel` / `AppContainer`.
+- **Arranque sin conexión (corregido):** al abrir la app se leen en paralelo la sesión guardada y la base de datos (Room se abre de antemano y los permisos quedan en memoria con `PermisosStore.current`), así que la estructura del técnico se dibuja completa (nombre, pestañas y aviso "Sin conexión") en el primer cuadro. La revalidación con el servidor corre en segundo plano y **solo si `ConnectivityMonitor.isOnline()`** (`AppContainer.revalidateIfOnline`). La medición en el emulador depende de su lentitud general: una app del sistema como Ajustes tarda ~5 s en abrir; la debug sin precompilar, ~14 s, y con el código precompilado (`cmd package compile -m speed -f`), ~6-7 s. Un perfil de arranque (baseline profile) en la versión release es el siguiente paso si hace falta bajar más.
 
 ### Base offline (`core/`)
 
