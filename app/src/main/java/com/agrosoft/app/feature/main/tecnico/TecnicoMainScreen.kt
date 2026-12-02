@@ -30,6 +30,8 @@ import com.agrosoft.app.feature.actividades.ActividadesRoutes
 import com.agrosoft.app.feature.fitosanitario.FitosanitarioRoutes
 import com.agrosoft.app.feature.fitosanitario.fitosanitarioGraph
 import com.agrosoft.app.feature.actividades.actividadesGraph
+import com.agrosoft.app.feature.territorio.cultivo.CropSectionLinks
+import com.agrosoft.app.feature.territorio.cultivo.SectionLink
 import com.agrosoft.app.feature.territorio.territorioGraph
 
 /**
@@ -65,7 +67,7 @@ private fun TecnicoMainContent(
                     actionDescription = stringResource(R.string.main_logout_description),
                     onActionClick = onLogoutClick,
                 )
-                AgrosoftSyncBar(isOffline = uiState.isOffline, pendingCount = uiState.pendingCount)
+                AgrosoftSyncBar(pendingCount = uiState.pendingCount)
             }
         },
         bottomBar = {
@@ -98,18 +100,22 @@ private fun TecnicoMainContent(
             territorioGraph(
                 navController = navController,
                 permissions = uiState.permissions,
-                // Las actividades se abren dentro del cultivo y solo con `actividades.ver`.
-                onOpenActivities = if (uiState.permissions.can(Permiso.ACTIVIDADES_VER)) {
-                    { cropId -> navController.navigate(ActividadesRoutes.list(cropId)) }
-                } else {
-                    null
-                },
-                // Las contingencias también se abren dentro del cultivo y solo con `fitosanitario.ver`.
-                onOpenContingencies = if (uiState.permissions.can(Permiso.FITOSANITARIO_VER)) {
-                    { cropId -> navController.navigate(FitosanitarioRoutes.list(cropId)) }
-                } else {
-                    null
-                },
+                // Ventas, actividades y contingencias se eligen dentro del cultivo, cada una con su permiso.
+                cropSections = CropSectionLinks(
+                    showSales = uiState.permissions.can(Permiso.VENTAS_VER),
+                    activities = SectionLink(
+                        onOpen = { id: Long -> navController.navigate(ActividadesRoutes.detail(id)) },
+                        onCreate = { cropId: Long -> navController.navigate(ActividadesRoutes.create(cropId)) }
+                            .takeIf { uiState.permissions.can(Permiso.ACTIVIDADES_CREAR) },
+                    ).takeIf { uiState.permissions.can(Permiso.ACTIVIDADES_VER) },
+                    contingencies = SectionLink(
+                        // Quien registra (técnico) no abre detalle: en el diseño solo la consulta lo abre.
+                        onOpen = { id: Long -> navController.navigate(FitosanitarioRoutes.detail(id)) }
+                            .takeIf { !uiState.permissions.can(Permiso.FITOSANITARIO_CREAR) },
+                        onCreate = { cropId: Long -> navController.navigate(FitosanitarioRoutes.create(cropId)) }
+                            .takeIf { uiState.permissions.can(Permiso.FITOSANITARIO_CREAR) },
+                    ).takeIf { uiState.permissions.can(Permiso.FITOSANITARIO_VER) },
+                ),
             )
             actividadesGraph(navController, uiState.permissions)
             fitosanitarioGraph(navController, uiState.permissions)
@@ -123,7 +129,7 @@ private fun TecnicoMainContent(
 private fun TecnicoMainContentPreview() {
     AgrosoftTheme {
         TecnicoMainContent(
-            uiState = TecnicoMainUiState(name = "Carlos Prueba", isOffline = true, pendingCount = 2),
+            uiState = TecnicoMainUiState(name = "Carlos Prueba", pendingCount = 2),
             onLogoutClick = {},
         )
     }

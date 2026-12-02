@@ -75,7 +75,7 @@ private fun ContingenciaDetalleContent(
             item == null -> item { AgrosoftEmptyState(stringResource(R.string.contingency_not_found)) }
             else -> {
                 item {
-                    AgrosoftScreenHeader(title = item.epa, subtitle = stringResource(R.string.contingency_detail_subtitle))
+                    AgrosoftScreenHeader(compact = true, title = item.epa, subtitle = stringResource(R.string.contingency_detail_subtitle))
                 }
                 item {
                     AgrosoftCard {

@@ -12,6 +12,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,7 +24,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
-import com.agrosoft.app.core.ui.components.AgrosoftBackButton
+import com.agrosoft.app.core.ui.components.AgrosoftImagePlaceholder
+import com.agrosoft.app.core.ui.components.AgrosoftMetricCard
+import com.agrosoft.app.core.ui.components.AgrosoftOutlinedBackButton
+import com.agrosoft.app.core.ui.components.AgrosoftTabs
 import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftDatum
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
@@ -31,10 +37,9 @@ import com.agrosoft.app.core.ui.components.LoadingIndicator
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.core.ui.theme.Green700
+import com.agrosoft.app.core.ui.theme.Green800
 import com.agrosoft.app.core.ui.theme.Slate900
 import com.agrosoft.app.data.territorio.CultivoResumen
-import com.agrosoft.app.data.territorio.LoteResumen
-import com.agrosoft.app.data.territorio.SubloteResumen
 import com.agrosoft.app.data.territorio.UnidadDetalle
 import com.agrosoft.app.data.territorio.UnidadResumen
 import com.agrosoft.app.feature.territorio.CultivoCard
@@ -64,12 +69,13 @@ private fun UnidadContent(
     onOpenCrop: (Long) -> Unit,
 ) {
     val detail = uiState.detail
+    var tab by rememberSaveable { mutableStateOf(UnitTab.CROPS) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(AgrosoftDimens.SpaceScreen),
         verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd),
     ) {
-        item { AgrosoftBackButton(text = stringResource(R.string.territory_back), onClick = onBack) }
+        item { AgrosoftOutlinedBackButton(text = stringResource(R.string.territory_back), onClick = onBack) }
         when {
             uiState.isLoading -> item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -80,33 +86,56 @@ private fun UnidadContent(
             else -> {
                 item { UnitHeader(detail.unidad) }
                 item {
-                    AgrosoftScreenHeader(
-                        title = stringResource(R.string.unit_crops_title),
-                        subtitle = stringResource(R.string.unit_crops_subtitle),
-                    )
-                }
-                if (detail.cultivos.isEmpty()) {
-                    item { AgrosoftEmptyState(stringResource(R.string.unit_crops_empty)) }
-                } else {
-                    items(detail.cultivos, key = { "cultivo-${it.id}" }) { crop ->
-                        CultivoCard(crop = crop, onOpen = { onOpenCrop(crop.id) })
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm)) {
+                        AgrosoftMetricCard(
+                            label = stringResource(R.string.territory_active_crops),
+                            value = detail.unidad.cultivosActivos.toString(),
+                            modifier = Modifier.weight(1f),
+                        )
+                        AgrosoftMetricCard(
+                            label = stringResource(R.string.territory_total_area),
+                            value = formatHectares(detail.unidad.areaHa),
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
                 item {
-                    AgrosoftScreenHeader(
-                        title = stringResource(R.string.unit_lots_title),
-                        subtitle = stringResource(R.string.unit_lots_subtitle),
+                    AgrosoftTabs(
+                        options = listOf(
+                            UnitTab.CROPS to stringResource(R.string.unit_tab_crops),
+                            UnitTab.MAP to stringResource(R.string.unit_tab_map),
+                        ),
+                        selected = tab,
+                        onSelect = { tab = it },
                     )
                 }
-                if (detail.lotes.isEmpty()) {
-                    item { AgrosoftEmptyState(stringResource(R.string.unit_lots_empty)) }
+                if (tab == UnitTab.CROPS) {
+                    item {
+                        AgrosoftScreenHeader(
+                compact = true,
+                            title = stringResource(R.string.unit_crops_title),
+                            subtitle = stringResource(R.string.unit_crops_subtitle),
+                        )
+                    }
+                    if (detail.cultivos.isEmpty()) {
+                        item { AgrosoftEmptyState(stringResource(R.string.unit_crops_empty)) }
+                    } else {
+                        items(detail.cultivos, key = { "cultivo-${it.id}" }) { crop ->
+                            CultivoCard(crop = crop, onOpen = { onOpenCrop(crop.id) })
+                        }
+                    }
                 } else {
-                    items(detail.lotes, key = { "lote-${it.id}" }) { lot -> LotCard(lot) }
+                    // El mapa del diseño aún no existe: marcador simple hasta construirlo.
+                    item {
+                        AgrosoftImagePlaceholder(icon = R.drawable.ic_map_pinned, fullyRounded = true)
+                    }
                 }
             }
         }
     }
 }
+
+private enum class UnitTab { CROPS, MAP }
 
 @Composable
 private fun UnitHeader(unit: UnidadResumen) {
@@ -123,8 +152,8 @@ private fun UnitHeader(unit: UnidadResumen) {
         ) {
             Text(
                 text = unit.nombre,
-                style = MaterialTheme.typography.headlineMedium,
-                color = Slate900,
+                style = MaterialTheme.typography.headlineSmall,
+                color = Green800,
                 modifier = Modifier.weight(1f),
             )
             AgrosoftStatusChip(label = statusLabel(unit.estado), tone = statusTone(unit.estado))
@@ -144,81 +173,6 @@ private fun UnitHeader(unit: UnidadResumen) {
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
-            AgrosoftDatum(
-                label = stringResource(R.string.territory_active_crops),
-                value = unit.cultivosActivos.toString(),
-                modifier = Modifier.weight(1f),
-            )
-            AgrosoftDatum(
-                label = stringResource(R.string.territory_total_area),
-                value = formatHectares(unit.areaHa),
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun LotCard(lot: LoteResumen) {
-    AgrosoftCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm),
-        ) {
-            Text(
-                text = lot.nombre,
-                style = MaterialTheme.typography.titleSmall,
-                color = Slate900,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = formatHectares(lot.areaHa),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (lot.sublotes.isEmpty()) {
-            Text(
-                text = stringResource(R.string.unit_sublots_none),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            lot.sublotes.forEach { sublot ->
-                Text(
-                    text = stringResource(R.string.unit_lot_line, sublot.nombre, formatHectares(sublot.areaHa)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true, widthDp = 360, heightDp = 800)
-@Composable
-private fun UnidadContentPreview() {
-    val unit = UnidadResumen(1, "Pancoger", "Alimentos esenciales para la finca.", "activa", "Laura Gómez", 2, 1.82, 1, 2)
-    AgrosoftTheme {
-        UnidadContent(
-            uiState = UnidadUiState(
-                isLoading = false,
-                detail = UnidadDetalle(
-                    unidad = unit,
-                    lotes = listOf(
-                        LoteResumen(1, "Lote 1", 1.2, listOf(SubloteResumen(1, "Sublote 1A", 0.6), SubloteResumen(2, "Sublote 1B", 0.6))),
-                    ),
-                    cultivos = listOf(
-                        CultivoResumen(1, "Fríjol", "Leguminosa", "activo", "", "Pancoger", "Lote 1 · Sublote 1A", "2026-09-01", null, "Laura Gómez", 150000.0),
-                    ),
-                ),
-            ),
-            onBack = {},
-            onOpenCrop = {},
         )
     }
 }

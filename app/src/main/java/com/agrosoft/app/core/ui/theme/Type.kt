@@ -55,6 +55,13 @@ val AgrosoftTypography = Typography(
         fontSize = 17.sp,
         lineHeight = 1.1.em,
     ),
+    // Título de las pantallas del Encargado técnico (24 sp en el diseño).
+    headlineSmall = TextStyle(
+        fontFamily = Outfit,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 24.sp,
+        lineHeight = 1.2.em,
+    ),
     // Código de verificación.
     titleLarge = TextStyle(
         fontFamily = Outfit,
@@ -74,6 +81,14 @@ val AgrosoftTypography = Typography(
     labelMedium = inter(13, FontWeight.SemiBold),
     // Etiqueta de los campos y separadores.
     labelSmall = inter(12, FontWeight.SemiBold),
+)
+
+/** Etiqueta de las tarjetas de sección del cultivo (10 sp en el diseño). */
+val SectionCardLabelStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 10.sp,
+    lineHeight = 1.2.em,
 )
 
 /** Estilo del dato destacado dentro de una frase, por ejemplo el correo. */

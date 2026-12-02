@@ -8,7 +8,5 @@ data class ContingenciasUiState(
     val items: List<ContingenciaResumen> = emptyList(),
     /** Primera carga: no hay nada guardado y se está descargando. */
     val isLoading: Boolean = true,
-    val lastUpdated: Long? = null,
-    val isOffline: Boolean = false,
     val error: UiText? = null,
 )

@@ -32,7 +32,7 @@ import com.agrosoft.app.core.ui.asString
 import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftContextCard
 import com.agrosoft.app.core.ui.components.AgrosoftDropdownField
-import com.agrosoft.app.core.ui.components.AgrosoftInfoMessage
+import com.agrosoft.app.core.ui.components.AgrosoftOutlinedButton
 import com.agrosoft.app.core.ui.components.AgrosoftPhoto
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftTextField
@@ -40,7 +40,9 @@ import com.agrosoft.app.core.ui.components.AgrosoftTextLink
 import com.agrosoft.app.core.ui.components.ErrorMessage
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
+import com.agrosoft.app.core.ui.theme.Slate200
 import com.agrosoft.app.core.ui.theme.Slate500
+import com.agrosoft.app.core.ui.theme.Slate600
 import com.agrosoft.app.data.fitosanitario.EstadoContingencia
 import com.agrosoft.app.data.fitosanitario.Gravedad
 import com.agrosoft.app.data.fitosanitario.MAX_FOTOS_CONTINGENCIA
@@ -118,6 +120,7 @@ private fun ContingenciaFormularioContent(
     ) {
         item {
             AgrosoftScreenHeader(
+                compact = true,
                 title = stringResource(R.string.contingencies_new),
                 subtitle = stringResource(R.string.contingency_form_subtitle),
             )
@@ -213,15 +216,15 @@ private fun ContingenciaFormularioContent(
                 )
             }
         }
-        item { AgrosoftInfoMessage(stringResource(R.string.contingency_offline_hint)) }
         uiState.error?.let { error -> item { ErrorMessage(error.asString()) } }
         item {
             // "Cancelar" y "Guardar contingencia" en una fila, con la proporción del diseño (1 a 1,35).
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm)) {
-                AgrosoftButton(
+                AgrosoftOutlinedButton(
                     text = stringResource(R.string.action_cancel),
                     onClick = onCancel,
-                    containerColor = Slate500,
+                    contentColor = Slate600,
+                    borderColor = Slate200,
                     modifier = Modifier.weight(1f),
                 )
                 AgrosoftButton(

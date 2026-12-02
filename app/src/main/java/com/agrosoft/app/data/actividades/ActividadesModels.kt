@@ -20,7 +20,7 @@ object ActividadEstado {
  * Tipos de la web. El backend acepta cualquier texto; "Riego" del diseño no está en la lista de la web
  * y por eso no se ofrece.
  */
-val TIPOS_ACTIVIDAD = listOf("Mantenimiento", "Monitoreo", "Fertilización", "Siembra", "Cosecha")
+val TIPOS_ACTIVIDAD = listOf("Siembra", "Riego", "Fertilización", "Monitoreo", "Cosecha")
 
 @Serializable
 data class ResponsableActividad(

@@ -41,6 +41,7 @@ private fun TecnicoHomeContent(uiState: TecnicoHomeUiState) {
         verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceLg),
     ) {
         AgrosoftScreenHeader(
+                compact = true,
             title = stringResource(R.string.home_greeting, uiState.name),
             subtitle = stringResource(R.string.home_tecnico_subtitle),
         )

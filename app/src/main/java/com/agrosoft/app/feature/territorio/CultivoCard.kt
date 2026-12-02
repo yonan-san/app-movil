@@ -1,8 +1,11 @@
 package com.agrosoft.app.feature.territorio
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,54 +15,53 @@ import androidx.compose.ui.res.stringResource
 import com.agrosoft.app.R
 import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftDatum
+import com.agrosoft.app.core.ui.components.AgrosoftImagePlaceholder
+import com.agrosoft.app.core.ui.components.AgrosoftOutlinedButton
 import com.agrosoft.app.core.ui.components.AgrosoftStatusChip
-import com.agrosoft.app.core.ui.components.AgrosoftTextLink
+import com.agrosoft.app.core.ui.components.StatusTone
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
-import com.agrosoft.app.core.ui.theme.Slate900
+import com.agrosoft.app.core.ui.theme.Slate800
 import com.agrosoft.app.data.territorio.CultivoResumen
 
-/** Resumen de un cultivo dentro de la lista de una unidad. Solo combina componentes compartidos. */
+/** Resumen de un cultivo en la lista de una unidad, como en el diseño. Solo combina componentes compartidos. */
 @Composable
 fun CultivoCard(crop: CultivoResumen, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val missing = stringResource(R.string.value_missing)
-    AgrosoftCard(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm),
+    AgrosoftCard(modifier = modifier, contentPadding = AgrosoftDimens.NoPadding) {
+        AgrosoftImagePlaceholder {
+            AgrosoftStatusChip(
+                label = statusLabel(crop.estado),
+                tone = statusTone(crop.estado),
+                modifier = Modifier.align(Alignment.TopEnd).padding(AgrosoftDimens.SpaceMd),
+            )
+        }
+        Column(
+            modifier = Modifier.padding(AgrosoftDimens.SpaceScreen),
+            verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd),
         ) {
-            Text(
-                text = crop.nombre,
-                style = MaterialTheme.typography.titleSmall,
-                color = Slate900,
-                modifier = Modifier.weight(1f),
-            )
-            AgrosoftStatusChip(label = statusLabel(crop.estado), tone = statusTone(crop.estado))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm),
+            ) {
+                Text(
+                    text = crop.nombre,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Slate800,
+                    modifier = Modifier.weight(1f),
+                )
+                if (crop.tipo.isNotBlank()) AgrosoftStatusChip(label = crop.tipo, tone = StatusTone.Neutral)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
+                AgrosoftDatum(label = stringResource(R.string.crop_location), value = crop.ubicacion.ifBlank { missing }, modifier = Modifier.weight(1f))
+                AgrosoftDatum(label = stringResource(R.string.crop_planting), value = formatDate(crop.siembra) ?: missing, modifier = Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
+                AgrosoftDatum(label = stringResource(R.string.crop_completion), value = formatDate(crop.finalizacion) ?: missing, modifier = Modifier.weight(1f))
+                AgrosoftDatum(label = stringResource(R.string.crop_manager), value = crop.encargado ?: missing, modifier = Modifier.weight(1f))
+            }
+            AgrosoftDatum(label = stringResource(R.string.crop_total_cost), value = crop.costoTotal?.let(::formatMoney) ?: missing)
+            AgrosoftOutlinedButton(text = stringResource(R.string.crop_view_detail), onClick = onOpen)
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
-            AgrosoftDatum(
-                label = stringResource(R.string.crop_location),
-                value = crop.ubicacion.ifBlank { missing },
-                modifier = Modifier.weight(1f),
-            )
-            AgrosoftDatum(
-                label = stringResource(R.string.crop_planting),
-                value = formatDate(crop.siembra) ?: missing,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
-            AgrosoftDatum(
-                label = stringResource(R.string.crop_manager),
-                value = crop.encargado ?: missing,
-                modifier = Modifier.weight(1f),
-            )
-            AgrosoftDatum(
-                label = stringResource(R.string.crop_total_cost),
-                value = crop.costoTotal?.let(::formatMoney) ?: missing,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        AgrosoftTextLink(text = stringResource(R.string.crop_view_detail), onClick = onOpen)
     }
 }

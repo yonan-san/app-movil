@@ -27,26 +27,18 @@ import com.agrosoft.app.core.ui.theme.Amber50
 import com.agrosoft.app.core.ui.theme.Amber800
 
 /**
- * Aviso del estado de sincronización: sin conexión y/o registros pendientes de enviar.
- * No se dibuja cuando hay conexión y no queda nada pendiente.
+ * Aviso de sincronización, siempre visible como en el diseño: "N registros pendientes de sincronizar",
+ * también con 0.
  */
 @Composable
 fun AgrosoftSyncBar(
-    isOffline: Boolean,
     pendingCount: Int,
     modifier: Modifier = Modifier,
 ) {
-    if (!isOffline && pendingCount == 0) return
-
-    val pendingText = when {
-        pendingCount == 0 -> null
-        pendingCount == 1 -> stringResource(R.string.sync_pending_one)
-        else -> stringResource(R.string.sync_pending_many, pendingCount)
-    }
-    val message = when {
-        isOffline && pendingText != null -> stringResource(R.string.sync_offline_pending, pendingText)
-        isOffline -> stringResource(R.string.sync_offline)
-        else -> pendingText.orEmpty()
+    val message = if (pendingCount == 1) {
+        stringResource(R.string.sync_pending_one)
+    } else {
+        stringResource(R.string.sync_pending_many, pendingCount)
     }
 
     Row(

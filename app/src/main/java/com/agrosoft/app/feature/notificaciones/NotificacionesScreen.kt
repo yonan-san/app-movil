@@ -23,6 +23,7 @@ fun NotificacionesScreen() {
         verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceLg),
     ) {
         AgrosoftScreenHeader(
+                compact = true,
             title = stringResource(R.string.notifications_title),
             subtitle = stringResource(R.string.notifications_subtitle),
         )

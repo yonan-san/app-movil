@@ -33,6 +33,12 @@ val Amber800 = Color(0xFF92400E)
 /** Fondo de la pestaña seleccionada en la barra inferior. */
 val Mint100 = Color(0xFFE3F6EA)
 
+/** Borde de la tarjeta de sección seleccionada. */
+val Mint300 = Color(0xFFABD8BB)
+
+/** Texto de las pestañas sin seleccionar de la barra inferior. */
+val Sage500 = Color(0xFF6B7A72)
+
 val White = Color(0xFFFFFFFF)
 val Transparent = Color.Transparent
 

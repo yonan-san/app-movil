@@ -75,14 +75,27 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftAuthLayout.kt` | Estructura común de las pantallas de autenticación. |
 | `AgrosoftAvatarPicker.kt` | Selector de foto de perfil. |
 | `AgrosoftBackButton.kt` | Botón de volver. |
-| `AgrosoftBottomBar.kt` | Barra inferior con pestañas. |
+| `AgrosoftOutlinedBackButton.kt` | Botón de volver con borde ("Volver a Cultivos"). |
+| `AgrosoftOutlinedButton.kt` | Botón secundario con borde verde ("Ver detalle"). |
+| `AgrosoftBottomBar.kt` | Barra inferior de pestañas; la elegida se pinta entera de verde claro. |
+| `AgrosoftChevronLink.kt` | Enlace de ancho completo con flecha a la derecha ("Ver cultivos ›"). |
 | `AgrosoftCard.kt` | Tarjeta blanca con borde suave para agrupar contenido. |
 | `AgrosoftButton.kt` | Botón principal. |
 | `AgrosoftCheckbox.kt` | Casilla de verificación. |
 | `AgrosoftCodeInput.kt` | Campo para el código de verificación de 6 caracteres. |
 | `AgrosoftDateField.kt` | Campo de fecha con selector de calendario. |
 | `AgrosoftContextCard.kt` | Recuadro de solo lectura con el contexto de un registro (por ejemplo "CONTEXTO DEL CULTIVO"), de dos en dos. |
+| `AgrosoftCompactEntityCard.kt` | Tarjeta compacta de un registro: ícono, nombre, contexto, chip de estado y datos. |
 | `AgrosoftDatum.kt` | Un dato con su etiqueta encima (por ejemplo "Área total" y "1,82 ha"). |
+| `AgrosoftDatumRow.kt` | Datos en fila entre dos líneas divisorias. |
+| `AgrosoftFormHeading.kt` | Título verde de un formulario, sin subtítulo. |
+| `AgrosoftFormSection.kt` | Tarjeta de formulario con título verde subrayado ("Datos generales"). |
+| `AgrosoftImagePlaceholder.kt` | Marcador de imagen verde claro (con chip encima opcional). |
+| `AgrosoftMetricCard.kt` | Tarjeta pequeña con una cifra destacada. |
+| `AgrosoftSectionHeader.kt` | Encabezado de sección con botón de acción opcional. |
+| `AgrosoftSelectableCard.kt` | Tarjeta con ícono y etiqueta que se puede seleccionar. |
+| `AgrosoftSelectableCardRow.kt` | Fila de tarjetas seleccionables del mismo ancho. |
+| `AgrosoftTabs.kt` | Pestañas de texto con línea verde bajo la elegida. |
 | `AgrosoftFilterChips.kt` | Fila de filtros tipo etiqueta (una opción activa). |
 | `AgrosoftPhoto.kt` | Miniatura de una foto guardada en el teléfono. |
 | `AgrosoftDropdownField.kt` | Campo de lista desplegable. |
@@ -95,7 +108,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftPasswordField.kt` | Campo de contraseña con mostrar/ocultar. |
 | `AgrosoftScreenHeader.kt` | Encabezado con título de una pantalla. |
 | `AgrosoftStatusChip.kt` | Etiqueta redondeada con el estado de un registro (verde, ámbar, roja o gris). |
-| `AgrosoftSyncBar.kt` | Aviso ámbar: sin conexión o con pendientes. |
+| `AgrosoftSyncBar.kt` | Aviso ámbar siempre visible: "N registros pendientes de sincronizar". |
 | `AgrosoftTextDivider.kt` | Separador con texto. |
 | `AgrosoftTextField.kt` | Campo de texto. |
 | `AgrosoftTextLink.kt` | Enlace de texto. |
@@ -145,17 +158,17 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `home/aprendiz/` | Inicio del Aprendiz (provisional). |
 | `main/tecnico/` | Estructura del Encargado técnico: barra superior, aviso de sincronización y pestañas (`TecnicoTab.kt` define cada pestaña según permisos). |
 | `actividades/` | Actividades de un cultivo: navegación (`ActividadesNavigation.kt`, permiso `actividades.ver`), formatos y tarjeta de actividad (`ActividadCard.kt`, con la marca de sincronización). |
-| `actividades/lista/` | Lista de actividades del cultivo con filtros y aviso de rechazadas. |
+| `actividades/lista/` | Sección Actividades del cultivo (`ActividadesSection.kt`) y su ViewModel. |
 | `actividades/detalle/` | Detalle: completar, editar, evidencias y motivo del rechazo. |
 | `actividades/formulario/` | Registrar o editar una actividad (funciona sin internet). |
 | `actividades/evidencia/` | Agregar una evidencia con fotos de la cámara o la galería. |
 | `fitosanitario/` | Contingencias de un cultivo: navegación (`FitosanitarioNavigation.kt`, permisos `fitosanitario.ver` y `crear`), formatos y tarjeta (`ContingenciaCard.kt`). |
-| `fitosanitario/lista/` | Lista de contingencias del cultivo y botón "Registrar contingencia". |
+| `fitosanitario/lista/` | Sección Contingencias del cultivo (`ContingenciasSection.kt`) y su ViewModel. |
 | `fitosanitario/formulario/` | Formulario "Registrar contingencia" (funciona sin internet, con fotos). |
 | `fitosanitario/detalle/` | Detalle en modo consulta (solo para quien no registra, como en el diseño). |
 | `territorio/` | Pestaña Territorio y cultivos: lista de unidades productivas (solo lectura, con caché sin conexión). Incluye `TerritorioNavigation.kt` (rutas y permiso `territorio.ver`), `TerritorioFormat.kt` (formatos de fecha, área, dinero y estado) y `CultivoCard.kt` (resumen de un cultivo). |
 | `territorio/unidad/` | Detalle de una unidad: cultivos, lotes y sublotes. |
-| `territorio/cultivo/` | Detalle de un cultivo. |
+| `territorio/cultivo/` | Detalle de un cultivo: tarjeta compacta y secciones Ventas / Actividades / Contingencias en la misma pantalla (`CropSectionLinks.kt`). |
 | `notificaciones/` | Pestaña Notificaciones (pendiente de construir). |
 
 > Este mapa se actualiza cada vez que se agrega una pantalla o un componente.

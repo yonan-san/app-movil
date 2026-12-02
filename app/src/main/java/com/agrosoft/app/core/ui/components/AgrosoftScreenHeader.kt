@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
+import com.agrosoft.app.core.ui.theme.Green800
 import com.agrosoft.app.core.ui.theme.Slate900
 
 @Composable
@@ -21,12 +22,15 @@ fun AgrosoftScreenHeader(
     subtitle: String,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
+    /** Tamaños de las pantallas del Encargado técnico: título de 24 sp. */
+    compact: Boolean = false,
 ) {
     AgrosoftScreenHeader(
         title = title,
         subtitle = AnnotatedString(subtitle),
         modifier = modifier,
         centered = centered,
+        compact = compact,
     )
 }
 
@@ -37,6 +41,7 @@ fun AgrosoftScreenHeader(
     subtitle: AnnotatedString,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
+    compact: Boolean = false,
 ) {
     val textAlign = if (centered) TextAlign.Center else TextAlign.Start
 
@@ -47,8 +52,8 @@ fun AgrosoftScreenHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            color = Slate900,
+            style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
+            color = if (compact) Green800 else Slate900,
             textAlign = textAlign,
             modifier = Modifier.semantics { heading() },
         )

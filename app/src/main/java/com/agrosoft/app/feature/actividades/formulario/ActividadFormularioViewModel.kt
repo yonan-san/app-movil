@@ -114,6 +114,8 @@ class ActividadFormularioViewModel(
 
     private fun validate(state: ActividadFormularioUiState): Int? = when {
         state.nombre.isBlank() -> R.string.activity_form_error_name
+        state.tipo.isBlank() -> R.string.activity_form_error_type
+        state.estado.isBlank() -> R.string.activity_form_error_status
         state.fecha == null -> R.string.activity_form_error_date
         state.estado == ActividadEstado.COMPLETADA -> R.string.activity_form_not_editable
         else -> null

@@ -12,9 +12,9 @@ data class ActividadFormularioUiState(
     /** Al editar, mientras se lee la actividad guardada. */
     val isLoading: Boolean = false,
     val nombre: String = "",
-    val tipo: String = TIPOS_ACTIVIDAD.first(),
+    val tipo: String = "",
     val subtipo: String = "",
-    val estado: String = ActividadEstado.PENDIENTE,
+    val estado: String = "",
     val fecha: LocalDate? = LocalDate.now(),
     val plantas: String = "",
     val descripcion: String = "",

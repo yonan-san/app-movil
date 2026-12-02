@@ -105,6 +105,7 @@ private fun EvidenciaContent(
         item { AgrosoftBackButton(text = stringResource(R.string.action_cancel), onClick = onBack) }
         item {
             AgrosoftScreenHeader(
+                compact = true,
                 title = stringResource(R.string.evidence_title),
                 subtitle = stringResource(R.string.evidence_subtitle),
             )

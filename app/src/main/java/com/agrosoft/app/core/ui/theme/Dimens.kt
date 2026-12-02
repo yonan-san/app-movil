@@ -18,6 +18,7 @@ object AgrosoftDimens {
 
     /** Alto mínimo táctil de Android: campos, botones y enlaces. */
     val TouchTarget = 48.dp
+    val NoPadding = 0.dp
 
     val ContentMaxWidth = 440.dp
 
@@ -74,6 +75,18 @@ object AgrosoftDimens {
     val BottomBarHeight = 68.dp
     val IconBottomBar = 21.dp
     val RadiusTab = 10.dp
+
+    // Tarjetas de sección del cultivo, encabezado compacto e imagen de cultivo
+    val SelectableCardMinHeight = 66.dp
+    val IconSelectableCard = 19.dp
+    val RadiusSelectableCard = 12.dp
+    val EntityIconBox = 48.dp
+    val EntityIcon = 24.dp
+    val RadiusEntityIcon = 12.dp
+    val CropImageHeight = 120.dp
+    val MetricCardMinHeight = 82.dp
+    val TabIndicator = 2.dp
+    val IconCropImage = 34.dp
 
     // Fotos de evidencias
     val PhotoThumb = 88.dp

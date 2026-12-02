@@ -61,8 +61,6 @@ class ContingenciasViewModel(
             cultivoName = snapshot.cultivoDetalle(cultivoId)?.nombre.orEmpty(),
             items = items,
             isLoading = isRefreshing && !hasCache,
-            lastUpdated = updatedAt,
-            isOffline = !online,
             // Sin conexión con datos guardados no es un error: el aviso de la barra ya lo indica.
             error = error?.takeUnless { it is ApiError.Network && hasCache }?.toUiText(),
         )

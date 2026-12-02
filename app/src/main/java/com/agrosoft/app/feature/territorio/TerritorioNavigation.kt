@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.permissions.UserPermissions
+import com.agrosoft.app.feature.territorio.cultivo.CropSectionLinks
 import com.agrosoft.app.feature.territorio.cultivo.CultivoScreen
 import com.agrosoft.app.feature.territorio.unidad.UnidadScreen
 
@@ -29,10 +30,8 @@ object TerritorioRoutes {
 fun NavGraphBuilder.territorioGraph(
     navController: NavHostController,
     permissions: UserPermissions,
-    /** Abre las actividades de un cultivo; nulo si el usuario no tiene `actividades.ver`. */
-    onOpenActivities: ((Long) -> Unit)? = null,
-    /** Abre las contingencias de un cultivo; nulo si el usuario no tiene `fitosanitario.ver`. */
-    onOpenContingencies: ((Long) -> Unit)? = null,
+    /** Secciones del cultivo (Ventas, Actividades, Contingencias) según los permisos del usuario. */
+    cropSections: CropSectionLinks = CropSectionLinks(),
 ) {
     if (!permissions.can(Permiso.TERRITORIO_VER)) return
 
@@ -56,8 +55,7 @@ fun NavGraphBuilder.territorioGraph(
         CultivoScreen(
             cropId = entry.arguments?.getLong(TerritorioRoutes.CROP_ARG) ?: return@composable,
             onBack = navController::popBackStack,
-            onOpenActivities = onOpenActivities,
-            onOpenContingencies = onOpenContingencies,
+            links = cropSections,
         )
     }
 }

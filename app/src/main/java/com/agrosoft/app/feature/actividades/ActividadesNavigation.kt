@@ -11,19 +11,15 @@ import com.agrosoft.app.feature.actividades.detalle.ActividadDetalleScreen
 import com.agrosoft.app.feature.actividades.evidencia.EvidenciaScreen
 import com.agrosoft.app.feature.actividades.formulario.ActividadFormularioScreen
 import com.agrosoft.app.feature.actividades.formulario.ActividadFormularioViewModel
-import com.agrosoft.app.feature.actividades.lista.ActividadesScreen
 
 object ActividadesRoutes {
     const val CROP_ARG = "cultivoId"
     const val ACTIVITY_ARG = "actividadId"
 
-    /** Actividades de un cultivo; se abre desde el detalle del cultivo. */
-    const val LIST = "actividades/cultivo/{$CROP_ARG}"
     const val DETAIL = "actividades/detalle/{$ACTIVITY_ARG}"
     const val FORM = "actividades/formulario/{$CROP_ARG}/{$ACTIVITY_ARG}"
     const val EVIDENCE = "actividades/evidencia/{$ACTIVITY_ARG}"
 
-    fun list(cropId: Long) = "actividades/cultivo/$cropId"
     fun detail(id: Long) = "actividades/detalle/$id"
 
     /** Registrar una actividad nueva en el cultivo. */
@@ -46,16 +42,6 @@ fun NavGraphBuilder.actividadesGraph(navController: NavHostController, permissio
     val cropArgument = navArgument(ActividadesRoutes.CROP_ARG) { type = NavType.LongType }
     val activityArgument = navArgument(ActividadesRoutes.ACTIVITY_ARG) { type = NavType.LongType }
 
-    composable(ActividadesRoutes.LIST, arguments = listOf(cropArgument)) { entry ->
-        val cropId = entry.arguments?.getLong(ActividadesRoutes.CROP_ARG) ?: return@composable
-        ActividadesScreen(
-            cultivoId = cropId,
-            canCreate = canCreate,
-            onBack = navController::popBackStack,
-            onOpen = { navController.navigate(ActividadesRoutes.detail(it)) },
-            onCreate = { navController.navigate(ActividadesRoutes.create(cropId)) },
-        )
-    }
     composable(ActividadesRoutes.DETAIL, arguments = listOf(activityArgument)) { entry ->
         val id = entry.arguments?.getLong(ActividadesRoutes.ACTIVITY_ARG) ?: return@composable
         ActividadDetalleScreen(

@@ -9,10 +9,8 @@ import com.agrosoft.app.core.network.ApiError
 import com.agrosoft.app.core.network.ApiResult
 import com.agrosoft.app.core.network.ConnectivityMonitor
 import com.agrosoft.app.core.ui.toUiText
-import com.agrosoft.app.data.actividades.ActividadEstado
 import com.agrosoft.app.data.actividades.ActividadResumen
 import com.agrosoft.app.data.actividades.ActividadesRepository
-import com.agrosoft.app.data.actividades.SyncState
 import com.agrosoft.app.data.territorio.TerritorioRepository
 import com.agrosoft.app.data.territorio.cultivoDetalle
 import kotlinx.coroutines.Job
@@ -38,14 +36,12 @@ class ActividadesViewModel(
     private val cultivoId: Long,
 ) : ViewModel() {
 
-    private val filter = MutableStateFlow(ActividadesFilter.ALL)
     private val refreshing = MutableStateFlow(true)
     private val failure = MutableStateFlow<ApiError?>(null)
     private var refreshJob: Job? = null
 
     private data class Stored(
         val items: List<ActividadResumen>,
-        val rejected: Int,
         val cultivoName: String,
         val accepts: Boolean,
         val updatedAt: Long?,
@@ -53,14 +49,12 @@ class ActividadesViewModel(
 
     private val stored = combine(
         repository.observeByCultivo(cultivoId),
-        repository.observeRejectedCount(),
         territorio.snapshot,
         repository.observeUpdatedAt(),
-    ) { items, rejected, snapshot, updatedAt ->
+    ) { items, snapshot, updatedAt ->
         val cultivo = snapshot.cultivoDetalle(cultivoId)
         Stored(
             items = items,
-            rejected = rejected,
             cultivoName = cultivo?.nombre.orEmpty(),
             accepts = cultivo?.estado !in CLOSED_CROP_STATES,
             updatedAt = updatedAt,
@@ -69,20 +63,14 @@ class ActividadesViewModel(
 
     val uiState: StateFlow<ActividadesUiState> = combine(
         stored,
-        filter,
         refreshing,
         failure,
-        connectivity.online,
-    ) { data, selected, isRefreshing, error, online ->
+    ) { data, isRefreshing, error ->
         val hasCache = data.updatedAt != null || data.items.isNotEmpty()
         ActividadesUiState(
             cultivoName = data.cultivoName,
-            items = data.items.filter { selected.matches(it) },
-            filter = selected,
+            items = data.items,
             isLoading = isRefreshing && !hasCache,
-            lastUpdated = data.updatedAt,
-            isOffline = !online,
-            rejectedCount = data.rejected,
             cultivoAcceptsActivities = data.accepts,
             // Sin conexión con datos guardados no es un error: el aviso de la barra ya lo indica.
             error = error?.takeUnless { it is ApiError.Network && hasCache }?.toUiText(),
@@ -92,10 +80,6 @@ class ActividadesViewModel(
     init {
         refresh()
         connectivity.online.drop(1).filter { it }.onEach { refresh() }.launchIn(viewModelScope)
-    }
-
-    fun onFilterSelected(selected: ActividadesFilter) {
-        filter.value = selected
     }
 
     fun refresh() {
@@ -111,13 +95,6 @@ class ActividadesViewModel(
             failure.value = (repository.refresh() as? ApiResult.Failure)?.error
             refreshing.value = false
         }
-    }
-
-    private fun ActividadesFilter.matches(item: ActividadResumen): Boolean = when (this) {
-        ActividadesFilter.ALL -> true
-        ActividadesFilter.PENDING -> item.estado != ActividadEstado.COMPLETADA
-        ActividadesFilter.COMPLETED -> item.estado == ActividadEstado.COMPLETADA
-        ActividadesFilter.UNSENT -> item.syncState != SyncState.SYNCED
     }
 
     companion object {

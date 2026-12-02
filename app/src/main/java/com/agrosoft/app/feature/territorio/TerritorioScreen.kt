@@ -25,9 +25,9 @@ import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.asString
 import com.agrosoft.app.core.ui.components.AgrosoftCard
-import com.agrosoft.app.core.ui.components.AgrosoftDatum
+import com.agrosoft.app.core.ui.components.AgrosoftChevronLink
+import com.agrosoft.app.core.ui.components.AgrosoftDatumRow
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
-import com.agrosoft.app.core.ui.components.AgrosoftLastUpdatedNotice
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftStatusChip
 import com.agrosoft.app.core.ui.components.AgrosoftTextLink
@@ -36,7 +36,7 @@ import com.agrosoft.app.core.ui.components.LoadingIndicator
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.core.ui.theme.Green700
-import com.agrosoft.app.core.ui.theme.Slate900
+import com.agrosoft.app.core.ui.theme.Green800
 import com.agrosoft.app.data.territorio.UnidadResumen
 
 /** Territorio y cultivos: unidades productivas, de solo lectura. Funciona sin internet con lo guardado. */
@@ -62,14 +62,10 @@ private fun TerritorioContent(
     ) {
         item {
             AgrosoftScreenHeader(
+                compact = true,
                 title = stringResource(R.string.territory_title),
                 subtitle = stringResource(R.string.territory_subtitle),
             )
-        }
-        uiState.lastUpdated?.takeIf { uiState.isOffline }?.let { millis ->
-            item {
-                AgrosoftLastUpdatedNotice(stringResource(R.string.territory_last_updated, formatDateTime(millis)))
-            }
         }
         uiState.error?.let { error ->
             item {
@@ -111,7 +107,7 @@ private fun UnitCard(unit: UnidadResumen, onOpen: () -> Unit) {
             Text(
                 text = unit.nombre,
                 style = MaterialTheme.typography.titleMedium,
-                color = Slate900,
+                color = Green800,
                 modifier = Modifier.weight(1f),
             )
             AgrosoftStatusChip(label = statusLabel(unit.estado), tone = statusTone(unit.estado))
@@ -132,19 +128,14 @@ private fun UnitCard(unit: UnidadResumen, onOpen: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
-            AgrosoftDatum(
-                label = stringResource(R.string.territory_active_crops),
-                value = pluralStringResource(R.plurals.territory_crops_count, unit.cultivosActivos, unit.cultivosActivos),
-                modifier = Modifier.weight(1f),
-            )
-            AgrosoftDatum(
-                label = stringResource(R.string.territory_total_area),
-                value = formatHectares(unit.areaHa),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        AgrosoftTextLink(text = stringResource(R.string.territory_view_crops), onClick = onOpen)
+        AgrosoftDatumRow(
+            items = listOf(
+                stringResource(R.string.territory_active_crops) to
+                    pluralStringResource(R.plurals.territory_crops_count, unit.cultivosActivos, unit.cultivosActivos),
+                stringResource(R.string.territory_total_area) to formatHectares(unit.areaHa),
+            ),
+        )
+        AgrosoftChevronLink(text = stringResource(R.string.territory_view_crops), onClick = onOpen)
     }
 }
 
