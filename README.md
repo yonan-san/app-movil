@@ -24,3 +24,96 @@ En un teléfono físico `10.0.2.2` no funciona: hay que apuntar a la IP del equi
 La app se conecta al backend de Agrosoft (NestJS) para autenticación, permisos y datos. Las pantallas y los botones dependen de los permisos que devuelve `GET /permisos/mios`.
 
 Más detalles de reglas y decisiones del proyecto en [`CLAUDE.md`](CLAUDE.md).
+
+## Mapa del proyecto
+
+Todo el código vive en `app/src/main/java/com/agrosoft/app/`. Hay tres carpetas principales:
+
+- **`core/`**: lo compartido por toda la app (red, sesión, base de datos, tema, componentes).
+- **`data/`**: la conexión con el backend, un módulo por carpeta (API, DTOs, repositorio).
+- **`feature/`**: las pantallas. Cada pantalla tiene `...Screen.kt` (lo que se ve), `...ViewModel.kt` (la lógica) y `...UiState.kt` (los datos que muestra).
+
+Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActivity.kt` (actividad única que aloja Compose).
+
+### core/
+
+| Archivo | Qué hace |
+|---|---|
+| `database/AppDatabase.kt` | Base de datos Room única (permisos y cola de pendientes). |
+| `di/AppContainer.kt` | Crea y entrega las dependencias (no se usa Hilt). |
+| `navigation/AppNavHost.kt` | Define las rutas y la navegación entre pantallas. |
+| `network/ApiClient.kt` | Configura Retrofit y OkHttp. |
+| `network/ApiCaller.kt` | Ejecuta llamadas y traduce los errores a mensajes. |
+| `network/ApiResult.kt` | Resultado de una llamada: éxito o error. |
+| `network/ConnectivityMonitor.kt` | Informa si hay conexión a internet. |
+| `permissions/UserPermissions.kt` | Claves de permisos y comprobación `can(...)`. |
+| `session/SessionManager.kt` | Maneja abrir, restaurar, revalidar y cerrar sesión. |
+| `session/SessionStore.kt` | Contrato para guardar la sesión. |
+| `session/DataStoreSessionStore.kt` | Guarda token y usuario en DataStore. |
+| `session/TokenCipher.kt` | Cifra el token con Android Keystore. |
+| `session/JwtExpiry.kt` | Lee la fecha de vencimiento del JWT. |
+| `session/SessionModels.kt` | Modelos de la sesión y del usuario. |
+| `sync/OutboxEntity.kt` | Tabla de la cola de pendientes por sincronizar. |
+| `sync/OutboxDao.kt` | Consultas a la cola de pendientes. |
+| `sync/OutboxRepository.kt` | Los módulos guardan aquí lo que hacen sin red. |
+| `sync/SyncHandler.kt` | Contrato para enviar al servidor los pendientes de un módulo. |
+| `sync/SyncEngine.kt` | Envía los pendientes en orden cuando hay red. |
+| `sync/SyncScheduler.kt` | Contrato para pedir una sincronización. |
+| `sync/SyncWorker.kt` | Trabajo de WorkManager que ejecuta la sincronización. |
+| `validation/FormValidators.kt` | Validaciones de formularios (correo, contraseña, etc.). |
+| `ui/UiText.kt` | Textos de interfaz (recursos o cadenas). |
+| `ui/theme/Color.kt`, `Dimens.kt`, `Type.kt`, `Theme.kt` | Colores, tamaños, tipografías y tema general. |
+
+### core/ui/components/ (componentes reutilizables)
+
+| Componente | Qué es |
+|---|---|
+| `AgrosoftAuthLayout.kt` | Estructura común de las pantallas de autenticación. |
+| `AgrosoftAvatarPicker.kt` | Selector de foto de perfil. |
+| `AgrosoftBackButton.kt` | Botón de volver. |
+| `AgrosoftBottomBar.kt` | Barra inferior con pestañas. |
+| `AgrosoftButton.kt` | Botón principal. |
+| `AgrosoftCheckbox.kt` | Casilla de verificación. |
+| `AgrosoftCodeInput.kt` | Campo para el código de verificación de 6 caracteres. |
+| `AgrosoftDropdownField.kt` | Campo de lista desplegable. |
+| `AgrosoftFieldContainer.kt` | Contenedor común (etiqueta y error) de los campos. |
+| `AgrosoftFooter.kt` | Pie de página de las pantallas de autenticación. |
+| `AgrosoftIconBadge.kt` | Icono dentro de un círculo o insignia. |
+| `AgrosoftInfoMessage.kt` | Mensaje informativo (por ejemplo, el aviso verde). |
+| `AgrosoftPasswordField.kt` | Campo de contraseña con mostrar/ocultar. |
+| `AgrosoftScreenHeader.kt` | Encabezado con título de una pantalla. |
+| `AgrosoftSyncBar.kt` | Aviso ámbar: sin conexión o con pendientes. |
+| `AgrosoftTextDivider.kt` | Separador con texto. |
+| `AgrosoftTextField.kt` | Campo de texto. |
+| `AgrosoftTextLink.kt` | Enlace de texto. |
+| `AgrosoftTopBar.kt` | Barra superior verde. |
+| `ErrorMessage.kt` | Mensaje de error. |
+| `LoadingIndicator.kt` | Indicador de carga. |
+
+### data/
+
+| Archivo | Qué hace |
+|---|---|
+| `auth/AuthApi.kt` | Endpoints de autenticación (Retrofit). |
+| `auth/AuthDtos.kt` | Cuerpos de petición y respuesta de autenticación. |
+| `auth/AuthRepository.kt` | Login, registro, verificación y recuperación. |
+| `permisos/PermisosApi.kt` | Endpoint `GET /permisos/mios`. |
+| `permisos/PermisosLocal.kt` | Tabla y consultas de permisos en Room. |
+| `permisos/PermisosStore.kt` | Guarda y observa los permisos del usuario. |
+
+### feature/ (pantallas)
+
+| Pantalla | Qué es |
+|---|---|
+| `auth/login/` | Inicio de sesión. |
+| `auth/register/` | Registro de Aprendiz. |
+| `auth/verify/` | Código de verificación del correo. |
+| `auth/recover/` | Solicitud de recuperación de contraseña (pide el correo). |
+| `auth/recover/sent/` | Confirmación "Correo enviado". |
+| `home/tecnico/` | Pestaña Inicio del Encargado técnico (provisional). |
+| `home/aprendiz/` | Inicio del Aprendiz (provisional). |
+| `main/tecnico/` | Estructura del Encargado técnico: barra superior, aviso de sincronización y pestañas (`TecnicoTab.kt` define cada pestaña según permisos). |
+| `territorio/` | Pestaña Territorio (pendiente de construir). |
+| `notificaciones/` | Pestaña Notificaciones (pendiente de construir). |
+
+> Este mapa se actualiza cada vez que se agrega una pantalla o un componente.

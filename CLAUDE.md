@@ -418,3 +418,7 @@ Notas sobre mocks:
 2. **Cualquiera puede registrarse como Técnico** y obtener sus permisos con solo verificar el correo.
 3. `GET /usuarios` entrega correo, teléfono e identificación de todos los usuarios a cualquier usuario autenticado.
 4. El `.env` no define `IOT_API_KEY`; con esa configuración, `POST /sensor-lecturas` y `POST /riego/balance` aceptan peticiones sin autenticación.
+
+## Mantenimiento del README
+
+- Cada vez que se agregue o elimine una pantalla (`feature/`), un componente (`core/ui/components/`) o un archivo de `core/` o `data/`, actualizar la sección "Mapa del proyecto" del `README.md` en el mismo cambio, con una línea por archivo.
