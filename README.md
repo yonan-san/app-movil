@@ -72,21 +72,26 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftAvatarPicker.kt` | Selector de foto de perfil. |
 | `AgrosoftBackButton.kt` | Botón de volver. |
 | `AgrosoftBottomBar.kt` | Barra inferior con pestañas. |
+| `AgrosoftCard.kt` | Tarjeta blanca con borde suave para agrupar contenido. |
 | `AgrosoftButton.kt` | Botón principal. |
 | `AgrosoftCheckbox.kt` | Casilla de verificación. |
 | `AgrosoftCodeInput.kt` | Campo para el código de verificación de 6 caracteres. |
+| `AgrosoftDatum.kt` | Un dato con su etiqueta encima (por ejemplo "Área total" y "1,82 ha"). |
 | `AgrosoftDropdownField.kt` | Campo de lista desplegable. |
+| `AgrosoftEmptyState.kt` | Mensaje centrado para una lista sin registros. |
 | `AgrosoftFieldContainer.kt` | Contenedor común (etiqueta y error) de los campos. |
 | `AgrosoftFooter.kt` | Pie de página de las pantallas de autenticación. |
 | `AgrosoftIconBadge.kt` | Icono dentro de un círculo o insignia. |
 | `AgrosoftInfoMessage.kt` | Mensaje informativo (por ejemplo, el aviso verde). |
+| `AgrosoftLastUpdatedNotice.kt` | Aviso gris con la fecha de la última actualización de datos guardados. |
 | `AgrosoftPasswordField.kt` | Campo de contraseña con mostrar/ocultar. |
 | `AgrosoftScreenHeader.kt` | Encabezado con título de una pantalla. |
+| `AgrosoftStatusChip.kt` | Etiqueta redondeada con el estado de un registro (verde, ámbar, roja o gris). |
 | `AgrosoftSyncBar.kt` | Aviso ámbar: sin conexión o con pendientes. |
 | `AgrosoftTextDivider.kt` | Separador con texto. |
 | `AgrosoftTextField.kt` | Campo de texto. |
 | `AgrosoftTextLink.kt` | Enlace de texto. |
-| `AgrosoftTopBar.kt` | Barra superior verde. |
+| `AgrosoftTopBar.kt` | Barra superior verde con el logo del SENA, el usuario y cerrar sesión. |
 | `ErrorMessage.kt` | Mensaje de error. |
 | `LoadingIndicator.kt` | Indicador de carga. |
 
@@ -100,6 +105,11 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `permisos/PermisosApi.kt` | Endpoint `GET /permisos/mios`. |
 | `permisos/PermisosLocal.kt` | Tabla y consultas de permisos en Room. |
 | `permisos/PermisosStore.kt` | Guarda y observa los permisos del usuario. |
+| `territorio/TerritorioApi.kt` | Lecturas de unidades, lotes, sublotes, cultivos y usuarios (nombres). |
+| `territorio/TerritorioDtos.kt` | Cuerpos de respuesta de esos endpoints. |
+| `territorio/TerritorioLocal.kt` | Tablas y consultas de Room: caché de Territorio para verlo sin internet. |
+| `territorio/TerritorioModels.kt` | Modelos que muestran las pantallas (resumen de unidad, lote, cultivo) armados desde el caché. |
+| `territorio/TerritorioRepository.kt` | Descarga y reemplaza el caché; las pantallas observan lo guardado. |
 
 ### feature/ (pantallas)
 
@@ -113,7 +123,9 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `home/tecnico/` | Pestaña Inicio del Encargado técnico (provisional). |
 | `home/aprendiz/` | Inicio del Aprendiz (provisional). |
 | `main/tecnico/` | Estructura del Encargado técnico: barra superior, aviso de sincronización y pestañas (`TecnicoTab.kt` define cada pestaña según permisos). |
-| `territorio/` | Pestaña Territorio (pendiente de construir). |
+| `territorio/` | Pestaña Territorio y cultivos: lista de unidades productivas (solo lectura, con caché sin conexión). Incluye `TerritorioNavigation.kt` (rutas y permiso `territorio.ver`), `TerritorioFormat.kt` (formatos de fecha, área, dinero y estado) y `CultivoCard.kt` (resumen de un cultivo). |
+| `territorio/unidad/` | Detalle de una unidad: cultivos, lotes y sublotes. |
+| `territorio/cultivo/` | Detalle de un cultivo. |
 | `notificaciones/` | Pestaña Notificaciones (pendiente de construir). |
 
 > Este mapa se actualiza cada vez que se agrega una pantalla o un componente.

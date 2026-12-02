@@ -54,6 +54,8 @@ class AuthRepository(
     private val permisosStore: PermisosStore,
     private val session: SessionManager,
     private val caller: ApiCaller,
+    /** Se ejecuta al cerrar sesión por decisión del usuario (por ejemplo, para vaciar cachés de datos). */
+    private val onLoggedOut: suspend () -> Unit = {},
 ) {
 
     suspend fun login(email: String, password: String): LoginResult {
@@ -131,6 +133,7 @@ class AuthRepository(
     /** Cierra la sesión y borra permisos. Los datos pendientes de sincronizar no se tocan. */
     suspend fun logout() {
         permisosStore.clear()
+        onLoggedOut()
         session.close(LogoutReason.USER)
     }
 

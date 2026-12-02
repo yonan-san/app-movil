@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.agrosoft.app.R
 import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.permissions.UserPermissions
+import com.agrosoft.app.feature.territorio.TerritorioRoutes
 
 /**
  * Pestañas de la barra inferior del Encargado técnico (diseño de Figma).
@@ -17,7 +18,7 @@ enum class TecnicoTab(
     val permission: String?,
 ) {
     HOME("inicio", R.string.main_tab_home, R.drawable.ic_home, null),
-    TERRITORY("territorio", R.string.main_tab_territory, R.drawable.ic_map_pinned, Permiso.TERRITORIO_VER),
+    TERRITORY(TerritorioRoutes.LIST, R.string.main_tab_territory, R.drawable.ic_map_pinned, Permiso.TERRITORIO_VER),
     NOTIFICATIONS("notificaciones", R.string.main_tab_notifications, R.drawable.ic_bell, null);
 
     companion object {

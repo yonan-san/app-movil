@@ -64,6 +64,16 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Fuera de la primera versión:** Reportes y Sensores.
 - **Orden de construcción:** 0 base offline y navegación (hecho) → Territorio (solo lectura) → Actividades y evidencias → Fitosanitario → Inventario → Producción → Wiki → Ventas → Notificaciones → Perfil.
 
+### Territorio (hecho, solo lectura)
+
+- **Alcance:** unidades productivas, lotes, sublotes y cultivos. Sin crear, editar, finalizar ni reabrir (siguiente versión, solo con internet).
+- **Datos:** `GET /unidades-productivas`, `/lotes`, `/sublotes`, `/cultivos` y `/usuarios` (solo para nombres de responsables y encargados). Room es la fuente de verdad (`territorio_*`, DB v3); cada carga **reemplaza todo** el caché en una transacción y, si cualquier llamada falla, no se toca. Sin conexión ni siquiera se intenta la llamada. El caché se borra al cerrar sesión por decisión del usuario, no al vencer el token.
+- **Particularidades del backend:** `areaHa`/`areaM2` de lotes y sublotes llegan como **texto** (`"1.2270"`); las unidades, lotes y sublotes usan snake_case y los cultivos camelCase. Estados de cultivo de la web: `activo`, `en_desarrollo`, `finalizado`, `cancelado` (cuentan como activos `activo` y `en_desarrollo`); de unidad: `activa`, `inactiva`, `en_seguimiento`, `en_riesgo`. El área de una unidad se calcula sumando sus lotes.
+- **Reutilizable por otros roles:** `territorioGraph(...)` registra las pantallas solo si hay `territorio.ver`, sin mirar el rol. El Aprendiz solo tendrá que llamarla en su navegación.
+- **Pendiente:** pestaña **Mapa** del diseño (polígonos de lotes y sublotes y sensores); ventas, actividades y contingencias dentro del cultivo (módulos posteriores); actualizar con "tirar para refrescar".
+- **Datos de prueba** en la base local del backend: ver `docs/datos-de-prueba-territorio.md`.
+- **Observación (sin resolver, anterior a este módulo):** en el emulador, al abrir la app **sin conexión** (modo avión) la estructura del técnico tarda ~20-25 s en mostrar nombre y pestañas (coincide con el intento de revalidar la sesión, que espera ~15 s). Después funciona con normalidad. Conviene investigarlo en `TecnicoMainViewModel` / `AppContainer`.
+
 ### Base offline (`core/`)
 
 - `core/database/AppDatabase.kt`: Room único (v2: `permisos` y `outbox`). Cada cambio de esquema lleva su `Migration`.
@@ -73,7 +83,7 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - `core/permissions/UserPermissions.kt`: claves (`Permiso`) y comprobación `can(...)`; sin permisos cargados no se concede ninguno. `PermisosStore.observe()` emite los cambios.
 - Componentes: `AgrosoftTopBar`, `AgrosoftSyncBar` (solo se ve sin conexión o con pendientes), `AgrosoftBottomBar`.
 - **Riesgos conocidos del backend:** no hay clave de idempotencia ni parámetro `since`; un POST reintentado puede duplicar el registro (cada manejador debe comprobar antes de reintentar) y la actualización de datos es por carga completa. Los IDs los asigna el servidor: lo creado sin red usa un id local negativo hasta sincronizar.
-- Pendiente: pantalla "Pendientes" (ver, reintentar con `retryFailed()` y descartar) y logo en la barra superior (el diseño usa una imagen del SENA).
+- Pendiente: pantalla "Pendientes" (ver, reintentar con `retryFailed()` y descartar). El logo del SENA ya está en la barra superior (`res/drawable-nodpi/logo_sena.png`, sacado de Figma Make).
 
 ## Notas Android
 

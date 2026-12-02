@@ -27,6 +27,8 @@ import com.agrosoft.app.data.auth.AuthRepository
 import com.agrosoft.app.data.permisos.PermisosApi
 import com.agrosoft.app.data.permisos.PermisosStore
 import com.agrosoft.app.data.permisos.RoomPermisosStore
+import com.agrosoft.app.data.territorio.TerritorioApi
+import com.agrosoft.app.data.territorio.TerritorioRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,18 +52,28 @@ class AppContainer(context: Context) {
     val sessionManager = SessionManager(DataStoreSessionStore(appContext, KeystoreTokenCipher()))
 
     private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db")
-        .addMigrations(AppDatabase.MIGRATION_1_2)
+        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
         .build()
     private val apiClient = ApiClient(BuildConfig.API_BASE_URL) { sessionManager.token }
 
     val permisosStore: PermisosStore = RoomPermisosStore(database.permisosDao())
+
+    private val caller = ApiCaller(connectivity::isOnline) { Log.w(TAG, "Fallo de red", it) }
+
+    /** Territorio de solo lectura con caché en Room. */
+    val territorioRepository = TerritorioRepository(
+        api = apiClient.create<TerritorioApi>(),
+        dao = database.territorioDao(),
+        caller = caller,
+    )
 
     val authRepository = AuthRepository(
         authApi = apiClient.create<AuthApi>(),
         permisosApi = apiClient.create<PermisosApi>(),
         permisosStore = permisosStore,
         session = sessionManager,
-        caller = ApiCaller(connectivity::isOnline) { Log.w(TAG, "Fallo de red", it) },
+        caller = caller,
+        onLoggedOut = territorioRepository::clear,
     )
 
     // --- Sincronización: cola de pendientes, enviada por WorkManager cuando hay red ---

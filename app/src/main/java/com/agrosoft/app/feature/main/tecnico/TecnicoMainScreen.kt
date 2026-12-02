@@ -25,7 +25,7 @@ import com.agrosoft.app.core.ui.components.BottomBarItem
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.feature.home.tecnico.TecnicoHomeScreen
 import com.agrosoft.app.feature.notificaciones.NotificacionesScreen
-import com.agrosoft.app.feature.territorio.TerritorioScreen
+import com.agrosoft.app.feature.territorio.territorioGraph
 
 /**
  * Estructura del Encargado técnico: barra superior, aviso de sincronización y barra inferior.
@@ -55,6 +55,7 @@ private fun TecnicoMainContent(
                 AgrosoftTopBar(
                     title = stringResource(R.string.app_name).uppercase(),
                     subtitle = stringResource(R.string.main_user_line, uiState.name, stringResource(R.string.home_role_tecnico)),
+                    logo = R.drawable.logo_sena,
                     actionIcon = R.drawable.ic_log_out,
                     actionDescription = stringResource(R.string.main_logout_description),
                     onActionClick = onLogoutClick,
@@ -65,7 +66,8 @@ private fun TecnicoMainContent(
         bottomBar = {
             AgrosoftBottomBar(
                 items = tabs.map { BottomBarItem(it.route, stringResource(it.label), it.icon) },
-                selectedRoute = currentRoute,
+                // Dentro de una unidad o un cultivo la pestaña Territorio sigue marcada.
+                selectedRoute = tabs.firstOrNull { currentRoute?.startsWith(it.route) == true }?.route,
                 onSelect = { route ->
                     navController.navigate(route) {
                         popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -83,7 +85,7 @@ private fun TecnicoMainContent(
         ) {
             // Una pestaña sin permiso no se registra: ni con la barra ni por navegación directa se abre.
             composable(TecnicoTab.HOME.route) { TecnicoHomeScreen() }
-            if (TecnicoTab.TERRITORY in tabs) composable(TecnicoTab.TERRITORY.route) { TerritorioScreen() }
+            territorioGraph(navController, uiState.permissions)
             composable(TecnicoTab.NOTIFICATIONS.route) { NotificacionesScreen() }
         }
     }
