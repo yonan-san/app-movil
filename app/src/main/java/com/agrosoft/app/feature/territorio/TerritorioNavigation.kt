@@ -26,7 +26,12 @@ object TerritorioRoutes {
  * Pantallas de Territorio para cualquier rol: solo se registran si el usuario tiene `territorio.ver`
  * (no importa su rol), así que sin el permiso ni la barra ni la navegación directa las abren.
  */
-fun NavGraphBuilder.territorioGraph(navController: NavHostController, permissions: UserPermissions) {
+fun NavGraphBuilder.territorioGraph(
+    navController: NavHostController,
+    permissions: UserPermissions,
+    /** Abre las actividades de un cultivo; nulo si el usuario no tiene `actividades.ver`. */
+    onOpenActivities: ((Long) -> Unit)? = null,
+) {
     if (!permissions.can(Permiso.TERRITORIO_VER)) return
 
     composable(TerritorioRoutes.LIST) {
@@ -49,6 +54,7 @@ fun NavGraphBuilder.territorioGraph(navController: NavHostController, permission
         CultivoScreen(
             cropId = entry.arguments?.getLong(TerritorioRoutes.CROP_ARG) ?: return@composable,
             onBack = navController::popBackStack,
+            onOpenActivities = onOpenActivities,
         )
     }
 }

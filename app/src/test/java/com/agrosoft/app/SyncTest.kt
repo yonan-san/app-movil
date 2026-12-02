@@ -25,7 +25,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class FakeOutboxDao : OutboxDao {
+internal class FakeOutboxDao : OutboxDao {
     val rows = MutableStateFlow<List<OutboxEntity>>(emptyList())
     private var nextId = 1L
 
@@ -55,6 +55,30 @@ private class FakeOutboxDao : OutboxDao {
     override suspend fun pendingCount(userId: Int) =
         rows.value.count { it.userId == userId && it.status == OutboxStatus.PENDING.name }
 
+    override suspend fun findOpen(userId: Int, module: String, operation: String, localId: Long) =
+        rows.value.firstOrNull {
+            it.userId == userId && it.module == module && it.operation == operation && it.localId == localId
+        }
+
+    override suspend fun updatePayload(id: Long, payload: String) =
+        update(id) { it.copy(payload = payload, status = OutboxStatus.PENDING.name, lastError = null) }
+
+    override suspend fun deleteForLocal(userId: Int, module: String, localId: Long) {
+        rows.value = rows.value.filterNot { it.userId == userId && it.module == module && it.localId == localId }
+    }
+
+    override suspend fun remapLocalId(userId: Int, module: String, oldId: Long, newId: Long) {
+        rows.value = rows.value.map {
+            if (it.userId == userId && it.module == module && it.localId == oldId) it.copy(localId = newId) else it
+        }
+    }
+
+    override suspend fun countOthers(userId: Int, module: String, localId: Long, exceptId: Long, ignoredOperation: String) =
+        rows.value.count {
+            it.userId == userId && it.module == module && it.localId == localId && it.id != exceptId &&
+                it.operation != ignoredOperation
+        }
+
     private fun update(id: Long, change: (OutboxEntity) -> OutboxEntity) {
         rows.value = rows.value.map { if (it.id == id) change(it) else it }
     }
@@ -68,7 +92,7 @@ private class FakeHandler(
     override suspend fun send(entry: OutboxEntity): SyncOutcome { sent += entry.id; return outcome(entry) }
 }
 
-private class FakeScheduler : SyncScheduler {
+internal class FakeScheduler : SyncScheduler {
     var requests = 0
     override fun requestSync() { requests++ }
 }

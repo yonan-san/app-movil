@@ -37,12 +37,13 @@ fun <T> AgrosoftDropdownField(
     onOptionSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
+    supportingText: String? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val textStyle = MaterialTheme.typography.bodyLarge
 
     Box(modifier = modifier) {
-        AgrosoftFieldContainer(label = label, onClick = { expanded = true }) {
+        AgrosoftFieldContainer(label = label, supportingText = supportingText, onClick = { expanded = true }) {
             Icon(
                 painter = painterResource(leadingIcon),
                 contentDescription = null,

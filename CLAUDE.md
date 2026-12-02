@@ -61,6 +61,7 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Territorio:** ver sin internet. **Crear y editar unidades, lotes, sublotes y cultivos solo con internet** (primera versión). Finalizar o reabrir un cultivo también requiere red.
 - **Trabajo de campo sin internet:** registrar actividades, observaciones/contingencias y evidencias (cola de pendientes).
 - **Ventas sin internet:** se registran y quedan pendientes; **no hay factura ni QR hasta sincronizar**.
+- **Regla de ventas (obligatoria):** el Encargado técnico puede **crear y ver** ventas, pero **no editarlas ni eliminarlas**: eso solo lo hace el Administrador desde la web. En la app **no hay botones de editar, anular ni eliminar** ventas (ni sus detalles, facturas o pagos ya registrados). Registrar un pago nuevo sobre una venta es una operación aparte (ver hallazgo 5 sobre el permiso que exige el backend).
 - **Fuera de la primera versión:** Reportes y Sensores.
 - **Orden de construcción:** 0 base offline y navegación (hecho) → Territorio (solo lectura) → Actividades y evidencias → Fitosanitario → Inventario → Producción → Wiki → Ventas → Notificaciones → Perfil.
 
@@ -73,6 +74,18 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Pendiente:** pestaña **Mapa** del diseño (polígonos de lotes y sublotes y sensores); ventas, actividades y contingencias dentro del cultivo (módulos posteriores); actualizar con "tirar para refrescar".
 - **Datos de prueba** en la base local del backend: ver `docs/datos-de-prueba-territorio.md`.
 - **Arranque sin conexión (corregido):** al abrir la app se leen en paralelo la sesión guardada y la base de datos (Room se abre de antemano y los permisos quedan en memoria con `PermisosStore.current`), así que la estructura del técnico se dibuja completa (nombre, pestañas y aviso "Sin conexión") en el primer cuadro. La revalidación con el servidor corre en segundo plano y **solo si `ConnectivityMonitor.isOnline()`** (`AppContainer.revalidateIfOnline`). La medición en el emulador depende de su lentitud general: una app del sistema como Ajustes tarda ~5 s en abrir; la debug sin precompilar, ~14 s, y con el código precompilado (`cmd package compile -m speed -f`), ~6-7 s. Un perfil de arranque (baseline profile) en la versión release es el siguiente paso si hace falta bajar más.
+
+### Actividades y evidencias (hecho, sin internet)
+
+- **Alcance:** lista, detalle, registrar/editar, completar y evidencias (fotos) dentro del cultivo (Territorio → unidad → cultivo → "Ver actividades"). Rutas solo con `actividades.ver`; crear exige `crear`, editar/completar/evidencias exigen `editar`.
+- **Sin internet:** crear, editar, completar y tomar fotos. Todo se guarda en Room (`actividades`, `actividad_evidencias`, `actividades_meta`, DB v4) con `syncState` SYNCED / PENDING / REJECTED, id local negativo y `base` (última versión confirmada por el servidor). Se envía por la cola en orden: crear/editar, luego completar, luego evidencias. La lista y el detalle muestran "Pendiente de sincronizar" / "Sincronizada".
+- **Rechazo:** si el servidor rechaza editar o completar (4xx, p. ej. inventario), la actividad vuelve a `base`, queda REJECTED con el motivo visible y se avisa (notificación si hay permiso `POST_NOTIFICATIONS`, siempre aviso en la app). Una creación rechazada se conserva para reintentar o descartar. Una evidencia en cola no cuenta como cambio pendiente de la actividad.
+- **Sin idempotencia en el backend:** antes de reenviar una creación o evidencia ya intentada se busca si el servidor la tiene.
+- **Fotos:** archivos en `filesDir/evidencias`, JPEG ≤ 420 KB; se envían como data URL (máx. 4, ≤ 600.000 caracteres cada una). Cámara con FileProvider (sin permiso CAMERA) o galería.
+- **Diferencias con la web:** no existe el tipo "Riego" (el backend acepta cualquier texto; se usa la lista de la web); estados pendiente / en_progreso / completada; el responsable por defecto es el técnico que inicia sesión, con 0 h y precio 0; insumos, herramientas y horas quedan para Inventario; la fecha se envía como `yyyy-MM-ddT12:00:00`.
+- **Datos de prueba:** ver `docs/datos-de-prueba-actividades.md`.
+- **Pendiente:** pantalla global "Pendientes".
+- **Hallazgo 6 del backend:** `POST /actividades` con un `usuarioId` inexistente en `responsables` responde 500 pero deja la actividad creada (sin transacción); un reintento ciego la duplica. Además, la respuesta de crear no trae `responsables`.
 
 ### Base offline (`core/`)
 
@@ -427,6 +440,7 @@ Notas sobre mocks:
 1. **`POST /usuarios` no tiene `@Permiso` ni `AdminGuard`:** cualquier usuario autenticado, incluido un Aprendiz, puede crear cuentas activas de Aprendiz o Técnico. La app no debe usarlo.
 2. **Cualquiera puede registrarse como Técnico** y obtener sus permisos con solo verificar el correo.
 3. `GET /usuarios` entrega correo, teléfono e identificación de todos los usuarios a cualquier usuario autenticado.
+5. **El backend no impide que el técnico edite ventas** (revisado en el código): `venta.controller.ts` no tiene `PATCH/PUT` de la venta ni `DELETE`, y `POST /ventas/:id/anular` exige `ventas.eliminar` (el técnico no lo tiene), pero con `ventas.editar` (que el técnico trae por defecto) puede llamar `PUT /ventas-detalles/:id` (cambiar cantidades y precios de una línea), `PATCH /facturas/:id`, `PATCH /pagos/:id`, `PATCH /historial-precios-lote/:id` y `PATCH /clientes/:id`. Además `POST /ventas/:id/pagos` (registrar un pago) exige esa misma clave `ventas.editar`, así que quitársela al técnico también le quita los pagos. Solución sugerida (no aplicada): un permiso aparte para pagos (por ejemplo `ventas.pagar`) y exigir `AdminGuard` en esos `PUT/PATCH`.
 4. El `.env` no define `IOT_API_KEY`; con esa configuración, `POST /sensor-lecturas` y `POST /riego/balance` aceptan peticiones sin autenticación.
 
 ## Mantenimiento del README

@@ -6,6 +6,10 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.agrosoft.app.core.sync.OutboxDao
 import com.agrosoft.app.core.sync.OutboxEntity
+import com.agrosoft.app.data.actividades.ActividadEntity
+import com.agrosoft.app.data.actividades.ActividadesDao
+import com.agrosoft.app.data.actividades.ActividadesMetaEntity
+import com.agrosoft.app.data.actividades.EvidenciaEntity
 import com.agrosoft.app.data.permisos.PermisoEntity
 import com.agrosoft.app.data.permisos.PermisosDao
 import com.agrosoft.app.data.territorio.CultivoEntity
@@ -27,14 +31,18 @@ import com.agrosoft.app.data.territorio.UnidadEntity
         CultivoEntity::class,
         ResponsableEntity::class,
         TerritorioMetaEntity::class,
+        ActividadEntity::class,
+        EvidenciaEntity::class,
+        ActividadesMetaEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun permisosDao(): PermisosDao
     abstract fun outboxDao(): OutboxDao
     abstract fun territorioDao(): TerritorioDao
+    abstract fun actividadesDao(): ActividadesDao
 
     companion object {
         /** Agrega la cola de pendientes sin tocar los permisos guardados. */
@@ -88,6 +96,33 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `territorio_meta` (" +
+                        "`id` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
+        /** Agrega actividades y evidencias; permisos, pendientes y Territorio no se tocan. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `actividades` (" +
+                        "`id` INTEGER NOT NULL, `cultivoId` INTEGER NOT NULL, `nombre` TEXT NOT NULL, " +
+                        "`tipo` TEXT NOT NULL, `subtipo` TEXT NOT NULL, `descripcion` TEXT NOT NULL, " +
+                        "`estado` TEXT NOT NULL, `fecha` TEXT NOT NULL, `cantidadPlantas` INTEGER, " +
+                        "`horas` REAL NOT NULL, `costoManoObra` REAL NOT NULL, `responsables` TEXT NOT NULL, " +
+                        "`syncState` TEXT NOT NULL, `syncError` TEXT, `base` TEXT, `ownerId` INTEGER, " +
+                        "PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_actividades_cultivoId` ON `actividades` (`cultivoId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `actividad_evidencias` (" +
+                        "`id` INTEGER NOT NULL, `actividadId` INTEGER NOT NULL, `descripcion` TEXT NOT NULL, " +
+                        "`fotos` TEXT NOT NULL, `fecha` TEXT, `syncState` TEXT NOT NULL, `syncError` TEXT, " +
+                        "`ownerId` INTEGER, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_actividad_evidencias_actividadId` ON `actividad_evidencias` (`actividadId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `actividades_meta` (" +
                         "`id` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
                 )
             }

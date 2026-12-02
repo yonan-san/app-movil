@@ -36,4 +36,33 @@ interface OutboxDao {
 
     @Query("SELECT COUNT(*) FROM outbox WHERE userId = :userId AND status = 'PENDING'")
     suspend fun pendingCount(userId: Int): Int
+
+    /** Operación sin enviar (pendiente o con error) sobre el mismo registro, para fusionar una edición con ella. */
+    @Query(
+        "SELECT * FROM outbox WHERE userId = :userId AND module = :module AND operation = :operation " +
+            "AND localId = :localId ORDER BY id LIMIT 1"
+    )
+    suspend fun findOpen(userId: Int, module: String, operation: String, localId: Long): OutboxEntity?
+
+    /** Cambia el cuerpo y la deja lista para enviarse de nuevo. */
+    @Query("UPDATE outbox SET payload = :payload, status = 'PENDING', lastError = NULL WHERE id = :id")
+    suspend fun updatePayload(id: Long, payload: String)
+
+    /** Quita todas las operaciones de un registro (por ejemplo, al descartar una actividad que nunca se creó). */
+    @Query("DELETE FROM outbox WHERE userId = :userId AND module = :module AND localId = :localId")
+    suspend fun deleteForLocal(userId: Int, module: String, localId: Long)
+
+    /** Cuando el servidor da el id real, las operaciones que esperaban pasan a apuntar a él. */
+    @Query("UPDATE outbox SET localId = :newId WHERE userId = :userId AND module = :module AND localId = :oldId")
+    suspend fun remapLocalId(userId: Int, module: String, oldId: Long, newId: Long)
+
+    /**
+     * Otras operaciones (distintas de [exceptId] y de tipo [ignoredOperation]) que siguen en la cola sobre
+     * el mismo registro. Sirve para saber si un registro ya quedó totalmente enviado.
+     */
+    @Query(
+        "SELECT COUNT(*) FROM outbox WHERE userId = :userId AND module = :module AND localId = :localId " +
+            "AND id <> :exceptId AND operation <> :ignoredOperation"
+    )
+    suspend fun countOthers(userId: Int, module: String, localId: Long, exceptId: Long, ignoredOperation: String): Int
 }

@@ -18,6 +18,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
+import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.ui.components.AgrosoftBottomBar
 import com.agrosoft.app.core.ui.components.AgrosoftSyncBar
 import com.agrosoft.app.core.ui.components.AgrosoftTopBar
@@ -25,6 +26,8 @@ import com.agrosoft.app.core.ui.components.BottomBarItem
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.feature.home.tecnico.TecnicoHomeScreen
 import com.agrosoft.app.feature.notificaciones.NotificacionesScreen
+import com.agrosoft.app.feature.actividades.ActividadesRoutes
+import com.agrosoft.app.feature.actividades.actividadesGraph
 import com.agrosoft.app.feature.territorio.territorioGraph
 
 /**
@@ -67,7 +70,11 @@ private fun TecnicoMainContent(
             AgrosoftBottomBar(
                 items = tabs.map { BottomBarItem(it.route, stringResource(it.label), it.icon) },
                 // Dentro de una unidad o un cultivo la pestaña Territorio sigue marcada.
-                selectedRoute = tabs.firstOrNull { currentRoute?.startsWith(it.route) == true }?.route,
+                // Las actividades se abren dentro del cultivo: mientras se usan, sigue marcada la pestaña Territorio.
+                selectedRoute = tabs.firstOrNull { currentRoute?.startsWith(it.route) == true }?.route
+                    ?: TecnicoTab.TERRITORY.route.takeIf { route ->
+                        currentRoute?.startsWith("actividades/") == true && tabs.any { it.route == route }
+                    },
                 onSelect = { route ->
                     navController.navigate(route) {
                         popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -85,7 +92,17 @@ private fun TecnicoMainContent(
         ) {
             // Una pestaña sin permiso no se registra: ni con la barra ni por navegación directa se abre.
             composable(TecnicoTab.HOME.route) { TecnicoHomeScreen() }
-            territorioGraph(navController, uiState.permissions)
+            territorioGraph(
+                navController = navController,
+                permissions = uiState.permissions,
+                // Las actividades se abren dentro del cultivo y solo con `actividades.ver`.
+                onOpenActivities = if (uiState.permissions.can(Permiso.ACTIVIDADES_VER)) {
+                    { cropId -> navController.navigate(ActividadesRoutes.list(cropId)) }
+                } else {
+                    null
+                },
+            )
+            actividadesGraph(navController, uiState.permissions)
             composable(TecnicoTab.NOTIFICATIONS.route) { NotificacionesScreen() }
         }
     }

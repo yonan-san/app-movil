@@ -20,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.components.AgrosoftBackButton
+import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftDatum
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
@@ -40,17 +41,18 @@ import com.agrosoft.app.feature.territorio.statusTone
 fun CultivoScreen(
     cropId: Long,
     onBack: () -> Unit,
+    onOpenActivities: ((Long) -> Unit)? = null,
     viewModel: CultivoViewModel = viewModel(
         key = "territorio-cultivo-$cropId",
         factory = CultivoViewModel.factory(LocalAppContainer.current, cropId),
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    CultivoContent(uiState = uiState, onBack = onBack)
+    CultivoContent(uiState = uiState, onBack = onBack, onOpenActivities = onOpenActivities?.let { open -> { open(cropId) } })
 }
 
 @Composable
-private fun CultivoContent(uiState: CultivoUiState, onBack: () -> Unit) {
+private fun CultivoContent(uiState: CultivoUiState, onBack: () -> Unit, onOpenActivities: (() -> Unit)? = null) {
     val crop = uiState.crop
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -65,7 +67,19 @@ private fun CultivoContent(uiState: CultivoUiState, onBack: () -> Unit) {
                 }
             }
             crop == null -> item { AgrosoftEmptyState(stringResource(R.string.crop_not_found)) }
-            else -> item { CropDetail(crop) }
+            else -> {
+                item { CropDetail(crop) }
+                // Las actividades se abren dentro del cultivo, según el diseño.
+                if (onOpenActivities != null) {
+                    item {
+                        AgrosoftButton(
+                            text = stringResource(R.string.crop_open_activities),
+                            onClick = onOpenActivities,
+                            trailingIcon = R.drawable.ic_clipboard_list,
+                        )
+                    }
+                }
+            }
         }
     }
 }

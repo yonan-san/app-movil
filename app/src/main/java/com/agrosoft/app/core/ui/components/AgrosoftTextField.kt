@@ -34,6 +34,9 @@ fun AgrosoftTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingContent: (@Composable () -> Unit)? = null,
+    /** Con `false` el campo admite varias líneas (por ejemplo, una descripción). */
+    singleLine: Boolean = true,
+    minLines: Int = 1,
 ) {
     val textStyle = MaterialTheme.typography.bodyLarge
 
@@ -41,7 +44,8 @@ fun AgrosoftTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
-        singleLine = true,
+        singleLine = singleLine,
+        minLines = minLines,
         textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,

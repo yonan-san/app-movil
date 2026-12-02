@@ -10,7 +10,10 @@ import com.agrosoft.app.core.database.AppDatabase
 import com.agrosoft.app.core.network.AndroidConnectivityMonitor
 import com.agrosoft.app.core.network.ApiCaller
 import com.agrosoft.app.core.network.ApiClient
+import com.agrosoft.app.core.media.AndroidPhotoCompressor
+import com.agrosoft.app.core.media.PhotoCompressor
 import com.agrosoft.app.core.network.ConnectivityMonitor
+import com.agrosoft.app.core.notifications.AndroidSyncNotifier
 import com.agrosoft.app.core.session.DataStoreSessionStore
 import com.agrosoft.app.core.session.KeystoreTokenCipher
 import com.agrosoft.app.core.session.LogoutReason
@@ -22,6 +25,11 @@ import com.agrosoft.app.core.sync.SyncHandler
 import com.agrosoft.app.core.sync.SyncResult
 import com.agrosoft.app.core.sync.SyncScheduler
 import com.agrosoft.app.core.sync.WorkManagerSyncScheduler
+import com.agrosoft.app.data.actividades.ActividadesApi
+import com.agrosoft.app.data.actividades.ActividadesRepository
+import com.agrosoft.app.data.actividades.ActividadesSyncHandler
+import com.agrosoft.app.data.actividades.DirectoryEvidenceFiles
+import com.agrosoft.app.data.actividades.EvidenceFiles
 import com.agrosoft.app.data.auth.AuthApi
 import com.agrosoft.app.data.auth.AuthRepository
 import com.agrosoft.app.data.permisos.PermisosApi
@@ -38,6 +46,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import java.io.File
 import kotlinx.coroutines.launch
 
 /** Crea y comparte las dependencias de la app (sin librería de inyección por ahora). */
@@ -52,7 +61,7 @@ class AppContainer(context: Context) {
     val sessionManager = SessionManager(DataStoreSessionStore(appContext, KeystoreTokenCipher()))
 
     private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db")
-        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
+        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
         .build()
     private val apiClient = ApiClient(BuildConfig.API_BASE_URL) { sessionManager.token }
 
@@ -67,25 +76,54 @@ class AppContainer(context: Context) {
         caller = caller,
     )
 
+    // --- Sincronización: cola de pendientes, enviada por WorkManager cuando hay red ---
+
+    private val syncScheduler: SyncScheduler = WorkManagerSyncScheduler(appContext)
+
+    val outbox = OutboxRepository(database.outboxDao(), sessionManager, syncScheduler)
+
+    /** Fotos de las evidencias: archivos privados de la app. */
+    val evidenceFiles: EvidenceFiles = DirectoryEvidenceFiles(File(appContext.filesDir, "evidencias"))
+
+    val photoCompressor: PhotoCompressor = AndroidPhotoCompressor(appContext)
+
+    private val actividadesApi = apiClient.create<ActividadesApi>()
+
+    /** Actividades y evidencias: se hacen sin internet y quedan pendientes hasta enviarse. */
+    val actividadesRepository = ActividadesRepository(
+        api = actividadesApi,
+        dao = database.actividadesDao(),
+        outbox = outbox,
+        files = evidenceFiles,
+        caller = caller,
+        userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
+    )
+
+    /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */
+    private val syncHandlers: List<SyncHandler> = listOf(
+        ActividadesSyncHandler(
+            api = actividadesApi,
+            dao = database.actividadesDao(),
+            outboxDao = database.outboxDao(),
+            files = evidenceFiles,
+            caller = caller,
+            notifier = AndroidSyncNotifier(appContext),
+        ),
+    )
+
+    private val syncEngine = SyncEngine(database.outboxDao(), syncHandlers)
+
     val authRepository = AuthRepository(
         authApi = apiClient.create<AuthApi>(),
         permisosApi = apiClient.create<PermisosApi>(),
         permisosStore = permisosStore,
         session = sessionManager,
         caller = caller,
-        onLoggedOut = territorioRepository::clear,
+        onLoggedOut = {
+            territorioRepository.clear()
+            actividadesRepository.clearSynced()
+        },
     )
-
-    // --- Sincronización: cola de pendientes, enviada por WorkManager cuando hay red ---
-
-    private val syncScheduler: SyncScheduler = WorkManagerSyncScheduler(appContext)
-
-    /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */
-    private val syncHandlers: List<SyncHandler> = emptyList()
-
-    private val syncEngine = SyncEngine(database.outboxDao(), syncHandlers)
-
-    val outbox = OutboxRepository(database.outboxDao(), sessionManager, syncScheduler)
 
     /** Envía la cola del usuario con la sesión abierta. Lo llama el [com.agrosoft.app.core.sync.SyncWorker]. */
     suspend fun syncOutbox(): SyncResult {

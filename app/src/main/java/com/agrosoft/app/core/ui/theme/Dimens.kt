@@ -74,4 +74,7 @@ object AgrosoftDimens {
     val BottomBarHeight = 68.dp
     val IconBottomBar = 21.dp
     val RadiusTab = 10.dp
+
+    // Fotos de evidencias
+    val PhotoThumb = 88.dp
 }

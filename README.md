@@ -39,7 +39,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 
 | Archivo | Qué hace |
 |---|---|
-| `database/AppDatabase.kt` | Base de datos Room única (permisos y cola de pendientes). |
+| `database/AppDatabase.kt` | Base de datos Room única (permisos, cola de pendientes, Territorio y Actividades). |
 | `di/AppContainer.kt` | Crea y entrega las dependencias (no se usa Hilt). |
 | `navigation/AppNavHost.kt` | Define las rutas y la navegación entre pantallas. |
 | `network/ApiClient.kt` | Configura Retrofit y OkHttp. |
@@ -55,11 +55,14 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `session/SessionModels.kt` | Modelos de la sesión y del usuario. |
 | `sync/OutboxEntity.kt` | Tabla de la cola de pendientes por sincronizar. |
 | `sync/OutboxDao.kt` | Consultas a la cola de pendientes. |
-| `sync/OutboxRepository.kt` | Los módulos guardan aquí lo que hacen sin red. |
+| `sync/OutboxRepository.kt` | Los módulos guardan aquí lo que hacen sin red (o unen un cambio a uno ya pendiente). |
 | `sync/SyncHandler.kt` | Contrato para enviar al servidor los pendientes de un módulo. |
 | `sync/SyncEngine.kt` | Envía los pendientes en orden cuando hay red. |
 | `sync/SyncScheduler.kt` | Contrato para pedir una sincronización. |
 | `sync/SyncWorker.kt` | Trabajo de WorkManager que ejecuta la sincronización. |
+| `media/PhotoCompressor.kt` | Reduce las fotos a JPEG de hasta 420 KB para que quepan en el límite del backend. |
+| `media/CameraCapture.kt` | Archivo temporal para la cámara (FileProvider, sin permiso de cámara). |
+| `notifications/SyncNotifier.kt` | Notificación del sistema cuando el servidor rechaza algo hecho sin internet. |
 | `validation/FormValidators.kt` | Validaciones de formularios (correo, contraseña, etc.). |
 | `ui/UiText.kt` | Textos de interfaz (recursos o cadenas). |
 | `ui/theme/Color.kt`, `Dimens.kt`, `Type.kt`, `Theme.kt` | Colores, tamaños, tipografías y tema general. |
@@ -76,7 +79,10 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftButton.kt` | Botón principal. |
 | `AgrosoftCheckbox.kt` | Casilla de verificación. |
 | `AgrosoftCodeInput.kt` | Campo para el código de verificación de 6 caracteres. |
+| `AgrosoftDateField.kt` | Campo de fecha con selector de calendario. |
 | `AgrosoftDatum.kt` | Un dato con su etiqueta encima (por ejemplo "Área total" y "1,82 ha"). |
+| `AgrosoftFilterChips.kt` | Fila de filtros tipo etiqueta (una opción activa). |
+| `AgrosoftPhoto.kt` | Miniatura de una foto guardada en el teléfono. |
 | `AgrosoftDropdownField.kt` | Campo de lista desplegable. |
 | `AgrosoftEmptyState.kt` | Mensaje centrado para una lista sin registros. |
 | `AgrosoftFieldContainer.kt` | Contenedor común (etiqueta y error) de los campos. |
@@ -105,6 +111,13 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `permisos/PermisosApi.kt` | Endpoint `GET /permisos/mios`. |
 | `permisos/PermisosLocal.kt` | Tabla y consultas de permisos en Room. |
 | `permisos/PermisosStore.kt` | Guarda y observa los permisos del usuario. |
+| `actividades/ActividadesApi.kt` | Endpoints de actividades y evidencias. |
+| `actividades/ActividadesDtos.kt` | Respuestas y cuerpos de petición de actividades y evidencias. |
+| `actividades/ActividadesLocal.kt` | Tablas y consultas de Room: actividades y evidencias guardadas, con su estado de envío. |
+| `actividades/ActividadesModels.kt` | Modelos que muestran las pantallas y conversiones desde y hacia el caché. |
+| `actividades/ActividadesRepository.kt` | Crear, editar, completar y agregar evidencias sin internet (todo queda en Room y en la cola). |
+| `actividades/ActividadesSyncHandler.kt` | Envía los pendientes de actividades; si el servidor rechaza, revierte con el motivo y avisa. |
+| `actividades/EvidenceFiles.kt` | Fotos de las evidencias como archivos privados del teléfono. |
 | `territorio/TerritorioApi.kt` | Lecturas de unidades, lotes, sublotes, cultivos y usuarios (nombres). |
 | `territorio/TerritorioDtos.kt` | Cuerpos de respuesta de esos endpoints. |
 | `territorio/TerritorioLocal.kt` | Tablas y consultas de Room: caché de Territorio para verlo sin internet. |
@@ -123,6 +136,11 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `home/tecnico/` | Pestaña Inicio del Encargado técnico (provisional). |
 | `home/aprendiz/` | Inicio del Aprendiz (provisional). |
 | `main/tecnico/` | Estructura del Encargado técnico: barra superior, aviso de sincronización y pestañas (`TecnicoTab.kt` define cada pestaña según permisos). |
+| `actividades/` | Actividades de un cultivo: navegación (`ActividadesNavigation.kt`, permiso `actividades.ver`), formatos y tarjeta de actividad (`ActividadCard.kt`, con la marca de sincronización). |
+| `actividades/lista/` | Lista de actividades del cultivo con filtros y aviso de rechazadas. |
+| `actividades/detalle/` | Detalle: completar, editar, evidencias y motivo del rechazo. |
+| `actividades/formulario/` | Registrar o editar una actividad (funciona sin internet). |
+| `actividades/evidencia/` | Agregar una evidencia con fotos de la cámara o la galería. |
 | `territorio/` | Pestaña Territorio y cultivos: lista de unidades productivas (solo lectura, con caché sin conexión). Incluye `TerritorioNavigation.kt` (rutas y permiso `territorio.ver`), `TerritorioFormat.kt` (formatos de fecha, área, dinero y estado) y `CultivoCard.kt` (resumen de un cultivo). |
 | `territorio/unidad/` | Detalle de una unidad: cultivos, lotes y sublotes. |
 | `territorio/cultivo/` | Detalle de un cultivo. |
