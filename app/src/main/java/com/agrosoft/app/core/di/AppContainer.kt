@@ -32,6 +32,9 @@ import com.agrosoft.app.data.actividades.DirectoryEvidenceFiles
 import com.agrosoft.app.data.actividades.EvidenceFiles
 import com.agrosoft.app.data.auth.AuthApi
 import com.agrosoft.app.data.auth.AuthRepository
+import com.agrosoft.app.data.fitosanitario.FitosanitarioApi
+import com.agrosoft.app.data.fitosanitario.FitosanitarioRepository
+import com.agrosoft.app.data.fitosanitario.FitosanitarioSyncHandler
 import com.agrosoft.app.data.permisos.PermisosApi
 import com.agrosoft.app.data.permisos.PermisosStore
 import com.agrosoft.app.data.permisos.RoomPermisosStore
@@ -61,7 +64,7 @@ class AppContainer(context: Context) {
     val sessionManager = SessionManager(DataStoreSessionStore(appContext, KeystoreTokenCipher()))
 
     private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db")
-        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
+        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
         .build()
     private val apiClient = ApiClient(BuildConfig.API_BASE_URL) { sessionManager.token }
 
@@ -99,12 +102,31 @@ class AppContainer(context: Context) {
         userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
     )
 
+    private val fitosanitarioApi = apiClient.create<FitosanitarioApi>()
+
+    /** Contingencias fitosanitarias: se registran sin internet y quedan pendientes hasta enviarse. */
+    val fitosanitarioRepository = FitosanitarioRepository(
+        api = fitosanitarioApi,
+        dao = database.contingenciasDao(),
+        outbox = outbox,
+        files = evidenceFiles,
+        caller = caller,
+        userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
+    )
+
     /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */
     private val syncHandlers: List<SyncHandler> = listOf(
         ActividadesSyncHandler(
             api = actividadesApi,
             dao = database.actividadesDao(),
             outboxDao = database.outboxDao(),
+            files = evidenceFiles,
+            caller = caller,
+            notifier = AndroidSyncNotifier(appContext),
+        ),
+        FitosanitarioSyncHandler(
+            api = fitosanitarioApi,
+            dao = database.contingenciasDao(),
             files = evidenceFiles,
             caller = caller,
             notifier = AndroidSyncNotifier(appContext),
@@ -122,6 +144,7 @@ class AppContainer(context: Context) {
         onLoggedOut = {
             territorioRepository.clear()
             actividadesRepository.clearSynced()
+            fitosanitarioRepository.clearSynced()
         },
     )
 

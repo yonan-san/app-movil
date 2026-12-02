@@ -27,6 +27,8 @@ import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.feature.home.tecnico.TecnicoHomeScreen
 import com.agrosoft.app.feature.notificaciones.NotificacionesScreen
 import com.agrosoft.app.feature.actividades.ActividadesRoutes
+import com.agrosoft.app.feature.fitosanitario.FitosanitarioRoutes
+import com.agrosoft.app.feature.fitosanitario.fitosanitarioGraph
 import com.agrosoft.app.feature.actividades.actividadesGraph
 import com.agrosoft.app.feature.territorio.territorioGraph
 
@@ -73,7 +75,8 @@ private fun TecnicoMainContent(
                 // Las actividades se abren dentro del cultivo: mientras se usan, sigue marcada la pestaña Territorio.
                 selectedRoute = tabs.firstOrNull { currentRoute?.startsWith(it.route) == true }?.route
                     ?: TecnicoTab.TERRITORY.route.takeIf { route ->
-                        currentRoute?.startsWith("actividades/") == true && tabs.any { it.route == route }
+                        (currentRoute?.startsWith("actividades/") == true ||
+                            currentRoute?.startsWith(FitosanitarioRoutes.PREFIX) == true) && tabs.any { it.route == route }
                     },
                 onSelect = { route ->
                     navController.navigate(route) {
@@ -101,8 +104,15 @@ private fun TecnicoMainContent(
                 } else {
                     null
                 },
+                // Las contingencias también se abren dentro del cultivo y solo con `fitosanitario.ver`.
+                onOpenContingencies = if (uiState.permissions.can(Permiso.FITOSANITARIO_VER)) {
+                    { cropId -> navController.navigate(FitosanitarioRoutes.list(cropId)) }
+                } else {
+                    null
+                },
             )
             actividadesGraph(navController, uiState.permissions)
+            fitosanitarioGraph(navController, uiState.permissions)
             composable(TecnicoTab.NOTIFICATIONS.route) { NotificacionesScreen() }
         }
     }

@@ -31,6 +31,8 @@ fun NavGraphBuilder.territorioGraph(
     permissions: UserPermissions,
     /** Abre las actividades de un cultivo; nulo si el usuario no tiene `actividades.ver`. */
     onOpenActivities: ((Long) -> Unit)? = null,
+    /** Abre las contingencias de un cultivo; nulo si el usuario no tiene `fitosanitario.ver`. */
+    onOpenContingencies: ((Long) -> Unit)? = null,
 ) {
     if (!permissions.can(Permiso.TERRITORIO_VER)) return
 
@@ -55,6 +57,7 @@ fun NavGraphBuilder.territorioGraph(
             cropId = entry.arguments?.getLong(TerritorioRoutes.CROP_ARG) ?: return@composable,
             onBack = navController::popBackStack,
             onOpenActivities = onOpenActivities,
+            onOpenContingencies = onOpenContingencies,
         )
     }
 }

@@ -2,13 +2,13 @@ package com.agrosoft.app.data.actividades
 
 import com.agrosoft.app.core.network.AgrosoftJson
 import com.agrosoft.app.core.network.ApiCaller
-import com.agrosoft.app.core.network.ApiError
 import com.agrosoft.app.core.network.ApiResult
 import com.agrosoft.app.core.notifications.SyncNotifier
 import com.agrosoft.app.core.sync.OutboxDao
 import com.agrosoft.app.core.sync.OutboxEntity
 import com.agrosoft.app.core.sync.SyncHandler
 import com.agrosoft.app.core.sync.SyncOutcome
+import com.agrosoft.app.core.sync.toOutcome
 
 /**
  * Envía al servidor lo que el técnico hizo sin internet, en el orden en que lo hizo (crear o editar y,
@@ -50,7 +50,7 @@ class ActividadesSyncHandler(
         val dto = (if (entry.attempts > 0) findAlreadyCreated(entry.userId, body) else null)
             ?: when (val r = caller.call { api.crear(body) }) {
                 is ApiResult.Success -> r.value
-                is ApiResult.Failure -> return outcomeOf(r.error) { message ->
+                is ApiResult.Failure -> return r.error.toOutcome { message ->
                     dao.upsert(local.copy(syncState = SyncState.REJECTED.name, syncError = message))
                     notifier.rejected(local.nombre, message)
                     SyncOutcome.Rejected(message)
@@ -84,7 +84,7 @@ class ActividadesSyncHandler(
                 settle(entry, r.value)
                 SyncOutcome.Success
             }
-            is ApiResult.Failure -> outcomeOf(r.error) { message ->
+            is ApiResult.Failure -> r.error.toOutcome { message ->
                 revertToServerVersion(id, message)
                 SyncOutcome.Success
             }
@@ -100,7 +100,7 @@ class ActividadesSyncHandler(
                 settle(entry, r.value)
                 SyncOutcome.Success
             }
-            is ApiResult.Failure -> outcomeOf(r.error) { message ->
+            is ApiResult.Failure -> r.error.toOutcome { message ->
                 if (message.contains(ALREADY_COMPLETED, ignoreCase = true)) {
                     // Un intento anterior sí llegó al servidor: ya está completada, no hay nada más que hacer.
                     markCompletedLocally(entry, id)
@@ -125,7 +125,7 @@ class ActividadesSyncHandler(
         val dto = (if (entry.attempts > 0) findAlreadySent(activityId, payload) else null)
             ?: when (val r = caller.call { api.crearEvidencia(activityId, EvidenciaBody(payload.descripcion, images.ifEmpty { null })) }) {
                 is ApiResult.Success -> r.value
-                is ApiResult.Failure -> return outcomeOf(r.error) { message ->
+                is ApiResult.Failure -> return r.error.toOutcome { message ->
                     rejectEvidence(local, activityId, message)
                 }
             }
@@ -200,22 +200,8 @@ class ActividadesSyncHandler(
         notifier.rejected(current.nombre, message)
     }
 
-    /** Traduce un fallo de red o del servidor; [onRejected] decide qué hacer con un 4xx. */
-    private suspend fun outcomeOf(error: ApiError, onRejected: suspend (String) -> SyncOutcome): SyncOutcome = when (error) {
-        ApiError.Network, is ApiError.Server -> SyncOutcome.RetryLater
-        is ApiError.Http -> when (error.status) {
-            HTTP_UNAUTHORIZED -> SyncOutcome.Unauthorized
-            HTTP_TIMEOUT, HTTP_TOO_MANY -> SyncOutcome.RetryLater
-            else -> onRejected(error.message.ifBlank { MSG_GENERIC })
-        }
-    }
-
     private companion object {
-        const val HTTP_UNAUTHORIZED = 401
-        const val HTTP_TIMEOUT = 408
-        const val HTTP_TOO_MANY = 429
         const val ALREADY_COMPLETED = "ya está completada"
-        const val MSG_GENERIC = "El servidor rechazó el cambio."
         const val MSG_NO_TARGET = "La operación no indica la actividad."
         const val MSG_DEPENDS = "Depende de una actividad que todavía no se creó en el servidor."
         const val MSG_MISSING_PHOTO = "Falta una de las fotos guardadas en el teléfono."

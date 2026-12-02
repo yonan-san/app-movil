@@ -27,7 +27,7 @@ fun AgrosoftTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
-    placeholder: String,
+    placeholder: String = "",
     @DrawableRes leadingIcon: Int,
     modifier: Modifier = Modifier,
     supportingText: String? = null,

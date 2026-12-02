@@ -87,6 +87,22 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Pendiente:** pantalla global "Pendientes".
 - **Hallazgo 6 del backend:** `POST /actividades` con un `usuarioId` inexistente en `responsables` responde 500 pero deja la actividad creada (sin transacción); un reintento ciego la duplica. Además, la respuesta de crear no trae `responsables`.
 
+### Fitosanitario / contingencias (hecho, sin internet)
+
+- **Alcance (según Figma):** la sección "Contingencias" **dentro del cultivo** (Territorio → unidad → cultivo → "Ver contingencias"). No hay pestaña propia, ni tratamientos, ni aprobaciones, ni pantalla de contingencias fuera del cultivo para el técnico.
+- **Formulario del técnico (tal cual el diseño):** contexto del cultivo (Unidad, Cultivo, Lote, Sublote), "EPA relacionada" (**texto libre**), Gravedad (Alta, Media, Baja), Estado (Abierta, Resuelta), Descripción y Evidencias; botones "Cancelar" y "Guardar contingencia". Sin campo de fecha: se usa el día de hoy. Fotos: hasta 6 (límite del backend), cámara o galería.
+- **Valores hacia el backend:** Gravedad `alta|media|baja`; Estado Abierta = `activa`, Resuelta = `resuelta`. Lo que el backend tiene y el diseño no (`critica`, `en_seguimiento`, `cerrada`) solo se muestra ("En seguimiento" se ve como "Abierta").
+- **Vacío del diseño (decisión del usuario): el backend exige `tipo` y el diseño no lo tiene.** Se envía siempre **"Otro"** (genérico de la web, cuyas opciones son Plaga, Enfermedad, Nutricional, Clima, Infraestructura y Otro; el backend acepta cualquier texto). `nombre` = el texto de la EPA y `epaId` no se envía. Si el equipo decide otra cosa, cambiar `TIPO_CONTINGENCIA` en `data/fitosanitario/FitosanitarioModels.kt`.
+- **Sin detalle para el técnico:** en el diseño sus tarjetas no se abren; el detalle (modo consulta) solo existe para quien tiene `fitosanitario.ver` sin `crear` (Aprendiz). No hay botones de editar ni de cambiar el estado.
+- **Sin internet:** registrar queda en Room (`contingencias`, DB v5) como pendiente y se envía por la cola; la tarjeta muestra "Pendiente de sincronizar". Si el servidor rechaza, queda "Rechazada" con el motivo, se avisa, y en la tarjeta se puede **reintentar o descartar** (único añadido al diseño, necesario porque no hay detalle). Sin idempotencia en el backend: antes de reenviar se busca si ya existe.
+- **Particularidades del backend:** `GET /contingencias` no trae las fotos (solo `totalEvidencias`); `GET /contingencias/:id` sí. La lista no filtra por cultivo (se filtra en el cliente).
+- **Datos de prueba:** ver `docs/datos-de-prueba-fitosanitario.md`.
+
+### Inicio del Encargado técnico (se hace al final)
+
+- La pantalla **Inicio** del técnico (saludo, fecha y las 4 tarjetas de resumen: Territorio, Ventas, Actividades, Contingencias) se desarrolla **al final**, cuando estén terminados Territorio, cultivos, Ventas, Actividades y Fitosanitario. Mientras tanto `feature/home/tecnico/` queda como está (provisional).
+- Ojo: en el diseño las cifras de esas tarjetas son fijas (mock); al construirla hay que calcularlas con los datos reales o acordarlas con el usuario.
+
 ### Base offline (`core/`)
 
 - `core/database/AppDatabase.kt`: Room único (v2: `permisos` y `outbox`). Cada cambio de esquema lleva su `Migration`.

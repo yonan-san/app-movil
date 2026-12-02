@@ -10,6 +10,9 @@ import com.agrosoft.app.data.actividades.ActividadEntity
 import com.agrosoft.app.data.actividades.ActividadesDao
 import com.agrosoft.app.data.actividades.ActividadesMetaEntity
 import com.agrosoft.app.data.actividades.EvidenciaEntity
+import com.agrosoft.app.data.fitosanitario.ContingenciaEntity
+import com.agrosoft.app.data.fitosanitario.ContingenciasDao
+import com.agrosoft.app.data.fitosanitario.ContingenciasMetaEntity
 import com.agrosoft.app.data.permisos.PermisoEntity
 import com.agrosoft.app.data.permisos.PermisosDao
 import com.agrosoft.app.data.territorio.CultivoEntity
@@ -34,8 +37,10 @@ import com.agrosoft.app.data.territorio.UnidadEntity
         ActividadEntity::class,
         EvidenciaEntity::class,
         ActividadesMetaEntity::class,
+        ContingenciaEntity::class,
+        ContingenciasMetaEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,6 +48,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun outboxDao(): OutboxDao
     abstract fun territorioDao(): TerritorioDao
     abstract fun actividadesDao(): ActividadesDao
+    abstract fun contingenciasDao(): ContingenciasDao
 
     companion object {
         /** Agrega la cola de pendientes sin tocar los permisos guardados. */
@@ -96,6 +102,25 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `territorio_meta` (" +
+                        "`id` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
+        /** Agrega las contingencias fitosanitarias (con sus pendientes de envío). */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `contingencias` (" +
+                        "`id` INTEGER NOT NULL, `cultivoId` INTEGER NOT NULL, `cultivo` TEXT NOT NULL, " +
+                        "`unidad` TEXT NOT NULL, `lote` TEXT NOT NULL, `epa` TEXT NOT NULL, `tipo` TEXT NOT NULL, " +
+                        "`fecha` TEXT NOT NULL, `gravedad` TEXT NOT NULL, `estado` TEXT NOT NULL, " +
+                        "`descripcion` TEXT NOT NULL, `fotos` TEXT NOT NULL, `totalFotos` INTEGER NOT NULL, " +
+                        "`syncState` TEXT NOT NULL, `syncError` TEXT, `ownerId` INTEGER, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_contingencias_cultivoId` ON `contingencias` (`cultivoId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `contingencias_meta` (" +
                         "`id` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
                 )
             }

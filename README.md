@@ -39,7 +39,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 
 | Archivo | Qué hace |
 |---|---|
-| `database/AppDatabase.kt` | Base de datos Room única (permisos, cola de pendientes, Territorio y Actividades). |
+| `database/AppDatabase.kt` | Base de datos Room única (permisos, cola de pendientes, Territorio, Actividades y Fitosanitario). |
 | `di/AppContainer.kt` | Crea y entrega las dependencias (no se usa Hilt). |
 | `navigation/AppNavHost.kt` | Define las rutas y la navegación entre pantallas. |
 | `network/ApiClient.kt` | Configura Retrofit y OkHttp. |
@@ -58,6 +58,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `sync/OutboxRepository.kt` | Los módulos guardan aquí lo que hacen sin red (o unen un cambio a uno ya pendiente). |
 | `sync/SyncHandler.kt` | Contrato para enviar al servidor los pendientes de un módulo. |
 | `sync/SyncEngine.kt` | Envía los pendientes en orden cuando hay red. |
+| `sync/SyncOutcomes.kt` | Traduce un error de una llamada a lo que hace la cola (reintentar, pedir sesión o rechazar). |
 | `sync/SyncScheduler.kt` | Contrato para pedir una sincronización. |
 | `sync/SyncWorker.kt` | Trabajo de WorkManager que ejecuta la sincronización. |
 | `media/PhotoCompressor.kt` | Reduce las fotos a JPEG de hasta 420 KB para que quepan en el límite del backend. |
@@ -80,6 +81,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftCheckbox.kt` | Casilla de verificación. |
 | `AgrosoftCodeInput.kt` | Campo para el código de verificación de 6 caracteres. |
 | `AgrosoftDateField.kt` | Campo de fecha con selector de calendario. |
+| `AgrosoftContextCard.kt` | Recuadro de solo lectura con el contexto de un registro (por ejemplo "CONTEXTO DEL CULTIVO"), de dos en dos. |
 | `AgrosoftDatum.kt` | Un dato con su etiqueta encima (por ejemplo "Área total" y "1,82 ha"). |
 | `AgrosoftFilterChips.kt` | Fila de filtros tipo etiqueta (una opción activa). |
 | `AgrosoftPhoto.kt` | Miniatura de una foto guardada en el teléfono. |
@@ -118,6 +120,12 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `actividades/ActividadesRepository.kt` | Crear, editar, completar y agregar evidencias sin internet (todo queda en Room y en la cola). |
 | `actividades/ActividadesSyncHandler.kt` | Envía los pendientes de actividades; si el servidor rechaza, revierte con el motivo y avisa. |
 | `actividades/EvidenceFiles.kt` | Fotos de las evidencias como archivos privados del teléfono. |
+| `fitosanitario/FitosanitarioApi.kt` | Endpoints de contingencias. |
+| `fitosanitario/FitosanitarioDtos.kt` | Respuestas y cuerpo de petición de contingencias. |
+| `fitosanitario/FitosanitarioLocal.kt` | Tablas y consultas de Room: contingencias guardadas, con su estado de envío. |
+| `fitosanitario/FitosanitarioModels.kt` | Gravedades, estados, tipo fijo "Otro", modelos de pantalla y conversiones. |
+| `fitosanitario/FitosanitarioRepository.kt` | Registrar contingencias sin internet (Room y cola), reintentar y descartar. |
+| `fitosanitario/FitosanitarioSyncHandler.kt` | Envía las contingencias pendientes; si el servidor rechaza, la conserva con el motivo y avisa. |
 | `territorio/TerritorioApi.kt` | Lecturas de unidades, lotes, sublotes, cultivos y usuarios (nombres). |
 | `territorio/TerritorioDtos.kt` | Cuerpos de respuesta de esos endpoints. |
 | `territorio/TerritorioLocal.kt` | Tablas y consultas de Room: caché de Territorio para verlo sin internet. |
@@ -141,6 +149,10 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `actividades/detalle/` | Detalle: completar, editar, evidencias y motivo del rechazo. |
 | `actividades/formulario/` | Registrar o editar una actividad (funciona sin internet). |
 | `actividades/evidencia/` | Agregar una evidencia con fotos de la cámara o la galería. |
+| `fitosanitario/` | Contingencias de un cultivo: navegación (`FitosanitarioNavigation.kt`, permisos `fitosanitario.ver` y `crear`), formatos y tarjeta (`ContingenciaCard.kt`). |
+| `fitosanitario/lista/` | Lista de contingencias del cultivo y botón "Registrar contingencia". |
+| `fitosanitario/formulario/` | Formulario "Registrar contingencia" (funciona sin internet, con fotos). |
+| `fitosanitario/detalle/` | Detalle en modo consulta (solo para quien no registra, como en el diseño). |
 | `territorio/` | Pestaña Territorio y cultivos: lista de unidades productivas (solo lectura, con caché sin conexión). Incluye `TerritorioNavigation.kt` (rutas y permiso `territorio.ver`), `TerritorioFormat.kt` (formatos de fecha, área, dinero y estado) y `CultivoCard.kt` (resumen de un cultivo). |
 | `territorio/unidad/` | Detalle de una unidad: cultivos, lotes y sublotes. |
 | `territorio/cultivo/` | Detalle de un cultivo. |
