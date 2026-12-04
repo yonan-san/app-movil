@@ -159,12 +159,22 @@ val ScreenSubtitleTextStyle = TextStyle(
     lineHeight = 1.55.em,
 )
 
-/** Título de las pantallas del técnico (`screenTitle` del diseño: Outfit 24 sp, peso 700, interlineado 1,2). */
+/**
+ * Título de las pantallas del técnico (`screenTitle` del diseño: Outfit 24 sp, interlineado 1,2). El diseño no
+ * fija el peso y el CSS base (Tailwind) deja los `h1` en peso normal (400), por eso se ve delgado.
+ */
 val ScreenTitleTextStyle = TextStyle(
     fontFamily = Outfit,
-    fontWeight = FontWeight.Bold,
+    fontWeight = FontWeight.Normal,
     fontSize = 24.sp,
     lineHeight = 1.2.em,
+)
+
+/** Nombre de una unidad en su tarjeta (`h2` del diseño: Outfit 17 sp, peso normal). */
+val CardTitleTextStyle = TextStyle(
+    fontFamily = Outfit,
+    fontWeight = FontWeight.Normal,
+    fontSize = 17.sp,
 )
 
 /** Cifra de una tarjeta de métrica de la unidad (`strong` del diseño: Outfit 19 sp, negrita). */

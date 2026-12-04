@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +36,7 @@ import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.core.ui.theme.Green700
 import com.agrosoft.app.core.ui.theme.CardDescriptionTextStyle
+import com.agrosoft.app.core.ui.theme.CardTitleTextStyle
 import com.agrosoft.app.core.ui.theme.CompactSubtitleTextStyle
 import com.agrosoft.app.core.ui.theme.GreenDark
 import com.agrosoft.app.core.ui.theme.Slate500
@@ -109,7 +109,7 @@ private fun UnitCard(unit: UnidadResumen, onOpen: () -> Unit) {
         ) {
             Text(
                 text = unit.nombre,
-                style = MaterialTheme.typography.titleMedium,
+                style = CardTitleTextStyle,
                 color = GreenDark,
                 modifier = Modifier.weight(1f),
             )

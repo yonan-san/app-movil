@@ -27,7 +27,7 @@ fun AgrosoftScreenHeader(
     subtitle: String,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
-    /** Tamaños de las pantallas del Encargado técnico: título de 24 sp. */
+    /** Título de las pantallas del Encargado técnico (`ScreenTitleTextStyle`: Outfit 24 sp, peso normal). */
     compact: Boolean = false,
     /** Encabezado de una pantalla principal del técnico (`ScreenHeading`): título verde oscuro y subtítulo de 12,5 sp. */
     technicalScreen: Boolean = false,
@@ -65,11 +65,7 @@ fun AgrosoftScreenHeader(
     ) {
         Text(
             text = title,
-            style = when {
-                technicalScreen -> ScreenTitleTextStyle
-                compact -> MaterialTheme.typography.headlineSmall
-                else -> MaterialTheme.typography.headlineMedium
-            },
+            style = if (technicalScreen || compact) ScreenTitleTextStyle else MaterialTheme.typography.headlineMedium,
             color = if (technicalScreen) GreenDark else if (compact) Green800 else Slate900,
             textAlign = textAlign,
             modifier = Modifier.semantics { heading() },
