@@ -74,6 +74,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | Componente | Qué es |
 |---|---|
 | `AgrosoftAuthLayout.kt` | Estructura común de las pantallas de autenticación. |
+| `AgrosoftGlassAuthLayout.kt` | Variante del Login: foto de fondo sin capa oscura y tarjeta de vidrio (desenfoque en Android 12+). |
 | `AgrosoftAvatarPicker.kt` | Selector de foto de perfil. |
 | `AgrosoftBackButton.kt` | Botón de volver. |
 | `AgrosoftOutlinedBackButton.kt` | Botón de volver con borde ("Volver a Cultivos"). |

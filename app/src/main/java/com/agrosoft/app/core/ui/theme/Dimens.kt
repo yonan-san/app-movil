@@ -153,4 +153,10 @@ object AgrosoftDimens {
 
     // Fotos de evidencias
     val PhotoThumb = 88.dp
+
+    // Tarjeta de vidrio del Login
+    val SpaceGlassScreen = 18.dp
+    val SpaceGlassCard = 24.dp
+    val GlassBlur = 24.dp
+    val GlassShadow = 12.dp
 }

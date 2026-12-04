@@ -22,7 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.asString
-import com.agrosoft.app.core.ui.components.AgrosoftAuthLayout
+import com.agrosoft.app.core.ui.components.AgrosoftGlassAuthLayout
 import com.agrosoft.app.core.ui.components.AgrosoftInfoMessage
 import com.agrosoft.app.core.ui.components.ErrorMessage
 import com.agrosoft.app.core.ui.components.AgrosoftButton
@@ -75,7 +75,7 @@ private fun LoginContent(
     onRegisterClick: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    AgrosoftAuthLayout {
+    AgrosoftGlassAuthLayout(background = R.drawable.fondo_login) {
         AgrosoftScreenHeader(
             title = stringResource(R.string.login_title),
             subtitle = stringResource(R.string.login_subtitle),

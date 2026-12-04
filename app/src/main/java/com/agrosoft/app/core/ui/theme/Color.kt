@@ -70,6 +70,12 @@ object AgrosoftAlpha {
     /** Sombra suave de las tarjetas del técnico (`rgba(15, 23, 42, 0.04)` en el diseño). */
     const val CardShadow = 0.04f
 
+    /** Relleno blanco de la tarjeta de vidrio del Login (con el desenfoque de Android 12+ detrás). */
+    const val GlassFill = 0.55f
+
+    /** Borde blanco fino de la tarjeta de vidrio. */
+    const val GlassBorder = 0.7f
+
     /** Controles desactivados, por ejemplo el botón "Verificar" con el código incompleto. */
     const val Disabled = 0.58f
 
