@@ -14,7 +14,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
-import com.agrosoft.app.core.ui.theme.Green800
 import com.agrosoft.app.core.ui.theme.GreenDark
 import com.agrosoft.app.core.ui.theme.ScreenSubtitleTextStyle
 import com.agrosoft.app.core.ui.theme.ScreenTitleTextStyle
@@ -29,7 +28,7 @@ fun AgrosoftScreenHeader(
     centered: Boolean = false,
     /** Título de las pantallas del Encargado técnico (`ScreenTitleTextStyle`: Outfit 24 sp, peso normal). */
     compact: Boolean = false,
-    /** Encabezado de una pantalla principal del técnico (`ScreenHeading`): título verde oscuro y subtítulo de 12,5 sp. */
+    /** Encabezado de una pantalla principal del técnico (`ScreenHeading`): como `compact` y además deja el margen inferior de 16. */
     technicalScreen: Boolean = false,
 ) {
     AgrosoftScreenHeader(
@@ -53,27 +52,29 @@ fun AgrosoftScreenHeader(
     technicalScreen: Boolean = false,
 ) {
     val textAlign = if (centered) TextAlign.Center else TextAlign.Start
+    // Las pantallas del técnico (`ScreenHeading` del diseño): `compact` toma el mismo color y subtítulo.
+    val technical = technicalScreen || compact
 
     Column(
         modifier = modifier.fillMaxWidth().then(
             if (technicalScreen) Modifier.padding(bottom = AgrosoftDimens.SpaceScreenHeadingBottom) else Modifier,
         ),
         verticalArrangement = Arrangement.spacedBy(
-            if (technicalScreen) AgrosoftDimens.SpaceScreenHeadingSubtitle else AgrosoftDimens.SpaceXs,
+            if (technical) AgrosoftDimens.SpaceScreenHeadingSubtitle else AgrosoftDimens.SpaceXs,
         ),
         horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         Text(
             text = title,
-            style = if (technicalScreen || compact) ScreenTitleTextStyle else MaterialTheme.typography.headlineMedium,
-            color = if (technicalScreen) GreenDark else if (compact) Green800 else Slate900,
+            style = if (technical) ScreenTitleTextStyle else MaterialTheme.typography.headlineMedium,
+            color = if (technical) GreenDark else Slate900,
             textAlign = textAlign,
             modifier = Modifier.semantics { heading() },
         )
         Text(
             text = subtitle,
-            style = if (technicalScreen) ScreenSubtitleTextStyle else MaterialTheme.typography.bodyLarge,
-            color = if (technicalScreen) Slate500 else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (technical) ScreenSubtitleTextStyle else MaterialTheme.typography.bodyLarge,
+            color = if (technical) Slate500 else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = textAlign,
         )
     }

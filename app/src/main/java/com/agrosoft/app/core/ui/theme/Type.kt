@@ -170,6 +170,13 @@ val ScreenTitleTextStyle = TextStyle(
     lineHeight = 1.2.em,
 )
 
+/** Enlace al pie de una tarjeta ("Ver cultivos"): 11,5 sp, extranegrita. */
+val CardLinkTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 11.5.sp,
+)
+
 /** Nombre de una unidad en su tarjeta (`h2` del diseño: Outfit 17 sp, peso normal). */
 val CardTitleTextStyle = TextStyle(
     fontFamily = Outfit,

@@ -104,6 +104,19 @@ object AgrosoftDimens {
     val TechnicalCardShadow = 3.dp
     val SpaceScreenHeadingBottom = 4.dp
     val SpaceScreenHeadingSubtitle = 7.dp
+    // Tarjetas de unidad del técnico (Territorio y detalle de la unidad)
+    val UnitListCardPadding = 17.dp
+    val UnitCardGapAfterTitle = 9.dp
+    val UnitCardGapAfterResponsible = 6.dp
+    val UnitCardGapAfterDescription = 14.dp
+    val UnitDetailEyebrowGap = 5.dp
+    val UnitDetailDescriptionTop = 12.dp
+    val UnitDetailDescriptionBottom = 8.dp
+    val MetricRowPadding = 13.dp
+    val MetricRowGap = 10.dp
+    val CardLinkMinHeight = 44.dp
+    val CardLinkTop = 10.dp
+    val CardLinkIcon = 17.dp
     val NoticeIconBox = 38.dp
     val NoticeIcon = 18.dp
     val RadiusNoticeIcon = 11.dp

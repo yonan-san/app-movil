@@ -3,7 +3,10 @@ package com.agrosoft.app.feature.territorio.unidad
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
@@ -178,27 +182,22 @@ private enum class UnitTab { CROPS, MAP }
 
 @Composable
 private fun UnitHeader(unit: UnidadResumen) {
-    AgrosoftCard {
-        Text(
-            text = stringResource(R.string.unit_eyebrow),
-            style = EyebrowTextStyle,
-            color = Eyebrow,
-        )
+    AgrosoftCard(cornerRadius = AgrosoftDimens.RadiusTechnicalCard, softShadow = true, spacing = 0.dp) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm),
         ) {
-            Text(
-                text = unit.nombre,
-                style = ScreenTitleTextStyle,
-                color = GreenDark,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.UnitDetailEyebrowGap)) {
+                Text(text = stringResource(R.string.unit_eyebrow), style = EyebrowTextStyle, color = Eyebrow)
+                Text(text = unit.nombre, style = ScreenTitleTextStyle, color = GreenDark)
+            }
             AgrosoftStatusChip(label = statusLabel(unit.estado), tone = statusTone(unit.estado))
         }
+        Spacer(Modifier.height(AgrosoftDimens.UnitDetailDescriptionTop))
         if (unit.descripcion.isNotBlank()) {
             Text(text = unit.descripcion, style = CardDescriptionTextStyle, color = Slate500)
+            Spacer(Modifier.height(AgrosoftDimens.UnitDetailDescriptionBottom))
         }
         val responsible = unit.responsable ?: stringResource(R.string.territory_no_responsible)
         AgrosoftResponsibleLine(

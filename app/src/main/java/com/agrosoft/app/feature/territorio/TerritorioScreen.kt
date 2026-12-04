@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
@@ -101,7 +104,12 @@ private fun LoadError(message: String, onRetry: () -> Unit) {
 
 @Composable
 private fun UnitCard(unit: UnidadResumen, onOpen: () -> Unit) {
-    AgrosoftCard {
+    AgrosoftCard(
+        contentPadding = AgrosoftDimens.UnitListCardPadding,
+        cornerRadius = AgrosoftDimens.RadiusTechnicalCard,
+        softShadow = true,
+        spacing = 0.dp,
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -115,6 +123,7 @@ private fun UnitCard(unit: UnidadResumen, onOpen: () -> Unit) {
             )
             AgrosoftStatusChip(label = statusLabel(unit.estado), tone = statusTone(unit.estado))
         }
+        Spacer(Modifier.height(AgrosoftDimens.UnitCardGapAfterTitle))
         val responsible = unit.responsable ?: stringResource(R.string.territory_no_responsible)
         AgrosoftResponsibleLine(
             text = stringResource(R.string.territory_responsible, responsible),
@@ -123,8 +132,10 @@ private fun UnitCard(unit: UnidadResumen, onOpen: () -> Unit) {
             color = Slate500,
         )
         if (unit.descripcion.isNotBlank()) {
+            Spacer(Modifier.height(AgrosoftDimens.UnitCardGapAfterResponsible))
             Text(text = unit.descripcion, style = CardDescriptionTextStyle, color = Slate500)
         }
+        Spacer(Modifier.height(AgrosoftDimens.UnitCardGapAfterDescription))
         AgrosoftDatumRow(
             items = listOf(
                 stringResource(R.string.territory_active_crops) to

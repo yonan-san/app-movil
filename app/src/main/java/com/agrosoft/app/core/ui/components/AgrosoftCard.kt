@@ -28,6 +28,8 @@ fun AgrosoftCard(
     cornerRadius: Dp = AgrosoftDimens.RadiusCard,
     /** Con `true` lleva la sombra suave de las tarjetas del técnico. */
     softShadow: Boolean = false,
+    /** Espacio entre los elementos; con 0 cada elemento lleva su propio margen, como en el diseño. */
+    spacing: Dp = AgrosoftDimens.SpaceMd,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
@@ -43,7 +45,7 @@ fun AgrosoftCard(
             .background(White, shape)
             .border(AgrosoftDimens.BorderThin, Slate200, shape)
             .padding(contentPadding),
-        verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd),
+        verticalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )
 }
