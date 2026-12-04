@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
+import com.agrosoft.app.core.ui.theme.AgrosoftAlpha
 import com.agrosoft.app.core.ui.theme.Slate200
+import com.agrosoft.app.core.ui.theme.Slate900
 import com.agrosoft.app.core.ui.theme.White
 
 /** Tarjeta blanca con borde suave, para agrupar el contenido de una lista o un detalle. */
@@ -21,12 +24,22 @@ fun AgrosoftCard(
     modifier: Modifier = Modifier,
     /** Margen interior; con 0 el contenido (por ejemplo una imagen) llega hasta el borde. */
     contentPadding: Dp = AgrosoftDimens.SpaceScreen,
+    /** Radio de las esquinas; las tarjetas del técnico del diseño usan 16. */
+    cornerRadius: Dp = AgrosoftDimens.RadiusCard,
+    /** Con `true` lleva la sombra suave de las tarjetas del técnico. */
+    softShadow: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(AgrosoftDimens.RadiusCard)
+    val shape = RoundedCornerShape(cornerRadius)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (softShadow) {
+                    val shadow = Slate900.copy(alpha = AgrosoftAlpha.CardShadow)
+                    Modifier.shadow(AgrosoftDimens.TechnicalCardShadow, shape, ambientColor = shadow, spotColor = shadow)
+                } else Modifier,
+            )
             .background(White, shape)
             .border(AgrosoftDimens.BorderThin, Slate200, shape)
             .padding(contentPadding),

@@ -5,6 +5,9 @@ import androidx.compose.ui.graphics.Color
 // Colores tomados del diseño de Figma (escalas green y slate).
 
 val Green800 = Color(0xFF15733E)
+
+/** Verde oscuro de los títulos de las pantallas y tarjetas del técnico (`greenDark` en el diseño). */
+val GreenDark = Color(0xFF166534)
 val Green700 = Color(0xFF15803D)
 val Green600 = Color(0xFF16A34A)
 val Green200 = Color(0xFFBBF7D0)
@@ -30,6 +33,11 @@ val Amber50 = Color(0xFFFFFBEB)
 val Amber300 = Color(0xFFFCD34D)
 val Amber800 = Color(0xFF92400E)
 
+/** Colores de aviso de las notificaciones (ámbar y rojo del diseño) y su fecha. */
+val Amber500 = Color(0xFFF59E0B)
+val Red600 = Color(0xFFDC2626)
+val NoticeDate = Color(0xFF8A9790)
+
 /** Fondo de la pestaña seleccionada en la barra inferior. */
 val Mint100 = Color(0xFFE3F6EA)
 
@@ -47,6 +55,9 @@ val Transparent = Color.Transparent
 
 /** Opacidades del diseño. */
 object AgrosoftAlpha {
+    /** Sombra suave de las tarjetas del técnico (`rgba(15, 23, 42, 0.04)` en el diseño). */
+    const val CardShadow = 0.04f
+
     /** Controles desactivados, por ejemplo el botón "Verificar" con el código incompleto. */
     const val Disabled = 0.58f
 

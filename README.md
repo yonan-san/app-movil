@@ -39,7 +39,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 
 | Archivo | Qué hace |
 |---|---|
-| `database/AppDatabase.kt` | Base de datos Room única (permisos, cola de pendientes, Territorio, Actividades y Fitosanitario). |
+| `database/AppDatabase.kt` | Base de datos Room única (permisos, cola de pendientes, Territorio, Actividades, Fitosanitario, Ventas y Notificaciones). |
 | `di/AppContainer.kt` | Crea y entrega las dependencias (no se usa Hilt). |
 | `navigation/AppNavHost.kt` | Define las rutas y la navegación entre pantallas. |
 | `network/ApiClient.kt` | Configura Retrofit y OkHttp. |
@@ -113,6 +113,8 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftTextDivider.kt` | Separador con texto. |
 | `AgrosoftTextField.kt` | Campo de texto. |
 | `AgrosoftTextLink.kt` | Enlace de texto. |
+| `AgrosoftTintedIcon.kt` | Ícono dentro de un cuadro redondeado del mismo color con fondo suave (ámbar, rojo o verde: `NoticeTone`). |
+| `AgrosoftNoticeCard.kt` | Tarjeta de un aviso: ícono tintado, título, mensaje, fecha y punto verde si está sin leer. |
 | `AgrosoftTopBar.kt` | Barra superior verde con el logo del SENA, el usuario y cerrar sesión. |
 | `ErrorMessage.kt` | Mensaje de error. |
 | `LoadingIndicator.kt` | Indicador de carga. |
@@ -146,6 +148,12 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `ventas/VentasModels.kt` | Modelos de pantalla: venta, cosecha, cliente y datos del formulario. |
 | `ventas/VentasRepository.kt` | Descargar ventas, clientes y cosechas; registrar ventas sin internet (Room y cola), reintentar y descartar. |
 | `ventas/VentasSyncHandler.kt` | Envía las ventas pendientes; si el servidor rechaza, la conserva con el motivo y avisa. |
+| `notificaciones/NotificacionesApi.kt` | Endpoints de notificaciones (`/notificaciones`, `/conteo`, `/:id/leida`). |
+| `notificaciones/NotificacionesDtos.kt` | Respuestas del backend (título, mensaje, leída, tipo, fecha) y conteo. |
+| `notificaciones/NotificacionesLocal.kt` | Tablas y consultas de Room: notificaciones por usuario, las leídas sin enviar y el conteo del servidor. |
+| `notificaciones/NotificacionesModels.kt` | Modelo de pantalla de una notificación. |
+| `notificaciones/NotificacionesRepository.kt` | Descargar la lista y el conteo, número del menú (con y sin internet) y marcar como leída sin internet. |
+| `notificaciones/NotificacionesSyncHandler.kt` | Avisa al servidor de las notificaciones leídas sin internet; un 404 se da por enviado. |
 | `territorio/TerritorioApi.kt` | Lecturas de unidades, lotes, sublotes, cultivos y usuarios (nombres), y `POST /cultivos`. |
 | `territorio/TerritorioDtos.kt` | Cuerpos de respuesta de esos endpoints y cuerpo de crear cultivo. |
 | `territorio/TerritorioLocal.kt` | Tablas y consultas de Room: caché de Territorio para verlo sin internet; los cultivos llevan su estado de envío. |
@@ -179,6 +187,6 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `territorio/unidad/` | Detalle de una unidad: cultivos, lotes y sublotes. |
 | `territorio/cultivo/formulario/` | Ventana "Agregar cultivo" de una unidad (funciona sin internet). |
 | `territorio/cultivo/` | Detalle de un cultivo: tarjeta compacta y secciones Ventas / Actividades / Contingencias en la misma pantalla (`CropSectionLinks.kt`). |
-| `notificaciones/` | Pestaña Notificaciones (pendiente de construir). |
+| `notificaciones/` | Pestaña Notificaciones: pantalla (`NotificacionesScreen.kt`), su ViewModel y estado, y el color por tipo de aviso (`NotificacionesFormat.kt`). |
 
 > Este mapa se actualiza cada vez que se agrega una pantalla o un componente.

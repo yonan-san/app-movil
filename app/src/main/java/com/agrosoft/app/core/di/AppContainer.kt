@@ -41,6 +41,9 @@ import com.agrosoft.app.data.permisos.RoomPermisosStore
 import com.agrosoft.app.data.territorio.TerritorioApi
 import com.agrosoft.app.data.territorio.TerritorioRepository
 import com.agrosoft.app.data.territorio.TerritorioSyncHandler
+import com.agrosoft.app.data.notificaciones.NotificacionesApi
+import com.agrosoft.app.data.notificaciones.NotificacionesRepository
+import com.agrosoft.app.data.notificaciones.NotificacionesSyncHandler
 import com.agrosoft.app.data.ventas.VentasApi
 import com.agrosoft.app.data.ventas.VentasRepository
 import com.agrosoft.app.data.ventas.VentasSyncHandler
@@ -68,7 +71,7 @@ class AppContainer(context: Context) {
     val sessionManager = SessionManager(DataStoreSessionStore(appContext, KeystoreTokenCipher()))
 
     private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db")
-        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7)
+        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8)
         .build()
     private val apiClient = ApiClient(BuildConfig.API_BASE_URL) { sessionManager.token }
 
@@ -133,8 +136,20 @@ class AppContainer(context: Context) {
         userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
     )
 
+    private val notificacionesApi = apiClient.create<NotificacionesApi>()
+
+    /** Notificaciones del usuario: se leen sin internet y marcarlas como leídas queda en la cola. */
+    val notificacionesRepository = NotificacionesRepository(
+        api = notificacionesApi,
+        dao = database.notificacionesDao(),
+        outbox = outbox,
+        caller = caller,
+        userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
+    )
+
     /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */
     private val syncHandlers: List<SyncHandler> = listOf(
+        NotificacionesSyncHandler(api = notificacionesApi, dao = database.notificacionesDao(), caller = caller),
         VentasSyncHandler(
             api = ventasApi,
             dao = database.ventasDao(),
@@ -180,6 +195,7 @@ class AppContainer(context: Context) {
             actividadesRepository.clearSynced()
             fitosanitarioRepository.clearSynced()
             ventasRepository.clearSynced()
+            notificacionesRepository.clearSynced()
         },
     )
 
@@ -235,7 +251,10 @@ class AppContainer(context: Context) {
 
     /** Sin red no hay nada que comprobar: la sesión guardada sigue abierta y no se espera al servidor. */
     private suspend fun revalidateIfOnline() {
-        if (connectivity.isOnline()) authRepository.revalidateSession()
+        if (!connectivity.isOnline()) return
+        authRepository.revalidateSession()
+        // Con la sesión vigente se actualizan las notificaciones y el número del menú.
+        if (sessionManager.state.value is SessionState.LoggedIn) notificacionesRepository.refresh()
     }
 }
 

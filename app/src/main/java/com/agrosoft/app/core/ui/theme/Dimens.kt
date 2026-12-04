@@ -88,6 +88,18 @@ object AgrosoftDimens {
     val TabIndicator = 2.dp
     val IconCropImage = 34.dp
 
+    // Tarjeta de aviso (notificaciones)
+    val RadiusTechnicalCard = 16.dp
+    val TechnicalCardShadow = 3.dp
+    val SpaceScreenHeadingBottom = 4.dp
+    val SpaceScreenHeadingSubtitle = 7.dp
+    val NoticeIconBox = 38.dp
+    val NoticeIcon = 18.dp
+    val RadiusNoticeIcon = 11.dp
+    val NoticeDot = 8.dp
+    val SpaceNotice = 11.dp
+    val SpaceNoticeDetail = 5.dp
+
     // Fotos de evidencias
     val PhotoThumb = 88.dp
 }

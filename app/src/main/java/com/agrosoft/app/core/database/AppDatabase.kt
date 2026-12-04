@@ -19,6 +19,9 @@ import com.agrosoft.app.data.territorio.CultivoEntity
 import com.agrosoft.app.data.ventas.ClienteEntity
 import com.agrosoft.app.data.ventas.CosechaEntity
 import com.agrosoft.app.data.ventas.VentaEntity
+import com.agrosoft.app.data.notificaciones.NotificacionEntity
+import com.agrosoft.app.data.notificaciones.NotificacionesDao
+import com.agrosoft.app.data.notificaciones.NotificacionesMetaEntity
 import com.agrosoft.app.data.ventas.VentasDao
 import com.agrosoft.app.data.territorio.LoteEntity
 import com.agrosoft.app.data.territorio.ResponsableEntity
@@ -46,8 +49,10 @@ import com.agrosoft.app.data.territorio.UnidadEntity
         VentaEntity::class,
         ClienteEntity::class,
         CosechaEntity::class,
+        NotificacionEntity::class,
+        NotificacionesMetaEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -57,6 +62,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun actividadesDao(): ActividadesDao
     abstract fun contingenciasDao(): ContingenciasDao
     abstract fun ventasDao(): VentasDao
+    abstract fun notificacionesDao(): NotificacionesDao
 
     companion object {
         /** Agrega la cola de pendientes sin tocar los permisos guardados. */
@@ -111,6 +117,21 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `territorio_meta` (" +
                         "`id` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
+        /** Agrega las notificaciones del usuario (con las leídas sin internet pendientes de avisar) y su conteo. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `notificaciones` (" +
+                        "`id` INTEGER NOT NULL, `ownerId` INTEGER NOT NULL, `titulo` TEXT NOT NULL, `mensaje` TEXT NOT NULL, " +
+                        "`leida` INTEGER NOT NULL, `tipo` TEXT, `fecha` TEXT, `pendingRead` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_notificaciones_ownerId` ON `notificaciones` (`ownerId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `notificaciones_meta` (`ownerId` INTEGER NOT NULL, `noLeidas` INTEGER NOT NULL, PRIMARY KEY(`ownerId`))"
                 )
             }
         }

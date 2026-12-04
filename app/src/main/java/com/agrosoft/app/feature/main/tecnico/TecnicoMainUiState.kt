@@ -8,4 +8,6 @@ data class TecnicoMainUiState(
     val isOffline: Boolean = false,
     val pendingCount: Int = 0,
     val isLoggingOut: Boolean = false,
+    /** Notificaciones sin leer: el número de la pestaña Notificaciones. */
+    val unreadNotifications: Int = 0,
 )

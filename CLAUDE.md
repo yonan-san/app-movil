@@ -111,6 +111,15 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Datos de prueba:** ver `docs/datos-de-prueba-actividades.md`.
 - **Hallazgo 6 del backend:** `POST /actividades` con un `usuarioId` inexistente en `responsables` responde 500 pero deja la actividad creada (sin transacción). Ya no aplica a la app, que no crea actividades.
 
+### Notificaciones (hecho, sin internet)
+
+- **Diseño (`TechnicalNotificationsScreen`):** título "Notificaciones", subtítulo "Avisos recientes de cultivos, actividades y operaciones.", y tarjetas con ícono de campana tintado en cuadro redondeado, título, mensaje, fecha y un punto verde "Sin leer". Los tres avisos de Figma (actividad pendiente, contingencia de gravedad alta, venta pendiente de pago) son solo datos de ejemplo. Sin "marcar todas", eliminar ni filtros. El técnico no lleva aviso de lista sin conexión.
+- **Datos reales (`GET /notificaciones?limite=50`):** título, mensaje y fecha tal como los manda el backend. Sin permiso de módulo (solo token). Room (`notificaciones`, `notificaciones_meta`, DB v8) guarda lo de la última descarga por usuario; sin conexión no se intenta la llamada.
+- **Punto verde y número del menú:** el punto sale de `leida = false`. El número de la pestaña sale de `GET /notificaciones/conteo` con internet (menos las leídas sin avisar) y de las no leídas guardadas en Room sin internet. Se actualiza al abrir la app, al volver al primer plano, al recuperar la red y al abrir la pestaña.
+- **Tocar un aviso:** lo marca como leído y no navega (igual que la web). Sin internet queda leído en el teléfono y se avisa por la cola (`outbox`, módulo `notificaciones`, `MARK_READ`, `PATCH /notificaciones/:id/leida`); un 404 se da por enviado. Una descarga nueva no la vuelve a dejar "sin leer".
+- **Color por tipo (`noticeTone`):** ámbar para `actividad_*`; rojo para `contingencia_fitosanitaria` y `alerta_sensor`; verde para todo lo demás. Los tipos del backend: `actividad_asignada`, `actividad_proxima`, `actividad_vencida`, `contingencia_fitosanitaria`, `alerta_sensor`, `tratamiento_pendiente`, `tratamiento_aprobado`, `tratamiento_rechazado`, `stock_bajo`, `reserva_vencida`, `factura_por_vencer`, `factura_vencida`, `cosecha_proxima`, `riego_pendiente`.
+- **Vacío del diseño:** Figma no tiene estado vacío para esta pantalla; se usa "Aún no tienes notificaciones".
+
 ### Fitosanitario / contingencias (hecho, sin internet)
 
 - **Alcance (según Figma):** la sección "Contingencias" **dentro del cultivo** (Territorio → unidad → cultivo → tarjeta Contingencias). No hay pestaña propia, ni tratamientos, ni aprobaciones, ni pantalla de contingencias fuera del cultivo para el técnico.

@@ -109,8 +109,9 @@
     <string name="territory_title">Territorio y Cultivos</string>
     <string name="territory_subtitle">Organiza la finca por unidades productivas. Dentro de cada unidad se registran sus lotes, sublotes y cultivos.</string>
     <string name="notifications_title">Notificaciones</string>
-    <string name="notifications_subtitle">Avisos de tu trabajo en Agrosoft</string>
-    <string name="module_coming_soon">Este módulo se está construyendo.</string>
+    <string name="notifications_subtitle">Avisos recientes de cultivos, actividades y operaciones.</string>
+    <string name="notifications_empty">Aún no tienes notificaciones</string>
+    <string name="notice_unread">Sin leer</string>
 
     <!-- Territorio (solo lectura) -->
     <string name="territory_responsible">Responsable: %1$s</string>

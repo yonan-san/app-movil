@@ -74,7 +74,14 @@ private fun TecnicoMainContent(
         },
         bottomBar = {
             AgrosoftBottomBar(
-                items = tabs.map { BottomBarItem(it.route, stringResource(it.label), it.icon) },
+                items = tabs.map {
+                    BottomBarItem(
+                        route = it.route,
+                        label = stringResource(it.label),
+                        icon = it.icon,
+                        badge = if (it == TecnicoTab.NOTIFICATIONS) uiState.unreadNotifications else 0,
+                    )
+                },
                 // Dentro de una unidad o un cultivo la pestaña Territorio sigue marcada.
                 // Las actividades se abren dentro del cultivo: mientras se usan, sigue marcada la pestaña Territorio.
                 selectedRoute = tabs.firstOrNull { currentRoute?.startsWith(it.route) == true }?.route

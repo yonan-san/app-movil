@@ -127,3 +127,33 @@ val CompactSubtitleTextStyle = TextStyle(
     fontSize = 11.5.sp,
     lineHeight = 1.4.em,
 )
+
+/** Título del aviso (13,5 sp, negrita). */
+val NoticeTitleTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 13.5.sp,
+)
+
+/** Mensaje del aviso (11,5 sp, interlineado 1,5). */
+val NoticeDetailTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 11.5.sp,
+    lineHeight = 1.5.em,
+)
+
+/** Fecha del aviso (10,5 sp). */
+val NoticeDateTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 10.5.sp,
+)
+
+/** Subtítulo de las pantallas del técnico (12,5 sp, interlineado 1,55). */
+val ScreenSubtitleTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 12.5.sp,
+    lineHeight = 1.55.em,
+)

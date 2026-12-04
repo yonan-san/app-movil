@@ -11,6 +11,7 @@ import com.agrosoft.app.core.session.SessionManager
 import com.agrosoft.app.core.session.SessionState
 import com.agrosoft.app.core.sync.OutboxRepository
 import com.agrosoft.app.data.auth.AuthRepository
+import com.agrosoft.app.data.notificaciones.NotificacionesRepository
 import com.agrosoft.app.data.permisos.PermisosStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +28,7 @@ class TecnicoMainViewModel(
     connectivity: ConnectivityMonitor,
     outbox: OutboxRepository,
     private val authRepository: AuthRepository,
+    notificaciones: NotificacionesRepository,
 ) : ViewModel() {
 
     private val loggingOut = MutableStateFlow(false)
@@ -36,13 +38,15 @@ class TecnicoMainViewModel(
         connectivity.online,
         outbox.pendingCount,
         loggingOut,
-    ) { keys, online, pending, isLoggingOut ->
+        notificaciones.observeBadge(connectivity.online),
+    ) { keys, online, pending, isLoggingOut, unread ->
         TecnicoMainUiState(
             name = (sessionManager.state.value as? SessionState.LoggedIn)?.user?.fullName.orEmpty(),
             permissions = UserPermissions(keys.toSet()),
             isOffline = !online,
             pendingCount = pending,
             isLoggingOut = isLoggingOut,
+            unreadNotifications = unread,
         )
     }.stateIn(
         viewModelScope,
@@ -73,6 +77,7 @@ class TecnicoMainViewModel(
                     connectivity = container.connectivity,
                     outbox = container.outbox,
                     authRepository = container.authRepository,
+                    notificaciones = container.notificacionesRepository,
                 )
             }
         }
