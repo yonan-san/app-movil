@@ -49,6 +49,9 @@ val Mint300 = Color(0xFFABD8BB)
 /** Etiqueta en mayúsculas sobre un dato ("ENCARGADO") en las tarjetas del técnico. */
 val Eyebrow = Color(0xFF7A8A81)
 
+/** Gris verdoso del nombre del responsable en las tarjetas de unidad. */
+val ResponsibleName = Color(0xFF445149)
+
 /** Texto de las pestañas sin seleccionar de la barra inferior. */
 val Sage500 = Color(0xFF6B7A72)
 

@@ -158,6 +158,17 @@ val ScreenSubtitleTextStyle = TextStyle(
     lineHeight = 1.55.em,
 )
 
+/** Título de las pantallas del técnico (`screenTitle` del diseño: Outfit 24 sp, peso 700, interlineado 1,2). */
+val ScreenTitleTextStyle = TextStyle(
+    fontFamily = Outfit,
+    fontWeight = FontWeight.Bold,
+    fontSize = 24.sp,
+    lineHeight = 1.2.em,
+)
+
+/** Texto corrido de las tarjetas del técnico (12,5 sp, interlineado 1,55): descripción de una unidad. */
+val CardDescriptionTextStyle = ScreenSubtitleTextStyle
+
 /** Número de una tarjeta de resumen (Outfit 23 sp, extranegrita). */
 val SummaryValueTextStyle = TextStyle(
     fontFamily = Outfit,

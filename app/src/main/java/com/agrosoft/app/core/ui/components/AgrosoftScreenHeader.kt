@@ -17,6 +17,7 @@ import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.Green800
 import com.agrosoft.app.core.ui.theme.GreenDark
 import com.agrosoft.app.core.ui.theme.ScreenSubtitleTextStyle
+import com.agrosoft.app.core.ui.theme.ScreenTitleTextStyle
 import com.agrosoft.app.core.ui.theme.Slate500
 import com.agrosoft.app.core.ui.theme.Slate900
 
@@ -64,7 +65,11 @@ fun AgrosoftScreenHeader(
     ) {
         Text(
             text = title,
-            style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
+            style = when {
+                technicalScreen -> ScreenTitleTextStyle
+                compact -> MaterialTheme.typography.headlineSmall
+                else -> MaterialTheme.typography.headlineMedium
+            },
             color = if (technicalScreen) GreenDark else if (compact) Green800 else Slate900,
             textAlign = textAlign,
             modifier = Modifier.semantics { heading() },

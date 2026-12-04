@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,6 +27,7 @@ import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftChevronLink
 import com.agrosoft.app.core.ui.components.AgrosoftDatumRow
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
+import com.agrosoft.app.core.ui.components.AgrosoftResponsibleLine
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftStatusChip
 import com.agrosoft.app.core.ui.components.AgrosoftTextLink
@@ -36,7 +36,10 @@ import com.agrosoft.app.core.ui.components.LoadingIndicator
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.core.ui.theme.Green700
-import com.agrosoft.app.core.ui.theme.Green800
+import com.agrosoft.app.core.ui.theme.CardDescriptionTextStyle
+import com.agrosoft.app.core.ui.theme.CompactSubtitleTextStyle
+import com.agrosoft.app.core.ui.theme.GreenDark
+import com.agrosoft.app.core.ui.theme.Slate500
 import com.agrosoft.app.data.territorio.UnidadResumen
 
 /** Territorio y cultivos: unidades productivas, de solo lectura. Funciona sin internet con lo guardado. */
@@ -62,7 +65,7 @@ private fun TerritorioContent(
     ) {
         item {
             AgrosoftScreenHeader(
-                compact = true,
+                technicalScreen = true,
                 title = stringResource(R.string.territory_title),
                 subtitle = stringResource(R.string.territory_subtitle),
             )
@@ -107,26 +110,20 @@ private fun UnitCard(unit: UnidadResumen, onOpen: () -> Unit) {
             Text(
                 text = unit.nombre,
                 style = MaterialTheme.typography.titleMedium,
-                color = Green800,
+                color = GreenDark,
                 modifier = Modifier.weight(1f),
             )
             AgrosoftStatusChip(label = statusLabel(unit.estado), tone = statusTone(unit.estado))
         }
-        Text(
-            text = stringResource(
-                R.string.territory_responsible,
-                unit.responsable ?: stringResource(R.string.territory_no_responsible),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val responsible = unit.responsable ?: stringResource(R.string.territory_no_responsible)
+        AgrosoftResponsibleLine(
+            text = stringResource(R.string.territory_responsible, responsible),
+            name = responsible,
+            style = CompactSubtitleTextStyle,
+            color = Slate500,
         )
         if (unit.descripcion.isNotBlank()) {
-            Text(
-                text = unit.descripcion,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(text = unit.descripcion, style = CardDescriptionTextStyle, color = Slate500)
         }
         AgrosoftDatumRow(
             items = listOf(
