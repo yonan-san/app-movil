@@ -1,4 +1,4 @@
-package com.agrosoft.app.feature.main.tecnico
+package com.agrosoft.app.feature.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,8 +21,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Estructura común del técnico: permisos, conexión, pendientes por sincronizar y cierre de sesión. */
-class TecnicoMainViewModel(
+/** Estructura común del técnico y del Aprendiz: permisos, conexión, pendientes por sincronizar y cierre de sesión. */
+class MainViewModel(
     sessionManager: SessionManager,
     permisosStore: PermisosStore,
     connectivity: ConnectivityMonitor,
@@ -33,16 +33,19 @@ class TecnicoMainViewModel(
 
     private val loggingOut = MutableStateFlow(false)
 
-    val uiState: StateFlow<TecnicoMainUiState> = combine(
+    /** El Aprendiz solo consulta: sus permisos se reducen a los de "ver" aunque tenga otros. */
+    private val readOnly = (sessionManager.state.value as? SessionState.LoggedIn)?.role?.readOnly == true
+
+    val uiState: StateFlow<MainUiState> = combine(
         permisosStore.observe(),
         connectivity.online,
         outbox.pendingCount,
         loggingOut,
         notificaciones.observeBadge(connectivity.online),
     ) { keys, online, pending, isLoggingOut, unread ->
-        TecnicoMainUiState(
+        MainUiState(
             name = (sessionManager.state.value as? SessionState.LoggedIn)?.user?.fullName.orEmpty(),
-            permissions = UserPermissions(keys.toSet()),
+            permissions = UserPermissions(keys.toSet(), readOnly),
             isOffline = !online,
             pendingCount = pending,
             isLoggingOut = isLoggingOut,
@@ -52,9 +55,9 @@ class TecnicoMainViewModel(
         viewModelScope,
         SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         // La sesión ya está en memoria: el nombre se ve desde el primer cuadro, sin esperar a Room.
-        TecnicoMainUiState(
+        MainUiState(
             name = (sessionManager.state.value as? SessionState.LoggedIn)?.user?.fullName.orEmpty(),
-            permissions = UserPermissions(permisosStore.current.toSet()),
+            permissions = UserPermissions(permisosStore.current.toSet(), readOnly),
             isOffline = !connectivity.isOnline(),
         ),
     )
@@ -71,7 +74,7 @@ class TecnicoMainViewModel(
 
         fun factory(container: AppContainer) = viewModelFactory {
             initializer {
-                TecnicoMainViewModel(
+                MainViewModel(
                     sessionManager = container.sessionManager,
                     permisosStore = container.permisosStore,
                     connectivity = container.connectivity,

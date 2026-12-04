@@ -25,7 +25,7 @@ import com.agrosoft.app.feature.auth.recover.RecoverScreen
 import com.agrosoft.app.feature.auth.recover.sent.RecoverSentScreen
 import com.agrosoft.app.feature.auth.register.RegisterScreen
 import com.agrosoft.app.feature.auth.verify.VerifyScreen
-import com.agrosoft.app.feature.home.aprendiz.AprendizHomeScreen
+import com.agrosoft.app.feature.main.aprendiz.AprendizMainScreen
 import com.agrosoft.app.feature.main.tecnico.TecnicoMainScreen
 
 object AppRoutes {
@@ -124,7 +124,7 @@ fun AppNavHost() {
             )
         }
         composable(AppRoutes.HOME_TECNICO) { TecnicoMainScreen() }
-        composable(AppRoutes.HOME_APRENDIZ) { AprendizHomeScreen() }
+        composable(AppRoutes.HOME_APRENDIZ) { AprendizMainScreen() }
     }
 
     // Después del NavHost: el grafo ya existe cuando se decide a dónde navegar.

@@ -64,7 +64,7 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 ## Decisiones: Encargado técnico y offline (aprobadas)
 
 - **Diseño de referencia:** Figma Make `DZZsf0U1NpSciuwlvSFCh1` (archivo `src/agrosoft/MobileFieldClient.tsx`). Las herramientas de capturas de Figma no sirven con Make: el código se lee con `get_design_context` (nodo `0:1`) y los recursos `file://figma/make/source/...`.
-- **Navegación del técnico (según Figma):** barra superior verde (AGROSOFT, "nombre · Encargado técnico", botón cerrar sesión), aviso ámbar de sincronización y barra inferior de **3 pestañas**: Inicio, Territorio, Notificaciones. Ventas, actividades y contingencias se abren **dentro del cultivo** (Territorio → unidad → cultivo), no como pestañas. Cada pestaña sale de un permiso (`TecnicoTab`); una pestaña sin permiso ni se muestra ni se registra en la navegación.
+- **Navegación del técnico (según Figma):** barra superior verde (AGROSOFT, "nombre · Encargado técnico", botón cerrar sesión), aviso ámbar de sincronización y barra inferior de **3 pestañas**: Inicio, Territorio, Notificaciones. Ventas, actividades y contingencias se abren **dentro del cultivo** (Territorio → unidad → cultivo), no como pestañas. Cada pestaña sale de un permiso (`MainTab`); una pestaña sin permiso ni se muestra ni se registra en la navegación.
 - **Pendientes por usuario:** la cola (`outbox`) guarda `userId`. Nadie ve ni envía los pendientes de otra cuenta; cerrar sesión o vencer el token **no los borra**.
 - **Territorio:** ver sin internet. **Decisión del 2026-12-03 (reemplaza la de "solo con internet"): lo que el técnico registra en Territorio también funciona sin internet** (Room + `outbox`, aparece de inmediato como "Pendiente de sincronizar"). El diseño del técnico solo trae **"Agregar cultivo"**: unidad, lote y sublote no tienen formulario ni edición (no se inventan hasta tener diseño). Finalizar o reabrir un cultivo sigue sin diseño.
 - **Trabajo de campo sin internet:** registrar observaciones/contingencias y ventas (cola de pendientes). **Actividades es solo de consulta** (ver "Actividades (solo consulta)").
@@ -150,10 +150,17 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - `core/sync/`: `OutboxEntity`/`OutboxDao` (cola), `OutboxRepository.enqueue(...)` (los módulos guardan aquí lo que hacen sin red), `SyncHandler` (un manejador por módulo, se registra en `AppContainer.syncHandlers`), `SyncEngine` (envía en orden; sin red o 5xx se detiene; un 4xx queda en `ERROR`; 401 detiene y pide iniciar sesión conservando todo), `SyncWorker` + `WorkManagerSyncScheduler` (trabajo único `outbox-sync`, exige red, reintento exponencial).
 - Se pide sincronizar al guardar un pendiente, al abrir o restaurar sesión y al recuperar la red.
 - `core/network/ConnectivityMonitor.kt`: estado de la conexión como `Flow`.
-- `core/permissions/UserPermissions.kt`: claves (`Permiso`) y comprobación `can(...)`; sin permisos cargados no se concede ninguno. `PermisosStore.observe()` emite los cambios.
+- `core/permissions/UserPermissions.kt`: claves (`Permiso`) y comprobación `can(...)`; sin permisos cargados no se concede ninguno. `PermisosStore.observe()` emite los cambios. Con `readOnly = true` (Aprendiz, `AppRole.readOnly`) solo cuentan las claves `.ver` y se oculta `ventas.ver`: el modo de solo lectura gana a los permisos del servidor.
 - Componentes: `AgrosoftTopBar`, `AgrosoftSyncBar` (solo se ve sin conexión o con pendientes), `AgrosoftBottomBar`.
 - **Riesgos conocidos del backend:** no hay clave de idempotencia ni parámetro `since`; un POST reintentado puede duplicar el registro (cada manejador debe comprobar antes de reintentar) y la actualización de datos es por carga completa. Los IDs los asigna el servidor: lo creado sin red usa un id local negativo hasta sincronizar.
 - Pendiente: pantalla "Pendientes" (ver, reintentar con `retryFailed()` y descartar). El logo del SENA ya está en la barra superior (`res/drawable-nodpi/logo_sena.png`, sacado de Figma Make).
+
+## Aprendiz (solo lectura, en construcción)
+
+- **Regla (2026-12-04):** el Aprendiz **solo consulta**. No crea, edita ni elimina nada, **aunque el administrador le dé esos permisos en la web**. Se decide por rol (`AppRole.APRENDIZ.readOnly`), no por permiso: `UserPermissions(keys, readOnly = true)` solo concede claves `.ver` y oculta `ventas.ver` (el diseño del Aprendiz no tiene Ventas). Todo el código que ya pregunta `can(...)` queda cubierto sin tocarlo; el contenedor (`AppContainer.currentPermissions`) y `MainViewModel` aplican la misma regla.
+- **Reutilización:** las pantallas del técnico se reutilizan, no se copian. `feature/main/MainScaffold.kt` es la estructura compartida (barra superior, aviso de sincronización, barra inferior de las mismas 3 pestañas y navegación); `feature/main/tecnico/` y `feature/main/aprendiz/` solo la envuelven con su inicio y su rol.
+- **Diseño (`MobileFieldClient.tsx`, rol Aprendiz):** Territorio y cultivos solo lectura con aviso "Última actualización"; el cultivo solo trae las secciones Actividades y Contingencias (empieza en Actividades) y las tarjetas de contingencia abren su detalle; notificaciones con el mismo aviso. Inicio: 3 tarjetas en una fila (Territorios, Actividades, Contingencias) y "Accesos rápidos" con solo "Consultar territorio". Aviso de sincronización en **naranja**.
+- **Hecho:** paso 1 (estructura y pestañas). **Pendiente:** inicio del Aprendiz, solo lectura en Territorio/Cultivo/Contingencias, aviso naranja y "Última actualización".
 
 ## Notas Android
 

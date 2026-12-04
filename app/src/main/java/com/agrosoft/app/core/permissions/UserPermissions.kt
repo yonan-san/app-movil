@@ -17,8 +17,19 @@ object Permiso {
 /**
  * Permisos del usuario. La interfaz se decide por estas claves y no por el nombre del rol.
  * Sin permisos cargados no se concede ninguno.
+ *
+ * Con [readOnly] (el Aprendiz) solo cuentan las claves `.ver`, aunque el servidor le haya dado otras
+ * (`crear`, `editar`...): el modo de solo lectura tiene prioridad sobre los permisos. Además se oculta
+ * Ventas, que el diseño del Aprendiz no tiene.
  */
-@JvmInline
-value class UserPermissions(private val keys: Set<String> = emptySet()) {
-    fun can(key: String): Boolean = key in keys
+data class UserPermissions(private val keys: Set<String> = emptySet(), val readOnly: Boolean = false) {
+    fun can(key: String): Boolean {
+        if (key !in keys) return false
+        return !readOnly || (key.endsWith(VIEW_SUFFIX) && key !in HIDDEN_WHEN_READ_ONLY)
+    }
+
+    private companion object {
+        const val VIEW_SUFFIX = ".ver"
+        val HIDDEN_WHEN_READ_ONLY = setOf(Permiso.VENTAS_VER)
+    }
 }

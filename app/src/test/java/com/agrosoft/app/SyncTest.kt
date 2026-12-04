@@ -14,7 +14,7 @@ import com.agrosoft.app.core.sync.SyncHandler
 import com.agrosoft.app.core.sync.SyncOutcome
 import com.agrosoft.app.core.sync.SyncResult
 import com.agrosoft.app.core.sync.SyncScheduler
-import com.agrosoft.app.feature.main.tecnico.TecnicoTab
+import com.agrosoft.app.feature.main.MainTab
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -209,12 +209,12 @@ class SyncTest {
     @Test
     fun `las pestanas del tecnico dependen de sus permisos`() {
         assertEquals(
-            listOf(TecnicoTab.HOME, TecnicoTab.NOTIFICATIONS),
-            TecnicoTab.visibleFor(UserPermissions()),
+            listOf(MainTab.HOME, MainTab.NOTIFICATIONS),
+            MainTab.visibleFor(UserPermissions()),
         )
         assertEquals(
-            listOf(TecnicoTab.HOME, TecnicoTab.TERRITORY, TecnicoTab.NOTIFICATIONS),
-            TecnicoTab.visibleFor(UserPermissions(setOf(Permiso.TERRITORIO_VER))),
+            listOf(MainTab.HOME, MainTab.TERRITORY, MainTab.NOTIFICATIONS),
+            MainTab.visibleFor(UserPermissions(setOf(Permiso.TERRITORIO_VER))),
         )
     }
 }

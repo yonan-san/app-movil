@@ -7,6 +7,9 @@ enum class AppRole(val apiName: String) {
     TECNICO("ENCARGADO_TECNICO"),
     APRENDIZ("APRENDIZ");
 
+    /** El Aprendiz solo consulta: no crea, edita ni elimina nada, tenga los permisos que tenga. */
+    val readOnly: Boolean get() = this == APRENDIZ
+
     companion object {
         /** Devuelve null para `ADMINISTRADOR`, para `null` y para cualquier rol desconocido. */
         fun fromApi(name: String?): AppRole? = entries.firstOrNull { it.apiName == name }

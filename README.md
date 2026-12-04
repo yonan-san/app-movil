@@ -46,7 +46,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `network/ApiCaller.kt` | Ejecuta llamadas y traduce los errores a mensajes. |
 | `network/ApiResult.kt` | Resultado de una llamada: éxito o error. |
 | `network/ConnectivityMonitor.kt` | Informa si hay conexión a internet. |
-| `permissions/UserPermissions.kt` | Claves de permisos y comprobación `can(...)`. |
+| `permissions/UserPermissions.kt` | Claves de permisos y comprobación `can(...)`; con `readOnly` (Aprendiz) solo concede las de "ver". |
 | `session/SessionManager.kt` | Maneja abrir, restaurar, revalidar y cerrar sesión. |
 | `session/SessionStore.kt` | Contrato para guardar la sesión. |
 | `session/DataStoreSessionStore.kt` | Guarda token y usuario en DataStore. |
@@ -176,7 +176,9 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `auth/recover/sent/` | Confirmación "Correo enviado". |
 | `home/tecnico/` | Pestaña Inicio del Encargado técnico: fecha, saludo y cuatro tarjetas de resumen (pantalla, ViewModel, estado y formato de fecha y dinero en `InicioFormat.kt`). |
 | `home/aprendiz/` | Inicio del Aprendiz (provisional). |
-| `main/tecnico/` | Estructura del Encargado técnico: barra superior, aviso de sincronización y pestañas (`TecnicoTab.kt` define cada pestaña según permisos). |
+| `main/` | Estructura compartida del técnico y del Aprendiz: `MainScaffold.kt` (barra superior, aviso de sincronización, barra inferior y navegación), `MainViewModel.kt`, `MainUiState.kt` y `MainTab.kt` (cada pestaña según permisos). |
+| `main/tecnico/` | `TecnicoMainScreen.kt`: la estructura compartida con el inicio y el rol del técnico. |
+| `main/aprendiz/` | `AprendizMainScreen.kt`: la estructura compartida con el inicio y el rol del Aprendiz, en modo de solo lectura. |
 | `actividades/` | Actividades de un cultivo: navegación (`ActividadesNavigation.kt`, permiso `actividades.ver`), formatos y tarjeta de actividad (`ActividadCard.kt`, con la marca de sincronización). |
 | `actividades/lista/` | Sección Actividades del cultivo (`ActividadesSection.kt`) y su ViewModel. |
 | `actividades/detalle/` | Detalle de solo consulta: datos, evidencias y motivo del rechazo de pendientes antiguos. |

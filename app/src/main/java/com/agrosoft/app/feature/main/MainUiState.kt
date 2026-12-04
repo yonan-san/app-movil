@@ -1,8 +1,8 @@
-package com.agrosoft.app.feature.main.tecnico
+package com.agrosoft.app.feature.main
 
 import com.agrosoft.app.core.permissions.UserPermissions
 
-data class TecnicoMainUiState(
+data class MainUiState(
     val name: String = "",
     val permissions: UserPermissions = UserPermissions(),
     val isOffline: Boolean = false,

@@ -155,7 +155,13 @@ class AppContainer(context: Context) {
         ventas = ventasRepository,
         actividades = actividadesRepository,
         fitosanitario = fitosanitarioRepository,
-        permissions = { UserPermissions(permisosStore.current.toSet()) },
+        permissions = { currentPermissions() },
+    )
+
+    /** Permisos de la sesión actual; para el Aprendiz, en modo de solo lectura. */
+    private fun currentPermissions() = UserPermissions(
+        keys = permisosStore.current.toSet(),
+        readOnly = (sessionManager.state.value as? SessionState.LoggedIn)?.role?.readOnly == true,
     )
 
     /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */
