@@ -9,37 +9,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
+import com.agrosoft.app.core.ui.components.AgrosoftHomeHeader
+import com.agrosoft.app.core.ui.components.AgrosoftHomeSectionTitle
 import com.agrosoft.app.core.ui.components.AgrosoftSummaryCard
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.core.ui.theme.Blue600
 import com.agrosoft.app.core.ui.theme.Green800
-import com.agrosoft.app.core.ui.theme.GreenDark
-import com.agrosoft.app.core.ui.theme.HomeDateTextStyle
-import com.agrosoft.app.core.ui.theme.HomeGreetingTextStyle
-import com.agrosoft.app.core.ui.theme.HomeSectionTextStyle
 import com.agrosoft.app.core.ui.theme.Red600
-import com.agrosoft.app.core.ui.theme.Slate500
-import com.agrosoft.app.core.ui.theme.Slate800
 import com.agrosoft.app.data.inicio.ResumenInicio
+import com.agrosoft.app.feature.home.HomeUiState
+import com.agrosoft.app.feature.home.formatSummaryMoney
+import com.agrosoft.app.feature.home.HomeViewModel
 
 /** Inicio del Encargado técnico: fecha, saludo y cuatro tarjetas informativas de resumen. */
 @Composable
 fun TecnicoHomeScreen(
-    viewModel: TecnicoHomeViewModel = viewModel(factory = TecnicoHomeViewModel.factory(LocalAppContainer.current)),
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(LocalAppContainer.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     TecnicoHomeContent(uiState = uiState)
@@ -49,7 +45,7 @@ fun TecnicoHomeScreen(
 private class SummaryItem(val icon: Int, val color: androidx.compose.ui.graphics.Color, val value: String, val label: String, val detail: String)
 
 @Composable
-private fun TecnicoHomeContent(uiState: TecnicoHomeUiState) {
+private fun TecnicoHomeContent(uiState: HomeUiState) {
     val summary = uiState.summary
     val items = buildList {
         summary.unidadesActivas?.let {
@@ -77,19 +73,8 @@ private fun TecnicoHomeContent(uiState: TecnicoHomeUiState) {
             .verticalScroll(rememberScrollState())
             .padding(AgrosoftDimens.SpaceScreen),
     ) {
-        Text(text = uiState.date, style = HomeDateTextStyle, color = Slate500)
-        Text(
-            text = stringResource(R.string.home_greeting, uiState.name),
-            style = HomeGreetingTextStyle,
-            color = GreenDark,
-            modifier = Modifier.padding(top = AgrosoftDimens.HomeTitleTop, bottom = AgrosoftDimens.HomeHeaderBottom).semantics { heading() },
-        )
-        Text(
-            text = stringResource(R.string.home_tecnico_subtitle),
-            style = HomeSectionTextStyle,
-            color = Slate800,
-            modifier = Modifier.padding(bottom = AgrosoftDimens.HomeSectionBottom),
-        )
+        AgrosoftHomeHeader(date = uiState.date, greeting = stringResource(R.string.home_greeting, uiState.name))
+        AgrosoftHomeSectionTitle(text = stringResource(R.string.home_tecnico_subtitle))
         // Cuadrícula de 2 columnas; una tarjeta sola ocupa media fila.
         Column(verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
             items.chunked(2).forEach { row ->
@@ -113,7 +98,7 @@ private fun TecnicoHomeContent(uiState: TecnicoHomeUiState) {
 private fun TecnicoHomeContentPreview() {
     AgrosoftTheme {
         TecnicoHomeContent(
-            TecnicoHomeUiState(
+            HomeUiState(
                 name = "Laura",
                 date = "Miércoles, 23 de octubre",
                 summary = ResumenInicio(

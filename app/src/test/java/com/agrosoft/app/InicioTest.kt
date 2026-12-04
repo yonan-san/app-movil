@@ -8,8 +8,8 @@ import com.agrosoft.app.data.territorio.UnidadEntity
 import com.agrosoft.app.data.ventas.VentaDto
 import com.agrosoft.app.data.ventas.VentaResumen
 import com.agrosoft.app.data.ventas.VentasRepository
-import com.agrosoft.app.feature.home.tecnico.formatHomeDate
-import com.agrosoft.app.feature.home.tecnico.formatSummaryMoney
+import com.agrosoft.app.feature.home.formatHomeDate
+import com.agrosoft.app.feature.home.formatSummaryMoney
 import java.time.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals

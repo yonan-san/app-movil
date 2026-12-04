@@ -99,6 +99,21 @@ object AgrosoftDimens {
     val HomeSectionBottom = 10.dp
     val HomeGridBottom = 22.dp
 
+    // Inicio del Aprendiz: tarjetas de resumen compactas (3 por fila) y accesos rápidos
+    val RadiusCompactCard = 12.dp
+    val SummaryCompactPaddingHorizontal = 9.dp
+    val SummaryCompactPaddingVertical = 12.dp
+    val SpaceSummaryCompact = 8.dp
+    val ShortcutMinHeight = 60.dp
+    val ShortcutPaddingHorizontal = 13.dp
+    val ShortcutPaddingVertical = 8.dp
+    val ShortcutGap = 12.dp
+    val ShortcutIconBox = 44.dp
+    val RadiusShortcutIcon = 10.dp
+    val ShortcutIcon = 22.dp
+    val ShortcutChevron = 20.dp
+    val SpaceShortcuts = 10.dp
+
     // Tarjeta de aviso (notificaciones)
     val RadiusTechnicalCard = 16.dp
     val TechnicalCardShadow = 3.dp

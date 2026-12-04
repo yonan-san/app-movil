@@ -1,4 +1,4 @@
-package com.agrosoft.app.feature.home.tecnico
+package com.agrosoft.app.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,10 +22,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Inicio del técnico: saludo, fecha y las cuatro cifras. Las cifras salen de lo guardado en Room; con internet
+ * Inicio del técnico y del Aprendiz: saludo, fecha y las cuatro cifras. Las cifras salen de lo guardado en Room; con internet
  * se actualiza al abrir y al recuperar la conexión.
  */
-class TecnicoHomeViewModel(
+class HomeViewModel(
     sessionManager: SessionManager,
     private val repository: InicioRepository,
     private val connectivity: ConnectivityMonitor,
@@ -36,9 +36,9 @@ class TecnicoHomeViewModel(
     private val date = formatHomeDate(today())
     private var refreshJob: Job? = null
 
-    val uiState: StateFlow<TecnicoHomeUiState> = repository.observe()
-        .map { TecnicoHomeUiState(name = name, date = date, summary = it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TecnicoHomeUiState(name = name, date = date))
+    val uiState: StateFlow<HomeUiState> = repository.observe()
+        .map { HomeUiState(name = name, date = date, summary = it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState(name = name, date = date))
 
     init {
         refresh()
@@ -56,7 +56,7 @@ class TecnicoHomeViewModel(
 
         fun factory(container: AppContainer) = viewModelFactory {
             initializer {
-                TecnicoHomeViewModel(container.sessionManager, container.inicioRepository, container.connectivity)
+                HomeViewModel(container.sessionManager, container.inicioRepository, container.connectivity)
             }
         }
     }

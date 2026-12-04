@@ -115,6 +115,13 @@
     </plurals>
     <string name="home_card_contingencies">Contingencias</string>
     <string name="home_card_contingencies_detail">Prioridad alta</string>
+    <string name="home_card_territories">Territorios</string>
+    <plurals name="home_card_territories_detail">
+        <item quantity="one">%d activo</item>
+        <item quantity="other">%d activos</item>
+    </plurals>
+    <string name="home_shortcuts_title">Accesos rápidos</string>
+    <string name="home_shortcut_territory">Consultar territorio</string>
     <string name="territory_title">Territorio y Cultivos</string>
     <string name="territory_subtitle">Organiza la finca por unidades productivas. Dentro de cada unidad se registran sus lotes, sublotes y cultivos.</string>
     <string name="notifications_title">Notificaciones</string>

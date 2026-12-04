@@ -45,7 +45,7 @@ import com.agrosoft.app.feature.ventas.ventasGraph
 fun MainScaffold(
     viewModel: MainViewModel = viewModel(factory = MainViewModel.factory(LocalAppContainer.current)),
     @StringRes roleLabel: Int,
-    home: @Composable () -> Unit,
+    home: @Composable (openTab: (String) -> Unit) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     MainContent(uiState = uiState, roleLabel = roleLabel, home = home, onLogoutClick = viewModel::onLogout)
@@ -55,12 +55,20 @@ fun MainScaffold(
 private fun MainContent(
     uiState: MainUiState,
     @StringRes roleLabel: Int,
-    home: @Composable () -> Unit,
+    home: @Composable (openTab: (String) -> Unit) -> Unit,
     onLogoutClick: () -> Unit,
 ) {
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val tabs = MainTab.visibleFor(uiState.permissions)
+    // Abrir una pestaña desde la barra o desde un acceso de Inicio es lo mismo.
+    val selectTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -94,13 +102,7 @@ private fun MainContent(
                         (currentRoute?.startsWith("actividades/") == true ||
                             currentRoute?.startsWith(FitosanitarioRoutes.PREFIX) == true) && tabs.any { it.route == route }
                     },
-                onSelect = { route ->
-                    navController.navigate(route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onSelect = selectTab,
             )
         },
     ) { padding ->
@@ -110,7 +112,7 @@ private fun MainContent(
             modifier = Modifier.padding(padding),
         ) {
             // Una pestaña sin permiso no se registra: ni con la barra ni por navegación directa se abre.
-            composable(MainTab.HOME.route) { home() }
+            composable(MainTab.HOME.route) { home(selectTab) }
             territorioGraph(
                 navController = navController,
                 permissions = uiState.permissions,
@@ -146,7 +148,7 @@ private fun MainContentPreview() {
         MainContent(
             uiState = MainUiState(name = "Carlos Prueba", pendingCount = 2),
             roleLabel = R.string.home_role_tecnico,
-            home = {},
+            home = { _ -> },
             onLogoutClick = {},
         )
     }

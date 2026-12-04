@@ -27,7 +27,8 @@ import com.agrosoft.app.core.ui.theme.SummaryValueTextStyle
 
 /**
  * Tarjeta de resumen de Inicio: ícono y número del mismo [color], etiqueta y un detalle de una línea.
- * Es solo informativa: no se toca.
+ * Es solo informativa: no se toca. Con [compact] es la variante del Aprendiz (tres por fila): esquinas de 12, sin
+ * sombra, sin alto mínimo y con menos margen interior.
  */
 @Composable
 fun AgrosoftSummaryCard(
@@ -37,14 +38,22 @@ fun AgrosoftSummaryCard(
     label: String,
     detail: String,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     AgrosoftCard(
-        modifier = modifier.heightIn(min = AgrosoftDimens.SummaryCardMinHeight),
-        contentPadding = AgrosoftDimens.SummaryCardPadding,
-        cornerRadius = AgrosoftDimens.RadiusTechnicalCard,
-        softShadow = true,
+        modifier = if (compact) modifier else modifier.heightIn(min = AgrosoftDimens.SummaryCardMinHeight),
+        contentPadding = if (compact) AgrosoftDimens.NoPadding else AgrosoftDimens.SummaryCardPadding,
+        cornerRadius = if (compact) AgrosoftDimens.RadiusCompactCard else AgrosoftDimens.RadiusTechnicalCard,
+        softShadow = !compact,
     ) {
-        Column {
+        Column(
+            modifier = if (compact) {
+                Modifier.padding(
+                    horizontal = AgrosoftDimens.SummaryCompactPaddingHorizontal,
+                    vertical = AgrosoftDimens.SummaryCompactPaddingVertical,
+                )
+            } else Modifier,
+        ) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,

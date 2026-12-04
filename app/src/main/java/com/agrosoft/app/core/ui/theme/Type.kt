@@ -235,3 +235,10 @@ val HomeSectionTextStyle = TextStyle(
     fontWeight = FontWeight.Normal,
     fontSize = 15.sp,
 )
+
+/** Texto de un acceso rápido de Inicio (14 sp, peso 750 del diseño: negrita). */
+val ShortcutLabelTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 14.sp,
+)

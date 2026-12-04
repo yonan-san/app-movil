@@ -91,7 +91,10 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftFormHeading.kt` | Título verde de un formulario, sin subtítulo. |
 | `AgrosoftFormSection.kt` | Tarjeta de formulario con título verde subrayado ("Datos generales"). |
 | `AgrosoftImagePlaceholder.kt` | Marcador de imagen verde claro (con chip encima opcional). |
-| `AgrosoftSummaryCard.kt` | Tarjeta de resumen de Inicio: ícono y número de un color, etiqueta y detalle; solo informativa. |
+| `AgrosoftSummaryCard.kt` | Tarjeta de resumen de Inicio: ícono y número de un color, etiqueta y detalle; solo informativa. Con `compact` es la variante del Aprendiz (tres por fila). |
+| `AgrosoftHomeHeader.kt` | Encabezado de Inicio: fecha y saludo "Hola, nombre". |
+| `AgrosoftHomeSectionTitle.kt` | Título de sección de Inicio ("Resumen del día", "Accesos rápidos"). |
+| `AgrosoftShortcutCard.kt` | Acceso rápido de Inicio: ícono en cuadro verde claro, texto y flecha. |
 | `AgrosoftMetricCard.kt` | Tarjeta pequeña con una cifra destacada. |
 | `AgrosoftRejectedActions.kt` | "Reintentar envío" y "Descartar" de un registro rechazado por el servidor; descartar pide confirmación. |
 | `AgrosoftSectionHeader.kt` | Encabezado de sección (título y subtítulo a la izquierda) con botón de acción opcional a la derecha, en la misma fila. |
@@ -174,8 +177,9 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `auth/verify/` | Código de verificación del correo. |
 | `auth/recover/` | Solicitud de recuperación de contraseña (pide el correo). |
 | `auth/recover/sent/` | Confirmación "Correo enviado". |
-| `home/tecnico/` | Pestaña Inicio del Encargado técnico: fecha, saludo y cuatro tarjetas de resumen (pantalla, ViewModel, estado y formato de fecha y dinero en `InicioFormat.kt`). |
-| `home/aprendiz/` | Inicio del Aprendiz (provisional). |
+| `home/` | Lo común de Inicio: `HomeViewModel.kt`, `HomeUiState.kt` e `InicioFormat.kt` (formato de fecha y dinero). |
+| `home/tecnico/` | `TecnicoHomeScreen.kt`: Inicio del Encargado técnico, cuatro tarjetas de resumen en cuadrícula 2x2. |
+| `home/aprendiz/` | `AprendizHomeScreen.kt`: Inicio del Aprendiz, tres tarjetas compactas en una fila y el acceso "Consultar territorio". |
 | `main/` | Estructura compartida del técnico y del Aprendiz: `MainScaffold.kt` (barra superior, aviso de sincronización, barra inferior y navegación), `MainViewModel.kt`, `MainUiState.kt` y `MainTab.kt` (cada pestaña según permisos). |
 | `main/tecnico/` | `TecnicoMainScreen.kt`: la estructura compartida con el inicio y el rol del técnico. |
 | `main/aprendiz/` | `AprendizMainScreen.kt`: la estructura compartida con el inicio y el rol del Aprendiz, en modo de solo lectura. |

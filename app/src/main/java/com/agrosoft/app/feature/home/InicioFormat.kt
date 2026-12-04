@@ -1,4 +1,4 @@
-package com.agrosoft.app.feature.home.tecnico
+package com.agrosoft.app.feature.home
 
 import java.text.NumberFormat
 import java.time.LocalDate
