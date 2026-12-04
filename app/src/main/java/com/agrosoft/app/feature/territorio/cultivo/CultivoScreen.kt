@@ -96,6 +96,7 @@ fun CultivoScreen(
                     state = contingencies,
                     onOpen = links.contingencies.onOpen,
                     onCreate = links.contingencies.onCreate?.let { create -> { create(cropId) } },
+                    readOnly = links.readOnly,
                 )
             }
             null -> Unit

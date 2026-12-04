@@ -4,6 +4,9 @@ import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.permissions.UserPermissions
 import com.agrosoft.app.core.session.AppRole
 import com.agrosoft.app.feature.main.MainTab
+import com.agrosoft.app.feature.territorio.cultivo.CropSectionLinks
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -70,5 +73,40 @@ class AprendizTest {
     fun `sin territorio ver la pestaña Territorio no se ofrece`() {
         val tabs = MainTab.visibleFor(UserPermissions(setOf(Permiso.ACTIVIDADES_VER), readOnly = true))
         assertEquals(listOf(MainTab.HOME, MainTab.NOTIFICATIONS), tabs)
+    }
+
+    private fun links(permissions: UserPermissions) = CropSectionLinks.from(
+        permissions = permissions,
+        onCreateSale = {},
+        onOpenActivity = {},
+        onOpenContingency = {},
+        onCreateContingency = {},
+    )
+
+    @Test
+    fun `el cultivo del Aprendiz no ofrece ninguna accion de crear aunque tenga todos los permisos`() {
+        val aprendiz = links(UserPermissions(everything, readOnly = true))
+        assertTrue(aprendiz.readOnly)
+        assertFalse("Ventas no existe para el Aprendiz", aprendiz.showSales)
+        assertNull("sin Nueva venta", aprendiz.onCreateSale)
+        assertNull("sin Registrar contingencia", aprendiz.contingencies?.onCreate)
+        assertNull("las actividades no se registran", aprendiz.activities?.onCreate)
+    }
+
+    @Test
+    fun `el cultivo del Aprendiz ofrece Actividades y Contingencias y sus tarjetas se abren`() {
+        val aprendiz = links(UserPermissions(everything, readOnly = true))
+        assertNotNull(aprendiz.activities?.onOpen)
+        assertNotNull("la tarjeta de contingencia abre su detalle", aprendiz.contingencies?.onOpen)
+    }
+
+    @Test
+    fun `el cultivo del tecnico si conserva Nueva venta y Registrar contingencia`() {
+        val tecnico = links(UserPermissions(everything))
+        assertFalse(tecnico.readOnly)
+        assertTrue(tecnico.showSales)
+        assertNotNull(tecnico.onCreateSale)
+        assertNotNull(tecnico.contingencies?.onCreate)
+        assertNull("el tecnico no abre detalle de contingencia", tecnico.contingencies?.onOpen)
     }
 }

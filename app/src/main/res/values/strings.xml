@@ -115,6 +115,7 @@
     </plurals>
     <string name="home_card_contingencies">Contingencias</string>
     <string name="home_card_contingencies_detail">Prioridad alta</string>
+    <string name="list_empty_default">Aún no hay registros</string>
     <string name="home_card_territories">Territorios</string>
     <plurals name="home_card_territories_detail">
         <item quantity="one">%d activo</item>

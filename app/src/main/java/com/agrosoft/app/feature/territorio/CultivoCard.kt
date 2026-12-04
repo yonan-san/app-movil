@@ -32,8 +32,10 @@ fun CultivoCard(
     crop: CultivoResumen,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    onRetry: () -> Unit = {},
-    onDiscard: () -> Unit = {},
+    /** Reenviar un cultivo rechazado; nulo (solo lectura) oculta la acción. */
+    onRetry: (() -> Unit)? = null,
+    /** Descartar un cultivo rechazado; nulo (solo lectura) oculta la acción. */
+    onDiscard: (() -> Unit)? = null,
 ) {
     val missing = stringResource(R.string.value_missing)
     AgrosoftCard(modifier = modifier, contentPadding = AgrosoftDimens.NoPadding) {
@@ -79,7 +81,7 @@ fun CultivoCard(
                         color = Red700,
                     )
                 }
-                AgrosoftRejectedActions(onRetry = onRetry, onDiscard = onDiscard)
+                if (onRetry != null && onDiscard != null) AgrosoftRejectedActions(onRetry = onRetry, onDiscard = onDiscard)
             }
             AgrosoftOutlinedButton(text = stringResource(R.string.crop_view_detail), onClick = onOpen)
         }

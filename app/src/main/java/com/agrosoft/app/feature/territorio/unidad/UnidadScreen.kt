@@ -66,6 +66,8 @@ fun UnidadScreen(
     onOpenCrop: (Long) -> Unit,
     /** Abre el registro de un cultivo en esta unidad; nulo oculta el botón (sin `territorio.crear`). */
     onAddCrop: ((unitId: Long) -> Unit)? = null,
+    /** Modo del Aprendiz: sin reintentar ni descartar y con el vacío genérico del diseño. */
+    readOnly: Boolean = false,
     viewModel: UnidadViewModel = viewModel(
         key = "territorio-unidad-$unitId",
         factory = UnidadViewModel.factory(LocalAppContainer.current, unitId),
@@ -77,8 +79,9 @@ fun UnidadScreen(
         onBack = onBack,
         onOpenCrop = onOpenCrop,
         onAddCrop = onAddCrop?.let { add -> { add(unitId) } },
-        onRetryCrop = viewModel::retry,
-        onDiscardCrop = viewModel::discard,
+        onRetryCrop = viewModel::retry.takeUnless { readOnly },
+        onDiscardCrop = viewModel::discard.takeUnless { readOnly },
+        readOnly = readOnly,
     )
 }
 
@@ -88,8 +91,9 @@ private fun UnidadContent(
     onBack: () -> Unit,
     onOpenCrop: (Long) -> Unit,
     onAddCrop: (() -> Unit)?,
-    onRetryCrop: (Long) -> Unit = {},
-    onDiscardCrop: (Long) -> Unit = {},
+    onRetryCrop: ((Long) -> Unit)? = null,
+    onDiscardCrop: ((Long) -> Unit)? = null,
+    readOnly: Boolean = false,
 ) {
     val detail = uiState.detail
     var tab by rememberSaveable { mutableStateOf(UnitTab.CROPS) }
@@ -156,14 +160,16 @@ private fun UnidadContent(
                         }
                     }
                     if (detail.cultivos.isEmpty()) {
-                        item { AgrosoftEmptyState(stringResource(R.string.unit_crops_empty)) }
+                        item {
+                            AgrosoftEmptyState(stringResource(if (readOnly) R.string.list_empty_default else R.string.unit_crops_empty))
+                        }
                     } else {
                         items(detail.cultivos, key = { "cultivo-${it.id}" }) { crop ->
                             CultivoCard(
                                 crop = crop,
                                 onOpen = { onOpenCrop(crop.id) },
-                                onRetry = { onRetryCrop(crop.id) },
-                                onDiscard = { onDiscardCrop(crop.id) },
+                                onRetry = onRetryCrop?.let { retry -> { retry(crop.id) } },
+                                onDiscard = onDiscardCrop?.let { discard -> { discard(crop.id) } },
                             )
                         }
                     }

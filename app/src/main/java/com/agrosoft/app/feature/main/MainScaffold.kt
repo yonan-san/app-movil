@@ -19,7 +19,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
-import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.ui.components.AgrosoftBottomBar
 import com.agrosoft.app.core.ui.components.AgrosoftSyncBar
 import com.agrosoft.app.core.ui.components.AgrosoftTopBar
@@ -31,7 +30,6 @@ import com.agrosoft.app.feature.fitosanitario.FitosanitarioRoutes
 import com.agrosoft.app.feature.fitosanitario.fitosanitarioGraph
 import com.agrosoft.app.feature.actividades.actividadesGraph
 import com.agrosoft.app.feature.territorio.cultivo.CropSectionLinks
-import com.agrosoft.app.feature.territorio.cultivo.SectionLink
 import com.agrosoft.app.feature.territorio.territorioGraph
 import com.agrosoft.app.feature.ventas.VentasRoutes
 import com.agrosoft.app.feature.ventas.ventasGraph
@@ -117,20 +115,12 @@ private fun MainContent(
                 navController = navController,
                 permissions = uiState.permissions,
                 // Ventas, actividades y contingencias se eligen dentro del cultivo, cada una con su permiso.
-                cropSections = CropSectionLinks(
-                    showSales = uiState.permissions.can(Permiso.VENTAS_VER),
-                    onCreateSale = { cropId: Long -> navController.navigate(VentasRoutes.create(cropId)) }
-                        .takeIf { uiState.permissions.can(Permiso.VENTAS_CREAR) },
-                    activities = SectionLink(
-                        onOpen = { id: Long -> navController.navigate(ActividadesRoutes.detail(id)) },
-                    ).takeIf { uiState.permissions.can(Permiso.ACTIVIDADES_VER) },
-                    contingencies = SectionLink(
-                        // Quien registra (técnico) no abre detalle: en el diseño solo la consulta lo abre.
-                        onOpen = { id: Long -> navController.navigate(FitosanitarioRoutes.detail(id)) }
-                            .takeIf { !uiState.permissions.can(Permiso.FITOSANITARIO_CREAR) },
-                        onCreate = { cropId: Long -> navController.navigate(FitosanitarioRoutes.create(cropId)) }
-                            .takeIf { uiState.permissions.can(Permiso.FITOSANITARIO_CREAR) },
-                    ).takeIf { uiState.permissions.can(Permiso.FITOSANITARIO_VER) },
+                cropSections = CropSectionLinks.from(
+                    permissions = uiState.permissions,
+                    onCreateSale = { cropId -> navController.navigate(VentasRoutes.create(cropId)) },
+                    onOpenActivity = { id -> navController.navigate(ActividadesRoutes.detail(id)) },
+                    onOpenContingency = { id -> navController.navigate(FitosanitarioRoutes.detail(id)) },
+                    onCreateContingency = { cropId -> navController.navigate(FitosanitarioRoutes.create(cropId)) },
                 ),
             )
             actividadesGraph(navController, uiState.permissions)

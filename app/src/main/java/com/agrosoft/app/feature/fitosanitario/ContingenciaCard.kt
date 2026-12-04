@@ -34,8 +34,10 @@ import com.agrosoft.app.feature.territorio.formatDate
 fun ContingenciaCard(
     item: ContingenciaResumen,
     onOpen: (() -> Unit)? = null,
-    onRetry: () -> Unit = {},
-    onDiscard: () -> Unit = {},
+    /** Reenviar una contingencia rechazada; nulo (solo lectura) oculta la acción. */
+    onRetry: (() -> Unit)? = null,
+    /** Descartar una contingencia rechazada; nulo (solo lectura) oculta la acción. */
+    onDiscard: (() -> Unit)? = null,
 ) {
     val missing = stringResource(R.string.value_missing)
     AgrosoftCard(
@@ -77,7 +79,7 @@ fun ContingenciaCard(
                 color = Red700,
             )
             // Lo que nunca llegó al servidor sigue guardado en el teléfono: se puede reenviar o descartar.
-            if (item.isLocal) {
+            if (item.isLocal && onRetry != null && onDiscard != null) {
                 Text(
                     text = stringResource(R.string.contingency_rejected_hint),
                     style = MaterialTheme.typography.bodySmall,

@@ -41,10 +41,12 @@ fun NavGraphBuilder.territorioGraph(
     cropSections: CropSectionLinks = CropSectionLinks(),
 ) {
     if (!permissions.can(Permiso.TERRITORIO_VER)) return
-    val canCreate = permissions.can(Permiso.TERRITORIO_CREAR)
+    // El Aprendiz (solo lectura) nunca crea, aunque el servidor le haya dado `territorio.crear`.
+    val readOnly = permissions.readOnly
+    val canCreate = !readOnly && permissions.can(Permiso.TERRITORIO_CREAR)
 
     composable(TerritorioRoutes.LIST) {
-        TerritorioScreen(onOpenUnit = { navController.navigate(TerritorioRoutes.unit(it)) })
+        TerritorioScreen(onOpenUnit = { navController.navigate(TerritorioRoutes.unit(it)) }, readOnly = readOnly)
     }
     composable(
         route = TerritorioRoutes.UNIT,
@@ -55,6 +57,7 @@ fun NavGraphBuilder.territorioGraph(
             onBack = navController::popBackStack,
             onOpenCrop = { navController.navigate(TerritorioRoutes.crop(it)) },
             onAddCrop = if (canCreate) { unitId -> navController.navigate(TerritorioRoutes.newCrop(unitId)) } else null,
+            readOnly = readOnly,
         )
     }
     composable(

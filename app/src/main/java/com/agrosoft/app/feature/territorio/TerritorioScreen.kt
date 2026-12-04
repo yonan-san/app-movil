@@ -49,10 +49,12 @@ import com.agrosoft.app.data.territorio.UnidadResumen
 @Composable
 fun TerritorioScreen(
     onOpenUnit: (Long) -> Unit,
+    /** Modo del Aprendiz: el vacío es el genérico del diseño ("Aún no hay registros"). */
+    readOnly: Boolean = false,
     viewModel: TerritorioViewModel = viewModel(factory = TerritorioViewModel.factory(LocalAppContainer.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    TerritorioContent(uiState = uiState, onRetry = viewModel::refresh, onOpenUnit = onOpenUnit)
+    TerritorioContent(uiState = uiState, onRetry = viewModel::refresh, onOpenUnit = onOpenUnit, readOnly = readOnly)
 }
 
 @Composable
@@ -60,6 +62,7 @@ private fun TerritorioContent(
     uiState: TerritorioUiState,
     onRetry: () -> Unit,
     onOpenUnit: (Long) -> Unit,
+    readOnly: Boolean = false,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -85,7 +88,7 @@ private fun TerritorioContent(
                 }
             }
             uiState.units.isEmpty() && uiState.error == null -> item {
-                AgrosoftEmptyState(stringResource(R.string.territory_empty))
+                AgrosoftEmptyState(stringResource(if (readOnly) R.string.list_empty_default else R.string.territory_empty))
             }
             else -> items(uiState.units, key = { it.id }) { unit ->
                 UnitCard(unit = unit, onOpen = { onOpenUnit(unit.id) })

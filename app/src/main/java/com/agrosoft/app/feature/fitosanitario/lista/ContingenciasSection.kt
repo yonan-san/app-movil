@@ -51,6 +51,8 @@ fun LazyListScope.contingenciasSection(
     state: ContingenciasSectionState,
     onOpen: ((Long) -> Unit)?,
     onCreate: (() -> Unit)?,
+    /** Solo lectura (Aprendiz): las tarjetas rechazadas no ofrecen reintentar ni descartar. */
+    readOnly: Boolean = false,
 ) {
     val uiState = state.uiState
     item(key = "contingencias-header") {
@@ -81,8 +83,8 @@ fun LazyListScope.contingenciasSection(
             ContingenciaCard(
                 item = item,
                 onOpen = onOpen?.let { open -> { open(item.id) } },
-                onRetry = { state.onRetrySend(item.id) },
-                onDiscard = { state.onDiscard(item.id) },
+                onRetry = { state.onRetrySend(item.id) }.takeUnless { readOnly },
+                onDiscard = { state.onDiscard(item.id) }.takeUnless { readOnly },
             )
         }
     }
