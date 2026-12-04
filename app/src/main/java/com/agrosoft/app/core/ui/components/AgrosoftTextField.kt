@@ -28,7 +28,8 @@ fun AgrosoftTextField(
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String = "",
-    @DrawableRes leadingIcon: Int,
+    /** Sin ícono, el texto empieza en el borde del campo (por ejemplo, en el formulario de ventas). */
+    @DrawableRes leadingIcon: Int?,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -53,13 +54,15 @@ fun AgrosoftTextField(
         decorationBox = { innerTextField ->
             // La etiqueta va dentro para que el lector de pantalla la lea con el campo.
             AgrosoftFieldContainer(label = label, supportingText = supportingText) {
-                Icon(
-                    painter = painterResource(leadingIcon),
-                    contentDescription = null,
-                    tint = Slate400,
-                    modifier = Modifier.size(AgrosoftDimens.IconField),
-                )
-                Spacer(Modifier.width(AgrosoftDimens.SpaceSm))
+                if (leadingIcon != null) {
+                    Icon(
+                        painter = painterResource(leadingIcon),
+                        contentDescription = null,
+                        tint = Slate400,
+                        modifier = Modifier.size(AgrosoftDimens.IconField),
+                    )
+                    Spacer(Modifier.width(AgrosoftDimens.SpaceSm))
+                }
                 Box(
                     modifier = Modifier
                         .weight(1f)

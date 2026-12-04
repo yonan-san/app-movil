@@ -30,7 +30,7 @@ import com.agrosoft.app.core.ui.theme.Green700
 /**
  * Botón principal: ancho completo. Por defecto tiene fondo verde en degradado;
  * con [containerColor] el fondo es de un solo color. Con [isLoading] muestra un indicador
- * y no responde a toques.
+ * y no responde a toques. Con [fillWidth] en `false` ocupa solo su contenido.
  */
 @Composable
 fun AgrosoftButton(
@@ -38,6 +38,10 @@ fun AgrosoftButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     @DrawableRes trailingIcon: Int? = null,
+    /** Ícono antes del texto (por ejemplo "+"). */
+    @DrawableRes leadingIcon: Int? = null,
+    /** Con `false` el botón mide solo lo que ocupa su contenido, para ir junto a otro elemento en una fila. */
+    fillWidth: Boolean = true,
     containerColor: Color? = null,
     enabled: Boolean = true,
     isLoading: Boolean = false,
@@ -48,7 +52,7 @@ fun AgrosoftButton(
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
             .heightIn(min = AgrosoftDimens.TouchTarget)
             .alpha(if (enabled || isLoading) 1f else AgrosoftAlpha.Disabled)
             // El color de la sombra solo se aplica desde Android 9.
@@ -76,6 +80,14 @@ fun AgrosoftButton(
     ) {
         if (isLoading) {
             LoadingIndicator(color = onPrimary)
+        }
+        if (leadingIcon != null && !isLoading) {
+            Icon(
+                painter = painterResource(leadingIcon),
+                contentDescription = null,
+                tint = onPrimary,
+                modifier = Modifier.size(AgrosoftDimens.IconAction),
+            )
         }
         Text(text = text, style = MaterialTheme.typography.titleSmall, color = onPrimary)
         if (trailingIcon != null && !isLoading) {

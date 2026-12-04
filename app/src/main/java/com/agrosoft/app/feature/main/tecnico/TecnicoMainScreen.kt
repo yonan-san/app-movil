@@ -33,6 +33,8 @@ import com.agrosoft.app.feature.actividades.actividadesGraph
 import com.agrosoft.app.feature.territorio.cultivo.CropSectionLinks
 import com.agrosoft.app.feature.territorio.cultivo.SectionLink
 import com.agrosoft.app.feature.territorio.territorioGraph
+import com.agrosoft.app.feature.ventas.VentasRoutes
+import com.agrosoft.app.feature.ventas.ventasGraph
 
 /**
  * Estructura del Encargado técnico: barra superior, aviso de sincronización y barra inferior.
@@ -103,6 +105,8 @@ private fun TecnicoMainContent(
                 // Ventas, actividades y contingencias se eligen dentro del cultivo, cada una con su permiso.
                 cropSections = CropSectionLinks(
                     showSales = uiState.permissions.can(Permiso.VENTAS_VER),
+                    onCreateSale = { cropId: Long -> navController.navigate(VentasRoutes.create(cropId)) }
+                        .takeIf { uiState.permissions.can(Permiso.VENTAS_CREAR) },
                     activities = SectionLink(
                         onOpen = { id: Long -> navController.navigate(ActividadesRoutes.detail(id)) },
                         onCreate = { cropId: Long -> navController.navigate(ActividadesRoutes.create(cropId)) }
@@ -119,6 +123,7 @@ private fun TecnicoMainContent(
             )
             actividadesGraph(navController, uiState.permissions)
             fitosanitarioGraph(navController, uiState.permissions)
+            ventasGraph(navController, uiState.permissions)
             composable(TecnicoTab.NOTIFICATIONS.route) { NotificacionesScreen() }
         }
     }

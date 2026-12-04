@@ -59,3 +59,17 @@ data class ResponsableDto(
 )
 
 internal fun JsonPrimitive?.asDouble(): Double? = this?.contentOrNull?.toDoubleOrNull()
+
+/** Cuerpo de `POST /cultivos`. Los campos nulos se omiten: el backend rechaza `null`. */
+@Serializable
+data class CrearCultivoBody(
+    val nombreCultivo: String,
+    val tipoCultivo: String,
+    val loteId: Long,
+    val subloteId: Long? = null,
+    val encargadoId: Long? = null,
+    /** `yyyy-MM-dd`. */
+    val fechaSiembra: String,
+    val costoTotal: Double? = null,
+    val estado: String? = null,
+)

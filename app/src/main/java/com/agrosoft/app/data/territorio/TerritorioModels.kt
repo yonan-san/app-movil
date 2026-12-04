@@ -45,7 +45,36 @@ data class CultivoResumen(
     val finalizacion: String?,
     val encargado: String?,
     val costoTotal: Double?,
+    /** `SYNCED`, `PENDING` o `REJECTED`: un cultivo registrado sin internet aún no está en el servidor. */
+    val syncState: String = "SYNCED",
+    val syncError: String? = null,
+    /** Nombre del lote y del sublote por separado (nulo si el cultivo no tiene sublote). */
+    val lote: String = "",
+    val sublote: String? = null,
 )
+
+/** Datos que escribe el técnico al registrar un cultivo. */
+data class CultivoInput(
+    val nombre: String,
+    val categoria: String,
+    val loteId: Long,
+    val subloteId: Long?,
+    val encargadoId: Long?,
+    /** `yyyy-MM-dd`. */
+    val fechaSiembra: String,
+    val costoTotal: Double?,
+)
+
+/** Una ubicación elegible al registrar un cultivo: un lote, o un lote con uno de sus sublotes. */
+data class UbicacionOpcion(val loteId: Long, val subloteId: Long?, val etiqueta: String)
+
+/** Lotes y sublotes de la unidad [unidadId] como opciones de "Ubicación": "Lote 1", "Lote 1 · Sublote 1A", ... */
+fun TerritorioSnapshot.ubicaciones(unidadId: Long): List<UbicacionOpcion> =
+    lotes.filter { it.unidadId == unidadId }.flatMap { lote ->
+        listOf(UbicacionOpcion(lote.id, null, lote.nombre)) +
+            sublotes.filter { it.loteId == lote.id }
+                .map { UbicacionOpcion(lote.id, it.id, "${lote.nombre} · ${it.nombre}") }
+    }
 
 data class UnidadDetalle(
     val unidad: UnidadResumen,
@@ -115,5 +144,9 @@ private fun TerritorioSnapshot.cultivoResumen(cultivo: CultivoEntity, unidad: St
         finalizacion = cultivo.fechaFinalizacion,
         encargado = cultivo.encargadoId?.let { responsables[it] },
         costoTotal = cultivo.costoTotal,
+        syncState = cultivo.syncState,
+        syncError = cultivo.syncError,
+        lote = lote.orEmpty(),
+        sublote = sublote,
     )
 }

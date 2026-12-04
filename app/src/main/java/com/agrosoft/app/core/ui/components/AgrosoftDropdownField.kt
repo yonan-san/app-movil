@@ -30,7 +30,7 @@ import com.agrosoft.app.core.ui.theme.Slate400
 @Composable
 fun <T> AgrosoftDropdownField(
     label: String,
-    @DrawableRes leadingIcon: Int,
+    @DrawableRes leadingIcon: Int?,
     options: List<T>,
     selectedOption: T?,
     optionLabel: (T) -> String,
@@ -38,23 +38,27 @@ fun <T> AgrosoftDropdownField(
     modifier: Modifier = Modifier,
     placeholder: String = "",
     supportingText: String? = null,
+    /** Con `false` el campo se muestra apagado y no abre la lista (por ejemplo, un valor fijo). */
+    enabled: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val textStyle = MaterialTheme.typography.bodyLarge
 
     Box(modifier = modifier) {
-        AgrosoftFieldContainer(label = label, supportingText = supportingText, onClick = { expanded = true }) {
-            Icon(
-                painter = painterResource(leadingIcon),
-                contentDescription = null,
-                tint = Slate400,
-                modifier = Modifier.size(AgrosoftDimens.IconField),
-            )
-            Spacer(Modifier.width(AgrosoftDimens.SpaceSm))
+        AgrosoftFieldContainer(label = label, supportingText = supportingText, onClick = { expanded = true }, enabled = enabled) {
+            if (leadingIcon != null) {
+                Icon(
+                    painter = painterResource(leadingIcon),
+                    contentDescription = null,
+                    tint = Slate400,
+                    modifier = Modifier.size(AgrosoftDimens.IconField),
+                )
+                Spacer(Modifier.width(AgrosoftDimens.SpaceSm))
+            }
             Text(
                 text = selectedOption?.let(optionLabel) ?: placeholder,
                 style = textStyle,
-                color = if (selectedOption != null) {
+                color = if (selectedOption != null && enabled) {
                     MaterialTheme.colorScheme.onSurface
                 } else {
                     Slate400

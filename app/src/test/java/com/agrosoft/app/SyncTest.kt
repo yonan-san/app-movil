@@ -67,6 +67,12 @@ internal class FakeOutboxDao : OutboxDao {
         rows.value = rows.value.filterNot { it.userId == userId && it.module == module && it.localId == localId }
     }
 
+    override suspend fun rewritePayload(userId: Int, module: String, old: String, new: String) {
+        rows.value = rows.value.map {
+            if (it.userId == userId && it.module == module) it.copy(payload = it.payload.replace(old, new)) else it
+        }
+    }
+
     override suspend fun remapLocalId(userId: Int, module: String, oldId: Long, newId: Long) {
         rows.value = rows.value.map {
             if (it.userId == userId && it.module == module && it.localId == oldId) it.copy(localId = newId) else it

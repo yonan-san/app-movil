@@ -28,6 +28,7 @@ import com.agrosoft.app.core.ui.components.AgrosoftImagePlaceholder
 import com.agrosoft.app.core.ui.components.AgrosoftMetricCard
 import com.agrosoft.app.core.ui.components.AgrosoftOutlinedBackButton
 import com.agrosoft.app.core.ui.components.AgrosoftTabs
+import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftDatum
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
@@ -53,13 +54,22 @@ fun UnidadScreen(
     unitId: Long,
     onBack: () -> Unit,
     onOpenCrop: (Long) -> Unit,
+    /** Abre el registro de un cultivo en esta unidad; nulo oculta el botón (sin `territorio.crear`). */
+    onAddCrop: ((unitId: Long) -> Unit)? = null,
     viewModel: UnidadViewModel = viewModel(
         key = "territorio-unidad-$unitId",
         factory = UnidadViewModel.factory(LocalAppContainer.current, unitId),
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    UnidadContent(uiState = uiState, onBack = onBack, onOpenCrop = onOpenCrop)
+    UnidadContent(
+        uiState = uiState,
+        onBack = onBack,
+        onOpenCrop = onOpenCrop,
+        onAddCrop = onAddCrop?.let { add -> { add(unitId) } },
+        onRetryCrop = viewModel::retry,
+        onDiscardCrop = viewModel::discard,
+    )
 }
 
 @Composable
@@ -67,6 +77,9 @@ private fun UnidadContent(
     uiState: UnidadUiState,
     onBack: () -> Unit,
     onOpenCrop: (Long) -> Unit,
+    onAddCrop: (() -> Unit)?,
+    onRetryCrop: (Long) -> Unit = {},
+    onDiscardCrop: (Long) -> Unit = {},
 ) {
     val detail = uiState.detail
     var tab by rememberSaveable { mutableStateOf(UnitTab.CROPS) }
@@ -111,17 +124,37 @@ private fun UnidadContent(
                 }
                 if (tab == UnitTab.CROPS) {
                     item {
-                        AgrosoftScreenHeader(
-                compact = true,
-                            title = stringResource(R.string.unit_crops_title),
-                            subtitle = stringResource(R.string.unit_crops_subtitle),
-                        )
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AgrosoftScreenHeader(
+                                compact = true,
+                                title = stringResource(R.string.unit_crops_title),
+                                subtitle = stringResource(R.string.unit_crops_subtitle),
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (onAddCrop != null) {
+                                AgrosoftButton(
+                                    text = stringResource(R.string.unit_add_crop),
+                                    onClick = onAddCrop,
+                                    leadingIcon = R.drawable.ic_plus,
+                                    fillWidth = false,
+                                )
+                            }
+                        }
                     }
                     if (detail.cultivos.isEmpty()) {
                         item { AgrosoftEmptyState(stringResource(R.string.unit_crops_empty)) }
                     } else {
                         items(detail.cultivos, key = { "cultivo-${it.id}" }) { crop ->
-                            CultivoCard(crop = crop, onOpen = { onOpenCrop(crop.id) })
+                            CultivoCard(
+                                crop = crop,
+                                onOpen = { onOpenCrop(crop.id) },
+                                onRetry = { onRetryCrop(crop.id) },
+                                onDiscard = { onDiscardCrop(crop.id) },
+                            )
                         }
                     }
                 } else {

@@ -86,13 +86,14 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftDateField.kt` | Campo de fecha con selector de calendario. |
 | `AgrosoftContextCard.kt` | Recuadro de solo lectura con el contexto de un registro (por ejemplo "CONTEXTO DEL CULTIVO"), de dos en dos. |
 | `AgrosoftCompactEntityCard.kt` | Tarjeta compacta de un registro: ícono, nombre, contexto, chip de estado y datos. |
-| `AgrosoftDatum.kt` | Un dato con su etiqueta encima (por ejemplo "Área total" y "1,82 ha"). |
+| `AgrosoftDatum.kt` | Un dato con su etiqueta encima (por ejemplo "Área total" y "1,82 ha"); con `compact` usa la etiqueta en mayúsculas pequeñas del diseño. |
 | `AgrosoftDatumRow.kt` | Datos en fila entre dos líneas divisorias. |
 | `AgrosoftFormHeading.kt` | Título verde de un formulario, sin subtítulo. |
 | `AgrosoftFormSection.kt` | Tarjeta de formulario con título verde subrayado ("Datos generales"). |
 | `AgrosoftImagePlaceholder.kt` | Marcador de imagen verde claro (con chip encima opcional). |
 | `AgrosoftMetricCard.kt` | Tarjeta pequeña con una cifra destacada. |
-| `AgrosoftSectionHeader.kt` | Encabezado de sección con botón de acción opcional. |
+| `AgrosoftRejectedActions.kt` | "Reintentar envío" y "Descartar" de un registro rechazado por el servidor; descartar pide confirmación. |
+| `AgrosoftSectionHeader.kt` | Encabezado de sección (título y subtítulo a la izquierda) con botón de acción opcional a la derecha, en la misma fila. |
 | `AgrosoftSelectableCard.kt` | Tarjeta con ícono y etiqueta que se puede seleccionar. |
 | `AgrosoftSelectableCardRow.kt` | Fila de tarjetas seleccionables del mismo ancho. |
 | `AgrosoftTabs.kt` | Pestañas de texto con línea verde bajo la elegida. |
@@ -139,11 +140,18 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `fitosanitario/FitosanitarioModels.kt` | Gravedades, estados, tipo fijo "Otro", modelos de pantalla y conversiones. |
 | `fitosanitario/FitosanitarioRepository.kt` | Registrar contingencias sin internet (Room y cola), reintentar y descartar. |
 | `fitosanitario/FitosanitarioSyncHandler.kt` | Envía las contingencias pendientes; si el servidor rechaza, la conserva con el motivo y avisa. |
-| `territorio/TerritorioApi.kt` | Lecturas de unidades, lotes, sublotes, cultivos y usuarios (nombres). |
-| `territorio/TerritorioDtos.kt` | Cuerpos de respuesta de esos endpoints. |
-| `territorio/TerritorioLocal.kt` | Tablas y consultas de Room: caché de Territorio para verlo sin internet. |
+| `ventas/VentasApi.kt` | Endpoints de ventas, clientes y cosechas (`/ventas`, `/clientes`, `/lotes-produccion`). |
+| `ventas/VentasDtos.kt` | Respuestas y cuerpo de crear venta (sin estado: lo calcula el servidor). |
+| `ventas/VentasLocal.kt` | Tablas y consultas de Room: ventas por cultivo (con su estado de envío), clientes y cosechas para los selectores sin internet. |
+| `ventas/VentasModels.kt` | Modelos de pantalla: venta, cosecha, cliente y datos del formulario. |
+| `ventas/VentasRepository.kt` | Descargar ventas, clientes y cosechas; registrar ventas sin internet (Room y cola), reintentar y descartar. |
+| `ventas/VentasSyncHandler.kt` | Envía las ventas pendientes; si el servidor rechaza, la conserva con el motivo y avisa. |
+| `territorio/TerritorioApi.kt` | Lecturas de unidades, lotes, sublotes, cultivos y usuarios (nombres), y `POST /cultivos`. |
+| `territorio/TerritorioDtos.kt` | Cuerpos de respuesta de esos endpoints y cuerpo de crear cultivo. |
+| `territorio/TerritorioLocal.kt` | Tablas y consultas de Room: caché de Territorio para verlo sin internet; los cultivos llevan su estado de envío. |
 | `territorio/TerritorioModels.kt` | Modelos que muestran las pantallas (resumen de unidad, lote, cultivo) armados desde el caché. |
-| `territorio/TerritorioRepository.kt` | Descarga y reemplaza el caché; las pantallas observan lo guardado. |
+| `territorio/TerritorioRepository.kt` | Descarga y reemplaza el caché (sin borrar los cultivos pendientes); registrar cultivos sin internet (Room y cola), reintentar y descartar. |
+| `territorio/TerritorioSyncHandler.kt` | Envía los cultivos pendientes; si el servidor rechaza, lo conserva con el motivo y avisa; al confirmar, pasa a su id real lo hecho sobre él. |
 
 ### feature/ (pantallas)
 
@@ -165,9 +173,13 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `fitosanitario/` | Contingencias de un cultivo: navegación (`FitosanitarioNavigation.kt`, permisos `fitosanitario.ver` y `crear`), formatos y tarjeta (`ContingenciaCard.kt`). |
 | `fitosanitario/lista/` | Sección Contingencias del cultivo (`ContingenciasSection.kt`) y su ViewModel. |
 | `fitosanitario/formulario/` | Formulario "Registrar contingencia" (funciona sin internet, con fotos). |
+| `ventas/` | Ventas de un cultivo: navegación (`VentasNavigation.kt`, permisos `ventas.ver` y `crear`), formatos (`VentasFormat.kt`) y tarjeta (`VentaCard.kt`). |
+| `ventas/lista/` | Sección "Ventas" del cultivo con el botón "+ Nueva venta". |
+| `ventas/formulario/` | Ventana "Nueva venta" (funciona sin internet). |
 | `fitosanitario/detalle/` | Detalle en modo consulta (solo para quien no registra, como en el diseño). |
-| `territorio/` | Pestaña Territorio y cultivos: lista de unidades productivas (solo lectura, con caché sin conexión). Incluye `TerritorioNavigation.kt` (rutas y permiso `territorio.ver`), `TerritorioFormat.kt` (formatos de fecha, área, dinero y estado) y `CultivoCard.kt` (resumen de un cultivo). |
+| `territorio/` | Pestaña Territorio y cultivos: lista de unidades productivas (con caché sin conexión). Incluye `TerritorioNavigation.kt` (rutas, permiso `territorio.ver` y ventana de crear cultivo con `territorio.crear`), `TerritorioFormat.kt` (formatos de fecha, área, dinero y estado) y `CultivoCard.kt` (resumen de un cultivo). |
 | `territorio/unidad/` | Detalle de una unidad: cultivos, lotes y sublotes. |
+| `territorio/cultivo/formulario/` | Ventana "Agregar cultivo" de una unidad (funciona sin internet). |
 | `territorio/cultivo/` | Detalle de un cultivo: tarjeta compacta y secciones Ventas / Actividades / Contingencias en la misma pantalla (`CropSectionLinks.kt`). |
 | `notificaciones/` | Pestaña Notificaciones (pendiente de construir). |
 

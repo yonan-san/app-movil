@@ -1,5 +1,6 @@
 package com.agrosoft.app.data.territorio
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Insert
@@ -51,6 +52,11 @@ data class CultivoEntity(
     val fechaFinalizacion: String?,
     val costoTotal: Double?,
     val estado: String,
+    /** `SYNCED`, `PENDING` (registrado sin enviar) o `REJECTED`; ver [com.agrosoft.app.data.actividades.SyncState]. */
+    @ColumnInfo(defaultValue = "'SYNCED'") val syncState: String = "SYNCED",
+    @ColumnInfo(defaultValue = "NULL") val syncError: String? = null,
+    /** Usuario que lo registró sin enviar: nadie ve los pendientes de otra cuenta. */
+    @ColumnInfo(defaultValue = "NULL") val ownerId: Int? = null,
 )
 
 @Entity(tableName = "territorio_responsables")
@@ -95,8 +101,28 @@ interface TerritorioDao {
     @Query("DELETE FROM territorio_sublotes")
     suspend fun deleteSublotes()
 
-    @Query("DELETE FROM territorio_cultivos")
+    /** Borra lo que el servidor ya confirmó; los cultivos registrados en el teléfono y sin enviar se conservan. */
+    @Query("DELETE FROM territorio_cultivos WHERE syncState = 'SYNCED'")
     suspend fun deleteCultivos()
+
+    @Query("SELECT * FROM territorio_cultivos WHERE id = :id")
+    suspend fun getCultivo(id: Long): CultivoEntity?
+
+    @Query("SELECT id FROM territorio_cultivos WHERE syncState = 'SYNCED'")
+    suspend fun syncedCultivoIds(): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCultivo(item: CultivoEntity)
+
+    @Query("DELETE FROM territorio_cultivos WHERE id = :id")
+    suspend fun deleteCultivo(id: Long)
+
+    /** Cambia el cultivo local por el que confirmó el servidor (con su id real). */
+    @Transaction
+    suspend fun replaceLocalCultivo(localId: Long, confirmed: CultivoEntity) {
+        deleteCultivo(localId)
+        upsertCultivo(confirmed)
+    }
 
     @Query("DELETE FROM territorio_responsables")
     suspend fun deleteResponsables()

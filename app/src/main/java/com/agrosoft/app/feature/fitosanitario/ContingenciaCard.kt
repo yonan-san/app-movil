@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.agrosoft.app.R
 import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftStatusChip
-import com.agrosoft.app.core.ui.components.AgrosoftTextLink
+import com.agrosoft.app.core.ui.components.AgrosoftRejectedActions
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.Green800
 import com.agrosoft.app.core.ui.theme.Red700
@@ -83,10 +83,7 @@ fun ContingenciaCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = Slate500,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceScreen)) {
-                    AgrosoftTextLink(text = stringResource(R.string.activity_retry_send), onClick = onRetry)
-                    AgrosoftTextLink(text = stringResource(R.string.activity_discard), onClick = onDiscard)
-                }
+                AgrosoftRejectedActions(onRetry = onRetry, onDiscard = onDiscard)
             }
         }
     }

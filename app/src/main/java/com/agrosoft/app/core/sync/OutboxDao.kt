@@ -56,6 +56,10 @@ interface OutboxDao {
     @Query("UPDATE outbox SET localId = :newId WHERE userId = :userId AND module = :module AND localId = :oldId")
     suspend fun remapLocalId(userId: Int, module: String, oldId: Long, newId: Long)
 
+    /** Cambia un texto dentro del cuerpo de las operaciones sin enviar de un módulo (por ejemplo, el id de un cultivo). */
+    @Query("UPDATE outbox SET payload = REPLACE(payload, :old, :new) WHERE userId = :userId AND module = :module")
+    suspend fun rewritePayload(userId: Int, module: String, old: String, new: String)
+
     /**
      * Otras operaciones (distintas de [exceptId] y de tipo [ignoredOperation]) que siguen en la cola sobre
      * el mismo registro. Sirve para saber si un registro ya quedó totalmente enviado.

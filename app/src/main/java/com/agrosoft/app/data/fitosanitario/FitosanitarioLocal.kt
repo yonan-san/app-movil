@@ -81,6 +81,10 @@ interface ContingenciasDao {
     @Query("DELETE FROM contingencias WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Un cultivo registrado sin internet recibió su id real: lo que se hizo sobre él pasa a apuntar a él. */
+    @Query("UPDATE contingencias SET cultivoId = :newId WHERE cultivoId = :oldId")
+    suspend fun remapCultivo(oldId: Long, newId: Long)
+
     @Query("DELETE FROM contingencias_meta")
     suspend fun deleteMeta()
 

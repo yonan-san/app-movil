@@ -22,7 +22,6 @@ import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.components.AgrosoftCompactEntityCard
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
 import com.agrosoft.app.core.ui.components.AgrosoftOutlinedBackButton
-import com.agrosoft.app.core.ui.components.AgrosoftSectionHeader
 import com.agrosoft.app.core.ui.components.AgrosoftSelectableCardRow
 import com.agrosoft.app.core.ui.components.LoadingIndicator
 import com.agrosoft.app.core.ui.components.SelectableCardOption
@@ -34,9 +33,11 @@ import com.agrosoft.app.feature.actividades.lista.actividadesSection
 import com.agrosoft.app.feature.actividades.lista.rememberActividadesState
 import com.agrosoft.app.feature.fitosanitario.lista.contingenciasSection
 import com.agrosoft.app.feature.fitosanitario.lista.rememberContingenciasState
+import com.agrosoft.app.feature.ventas.lista.rememberVentasState
+import com.agrosoft.app.feature.ventas.lista.ventasSection
 import com.agrosoft.app.feature.territorio.formatDate
-import com.agrosoft.app.feature.territorio.statusLabel
-import com.agrosoft.app.feature.territorio.statusTone
+import com.agrosoft.app.feature.territorio.cropChipLabel
+import com.agrosoft.app.feature.territorio.cropChipTone
 
 /** Secciones que se eligen dentro del cultivo, como en el diseño. */
 enum class CropSection { SALES, ACTIVITIES, CONTINGENCIES }
@@ -66,6 +67,7 @@ fun CultivoScreen(
 
     // Cada sección carga sus datos solo mientras está elegida.
     val activities = if (selected == CropSection.ACTIVITIES) rememberActividadesState(cropId) else null
+    val ventas = if (selected == CropSection.SALES) rememberVentasState(cropId) else null
     val contingencies = if (selected == CropSection.CONTINGENCIES) rememberContingenciasState(cropId) else null
 
     CultivoContent(
@@ -76,7 +78,12 @@ fun CultivoScreen(
         onSelect = { chosen = it },
     ) {
         when (selected) {
-            CropSection.SALES -> salesSection(cropName = uiState.crop?.nombre.orEmpty())
+            CropSection.SALES -> if (ventas != null) {
+                ventasSection(
+                    state = ventas,
+                    onCreate = links.onCreateSale?.let { create -> { create(cropId) } },
+                )
+            }
             CropSection.ACTIVITIES -> if (activities != null && links.activities != null) {
                 actividadesSection(
                     uiState = activities.first,
@@ -153,25 +160,19 @@ private fun CropSummary(crop: CultivoResumen) {
     AgrosoftCompactEntityCard(
         icon = R.drawable.ic_sprout,
         title = crop.nombre,
-        subtitle = stringResource(R.string.crop_context, crop.unidad.ifBlank { missing }, crop.ubicacion.ifBlank { missing }),
-        statusLabel = statusLabel(crop.estado),
-        statusTone = statusTone(crop.estado),
+        subtitle = stringResource(
+            R.string.crop_context,
+            crop.unidad.ifBlank { missing },
+            crop.lote.ifBlank { missing },
+            crop.sublote ?: stringResource(R.string.crop_no_sublot),
+        ),
+        statusLabel = cropChipLabel(crop),
+        statusTone = cropChipTone(crop),
         data = listOf(
             stringResource(R.string.crop_manager) to (crop.encargado ?: missing),
             stringResource(R.string.crop_planting_date) to (formatDate(crop.siembra) ?: missing),
         ),
     )
-}
-
-/** Sección Ventas: el módulo aún no existe, así que muestra su encabezado y el estado vacío del diseño. */
-private fun androidx.compose.foundation.lazy.LazyListScope.salesSection(cropName: String) {
-    item(key = "ventas-header") {
-        AgrosoftSectionHeader(
-            title = stringResource(R.string.sales_title),
-            subtitle = stringResource(R.string.sales_subtitle, cropName),
-        )
-    }
-    item(key = "ventas-empty") { AgrosoftEmptyState(stringResource(R.string.sales_empty)) }
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 700)
@@ -190,6 +191,6 @@ private fun CultivoContentPreview() {
             available = CropSection.entries,
             selected = CropSection.SALES,
             onSelect = {},
-        ) { salesSection("Fríjol") }
+        ) {}
     }
 }

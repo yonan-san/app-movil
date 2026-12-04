@@ -43,3 +43,12 @@ fun statusTone(status: String): StatusTone = when (status.lowercase()) {
 
 private const val DATE_LENGTH = 10
 private const val DATE_PARTS = 3
+
+/**
+ * Costo escrito como en el diseño ("412.500,00": punto de miles y coma decimal) a número. También acepta
+ * "$ 412.500" o "412500". Nulo si está vacío o no es un número.
+ */
+fun parseCostoTotal(raw: String): Double? {
+    val cleaned = raw.trim().removePrefix("$").trim().replace(".", "").replace(',', '.')
+    return cleaned.toDoubleOrNull()?.takeIf { it >= 0 }
+}

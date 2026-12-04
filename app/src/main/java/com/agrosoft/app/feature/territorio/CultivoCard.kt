@@ -17,21 +17,30 @@ import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftDatum
 import com.agrosoft.app.core.ui.components.AgrosoftImagePlaceholder
 import com.agrosoft.app.core.ui.components.AgrosoftOutlinedButton
+import com.agrosoft.app.core.ui.components.AgrosoftRejectedActions
 import com.agrosoft.app.core.ui.components.AgrosoftStatusChip
 import com.agrosoft.app.core.ui.components.StatusTone
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
+import com.agrosoft.app.core.ui.theme.Red700
 import com.agrosoft.app.core.ui.theme.Slate800
+import com.agrosoft.app.data.actividades.SyncState
 import com.agrosoft.app.data.territorio.CultivoResumen
 
 /** Resumen de un cultivo en la lista de una unidad, como en el diseño. Solo combina componentes compartidos. */
 @Composable
-fun CultivoCard(crop: CultivoResumen, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun CultivoCard(
+    crop: CultivoResumen,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
+    onDiscard: () -> Unit = {},
+) {
     val missing = stringResource(R.string.value_missing)
     AgrosoftCard(modifier = modifier, contentPadding = AgrosoftDimens.NoPadding) {
         AgrosoftImagePlaceholder {
             AgrosoftStatusChip(
-                label = statusLabel(crop.estado),
-                tone = statusTone(crop.estado),
+                label = cropChipLabel(crop),
+                tone = cropChipTone(crop),
                 modifier = Modifier.align(Alignment.TopEnd).padding(AgrosoftDimens.SpaceMd),
             )
         }
@@ -61,7 +70,32 @@ fun CultivoCard(crop: CultivoResumen, onOpen: () -> Unit, modifier: Modifier = M
                 AgrosoftDatum(label = stringResource(R.string.crop_manager), value = crop.encargado ?: missing, modifier = Modifier.weight(1f))
             }
             AgrosoftDatum(label = stringResource(R.string.crop_total_cost), value = crop.costoTotal?.let(::formatMoney) ?: missing)
+            // Un cultivo que el servidor rechazó sigue guardado en el teléfono: se puede reenviar o descartar.
+            if (crop.syncState == SyncState.REJECTED.name) {
+                crop.syncError?.takeIf { it.isNotBlank() }?.let {
+                    Text(
+                        text = stringResource(R.string.activity_rejected_reason, it),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Red700,
+                    )
+                }
+                AgrosoftRejectedActions(onRetry = onRetry, onDiscard = onDiscard)
+            }
             AgrosoftOutlinedButton(text = stringResource(R.string.crop_view_detail), onClick = onOpen)
         }
     }
+}
+
+/** Un cultivo registrado sin internet muestra "Pendiente de sincronizar" (o "Rechazada") en lugar de su estado. */
+@Composable
+internal fun cropChipLabel(crop: CultivoResumen): String = when (crop.syncState) {
+    SyncState.PENDING.name -> stringResource(R.string.sync_state_pending)
+    SyncState.REJECTED.name -> stringResource(R.string.sync_state_rejected)
+    else -> statusLabel(crop.estado)
+}
+
+internal fun cropChipTone(crop: CultivoResumen): StatusTone = when (crop.syncState) {
+    SyncState.PENDING.name -> StatusTone.Warning
+    SyncState.REJECTED.name -> StatusTone.Danger
+    else -> statusTone(crop.estado)
 }

@@ -41,7 +41,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class FakeActividadesDao : ActividadesDao {
+internal class FakeActividadesDao : ActividadesDao {
     val rows = MutableStateFlow<List<ActividadEntity>>(emptyList())
     val evidences = MutableStateFlow<List<EvidenciaEntity>>(emptyList())
     val meta = MutableStateFlow<List<Long>>(emptyList())
@@ -65,6 +65,9 @@ private class FakeActividadesDao : ActividadesDao {
     override suspend fun deleteSynced() { rows.value = rows.value.filterNot { it.syncState == SyncState.SYNCED.name } }
     override suspend fun delete(id: Long) { rows.value = rows.value.filterNot { it.id == id } }
     override suspend fun deleteMeta() { meta.value = emptyList() }
+    override suspend fun remapCultivo(oldId: Long, newId: Long) {
+        rows.value = rows.value.map { if (it.cultivoId == oldId) it.copy(cultivoId = newId) else it }
+    }
     override suspend fun changeId(oldId: Long, newId: Long) {
         rows.value = rows.value.map { if (it.id == oldId) it.copy(id = newId) else it }
     }

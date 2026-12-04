@@ -104,3 +104,26 @@ fun emphasizedText(prefix: String, emphasis: String, suffix: String): AnnotatedS
 
 /** Pie de página: más pequeño que el resto de textos de apoyo. */
 val FooterTextStyle = inter(11)
+
+/** Etiqueta en mayúsculas sobre un dato (9,5 sp, extranegrita y espaciada en el diseño). */
+val EyebrowTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 9.5.sp,
+    lineHeight = 1.4.em,
+    letterSpacing = 0.08.em,
+)
+
+/** Dato de las tarjetas compactas (11,5 sp, negrita) y su línea de contexto. */
+val CompactValueTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 11.5.sp,
+    lineHeight = 1.4.em,
+)
+val CompactSubtitleTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 11.5.sp,
+    lineHeight = 1.4.em,
+)

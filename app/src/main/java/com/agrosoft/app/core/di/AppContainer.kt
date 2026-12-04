@@ -40,6 +40,10 @@ import com.agrosoft.app.data.permisos.PermisosStore
 import com.agrosoft.app.data.permisos.RoomPermisosStore
 import com.agrosoft.app.data.territorio.TerritorioApi
 import com.agrosoft.app.data.territorio.TerritorioRepository
+import com.agrosoft.app.data.territorio.TerritorioSyncHandler
+import com.agrosoft.app.data.ventas.VentasApi
+import com.agrosoft.app.data.ventas.VentasRepository
+import com.agrosoft.app.data.ventas.VentasSyncHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -64,7 +68,7 @@ class AppContainer(context: Context) {
     val sessionManager = SessionManager(DataStoreSessionStore(appContext, KeystoreTokenCipher()))
 
     private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db")
-        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
+        .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7)
         .build()
     private val apiClient = ApiClient(BuildConfig.API_BASE_URL) { sessionManager.token }
 
@@ -72,18 +76,22 @@ class AppContainer(context: Context) {
 
     private val caller = ApiCaller(connectivity::isOnline) { Log.w(TAG, "Fallo de red", it) }
 
-    /** Territorio de solo lectura con caché en Room. */
-    val territorioRepository = TerritorioRepository(
-        api = apiClient.create<TerritorioApi>(),
-        dao = database.territorioDao(),
-        caller = caller,
-    )
-
     // --- Sincronización: cola de pendientes, enviada por WorkManager cuando hay red ---
 
     private val syncScheduler: SyncScheduler = WorkManagerSyncScheduler(appContext)
 
     val outbox = OutboxRepository(database.outboxDao(), sessionManager, syncScheduler)
+
+    private val territorioApi = apiClient.create<TerritorioApi>()
+
+    /** Territorio con caché en Room; los cultivos nuevos se registran sin internet y quedan pendientes hasta enviarse. */
+    val territorioRepository = TerritorioRepository(
+        api = territorioApi,
+        dao = database.territorioDao(),
+        caller = caller,
+        outbox = outbox,
+        userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
+    )
 
     /** Fotos de las evidencias: archivos privados de la app. */
     val evidenceFiles: EvidenceFiles = DirectoryEvidenceFiles(File(appContext.filesDir, "evidencias"))
@@ -114,8 +122,34 @@ class AppContainer(context: Context) {
         userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
     )
 
+    private val ventasApi = apiClient.create<VentasApi>()
+
+    /** Ventas del cultivo: se registran sin internet y quedan pendientes hasta enviarse. */
+    val ventasRepository = VentasRepository(
+        api = ventasApi,
+        dao = database.ventasDao(),
+        outbox = outbox,
+        caller = caller,
+        userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
+    )
+
     /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */
     private val syncHandlers: List<SyncHandler> = listOf(
+        VentasSyncHandler(
+            api = ventasApi,
+            dao = database.ventasDao(),
+            caller = caller,
+            notifier = AndroidSyncNotifier(appContext),
+        ),
+        TerritorioSyncHandler(
+            api = territorioApi,
+            dao = database.territorioDao(),
+            actividadesDao = database.actividadesDao(),
+            contingenciasDao = database.contingenciasDao(),
+            outboxDao = database.outboxDao(),
+            caller = caller,
+            notifier = AndroidSyncNotifier(appContext),
+        ),
         ActividadesSyncHandler(
             api = actividadesApi,
             dao = database.actividadesDao(),
@@ -145,6 +179,7 @@ class AppContainer(context: Context) {
             territorioRepository.clear()
             actividadesRepository.clearSynced()
             fitosanitarioRepository.clearSynced()
+            ventasRepository.clearSynced()
         },
     )
 

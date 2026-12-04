@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
+import com.agrosoft.app.core.ui.theme.CompactSubtitleTextStyle
 import com.agrosoft.app.core.ui.theme.Green800
 import com.agrosoft.app.core.ui.theme.Mint100
 import com.agrosoft.app.core.ui.theme.Slate200
@@ -58,14 +59,14 @@ fun AgrosoftCompactEntityCard(
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceXs)) {
                 Text(text = title, style = MaterialTheme.typography.headlineSmall, color = Green800)
-                Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = Slate500)
+                Text(text = subtitle, style = CompactSubtitleTextStyle, color = Slate500)
             }
             AgrosoftStatusChip(label = statusLabel, tone = statusTone)
         }
         HorizontalDivider(thickness = AgrosoftDimens.BorderThin, color = Slate200)
         data.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
-                pair.forEach { (label, value) -> AgrosoftDatum(label = label, value = value, modifier = Modifier.weight(1f)) }
+                pair.forEach { (label, value) -> AgrosoftDatum(label = label, value = value, compact = true, modifier = Modifier.weight(1f)) }
             }
         }
     }

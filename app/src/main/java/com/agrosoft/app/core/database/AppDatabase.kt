@@ -16,6 +16,10 @@ import com.agrosoft.app.data.fitosanitario.ContingenciasMetaEntity
 import com.agrosoft.app.data.permisos.PermisoEntity
 import com.agrosoft.app.data.permisos.PermisosDao
 import com.agrosoft.app.data.territorio.CultivoEntity
+import com.agrosoft.app.data.ventas.ClienteEntity
+import com.agrosoft.app.data.ventas.CosechaEntity
+import com.agrosoft.app.data.ventas.VentaEntity
+import com.agrosoft.app.data.ventas.VentasDao
 import com.agrosoft.app.data.territorio.LoteEntity
 import com.agrosoft.app.data.territorio.ResponsableEntity
 import com.agrosoft.app.data.territorio.SubloteEntity
@@ -39,8 +43,11 @@ import com.agrosoft.app.data.territorio.UnidadEntity
         ActividadesMetaEntity::class,
         ContingenciaEntity::class,
         ContingenciasMetaEntity::class,
+        VentaEntity::class,
+        ClienteEntity::class,
+        CosechaEntity::class,
     ],
-    version = 5,
+    version = 7,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -49,6 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun territorioDao(): TerritorioDao
     abstract fun actividadesDao(): ActividadesDao
     abstract fun contingenciasDao(): ContingenciasDao
+    abstract fun ventasDao(): VentasDao
 
     companion object {
         /** Agrega la cola de pendientes sin tocar los permisos guardados. */
@@ -104,6 +112,36 @@ abstract class AppDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `territorio_meta` (" +
                         "`id` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
                 )
+            }
+        }
+
+        /** Agrega las ventas del cultivo (con sus pendientes de envío) y los catálogos de clientes y cosechas. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `ventas` (" +
+                        "`id` INTEGER NOT NULL, `cultivoId` INTEGER NOT NULL, `clienteId` INTEGER, `cliente` TEXT NOT NULL, " +
+                        "`fecha` TEXT NOT NULL, `producto` TEXT NOT NULL, `cantidadKg` REAL NOT NULL, `total` REAL NOT NULL, " +
+                        "`estado` TEXT NOT NULL, `loteProduccionId` INTEGER, `precioKg` REAL, `syncState` TEXT NOT NULL, " +
+                        "`syncError` TEXT, `ownerId` INTEGER, PRIMARY KEY(`id`, `cultivoId`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ventas_cultivoId` ON `ventas` (`cultivoId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `ventas_clientes` (`id` INTEGER NOT NULL, `nombre` TEXT NOT NULL, PRIMARY KEY(`id`))")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `ventas_cosechas` (" +
+                        "`id` INTEGER NOT NULL, `cultivoId` INTEGER NOT NULL, `calidad` TEXT NOT NULL, `fechaCosecha` TEXT, " +
+                        "`stockKg` REAL NOT NULL, `precioSugeridoKg` REAL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ventas_cosechas_cultivoId` ON `ventas_cosechas` (`cultivoId`)")
+            }
+        }
+
+        /** Los cultivos pueden registrarse sin internet: estado de envío, motivo de rechazo y dueño. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `territorio_cultivos` ADD COLUMN `syncState` TEXT NOT NULL DEFAULT 'SYNCED'")
+                db.execSQL("ALTER TABLE `territorio_cultivos` ADD COLUMN `syncError` TEXT DEFAULT NULL")
+                db.execSQL("ALTER TABLE `territorio_cultivos` ADD COLUMN `ownerId` INTEGER DEFAULT NULL")
             }
         }
 

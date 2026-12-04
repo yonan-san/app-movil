@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
+import com.agrosoft.app.core.ui.theme.Slate50
 import com.agrosoft.app.core.ui.theme.Slate500
 import com.agrosoft.app.core.ui.theme.Slate600
 
@@ -30,6 +31,8 @@ fun AgrosoftFieldContainer(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     onClick: (() -> Unit)? = null,
+    /** Con `false` el campo se ve apagado (fondo gris) y no se puede tocar. */
+    enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(AgrosoftDimens.RadiusControl)
@@ -45,10 +48,10 @@ fun AgrosoftFieldContainer(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = AgrosoftDimens.TouchTarget)
-                .background(MaterialTheme.colorScheme.surface, shape)
+                .background(if (enabled) MaterialTheme.colorScheme.surface else Slate50, shape)
                 .border(AgrosoftDimens.BorderField, MaterialTheme.colorScheme.outlineVariant, shape)
                 .then(
-                    if (onClick != null) Modifier.clickable(role = Role.DropdownList, onClick = onClick)
+                    if (onClick != null && enabled) Modifier.clickable(role = Role.DropdownList, onClick = onClick)
                     else Modifier
                 )
                 .padding(start = AgrosoftDimens.SpaceMd),

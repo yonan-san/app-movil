@@ -110,6 +110,10 @@ interface ActividadesDao {
     @Query("DELETE FROM actividades WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Un cultivo registrado sin internet recibió su id real: lo que se hizo sobre él pasa a apuntar a él. */
+    @Query("UPDATE actividades SET cultivoId = :newId WHERE cultivoId = :oldId")
+    suspend fun remapCultivo(oldId: Long, newId: Long)
+
     @Query("DELETE FROM actividades_meta")
     suspend fun deleteMeta()
 
