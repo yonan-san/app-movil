@@ -6,8 +6,6 @@ import com.agrosoft.app.data.actividades.ActividadesRepository
 import com.agrosoft.app.data.fitosanitario.FitosanitarioRepository
 import com.agrosoft.app.data.territorio.TerritorioRepository
 import com.agrosoft.app.data.ventas.VentasRepository
-import java.time.YearMonth
-import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
@@ -22,8 +20,6 @@ class InicioRepository(
     private val actividades: ActividadesRepository,
     private val fitosanitario: FitosanitarioRepository,
     private val permissions: () -> UserPermissions,
-    private val zone: () -> ZoneId = { ZoneId.systemDefault() },
-    private val today: () -> YearMonth = { YearMonth.now() },
 ) {
 
     fun observe(): Flow<ResumenInicio> = combine(
@@ -32,7 +28,7 @@ class InicioRepository(
         if (can(Permiso.ACTIVIDADES_VER)) actividades.observeAll() else flowOf(emptyList()),
         if (can(Permiso.FITOSANITARIO_VER)) fitosanitario.observeAll() else flowOf(emptyList()),
     ) { snapshot, sales, activities, contingencies ->
-        val (salesCount, salesTotal) = ReglasInicio.ventasDelMes(sales, today(), zone())
+        val (salesCount, salesTotal) = ReglasInicio.ventas(sales)
         val (activitiesCount, pending) = ReglasInicio.actividades(activities)
         ResumenInicio(
             unidadesActivas = ReglasInicio.unidadesActivas(snapshot.unidades).takeIf { can(Permiso.TERRITORIO_VER) },
@@ -40,7 +36,7 @@ class InicioRepository(
             ventasTotal = salesTotal,
             actividades = activitiesCount.takeIf { can(Permiso.ACTIVIDADES_VER) },
             actividadesPendientes = pending,
-            contingenciasAltas = ReglasInicio.contingenciasAltas(contingencies).takeIf { can(Permiso.FITOSANITARIO_VER) },
+            contingenciasAbiertas = ReglasInicio.contingenciasAbiertas(contingencies).takeIf { can(Permiso.FITOSANITARIO_VER) },
         )
     }
 

@@ -66,7 +66,7 @@ private fun TecnicoHomeContent(uiState: TecnicoHomeUiState) {
                 ),
             )
         }
-        summary.contingenciasAltas?.let {
+        summary.contingenciasAbiertas?.let {
             add(SummaryItem(R.drawable.ic_triangle_alert, Red600, it.toString(), stringResource(R.string.home_card_contingencies), stringResource(R.string.home_card_contingencies_detail)))
         }
     }
@@ -118,7 +118,7 @@ private fun TecnicoHomeContentPreview() {
                 date = "Miércoles, 23 de octubre",
                 summary = ResumenInicio(
                     unidadesActivas = 3, ventas = 3, ventasTotal = 438_000.0,
-                    actividades = 5, actividadesPendientes = 2, contingenciasAltas = 1,
+                    actividades = 5, actividadesPendientes = 2, contingenciasAbiertas = 1,
                 ),
             ),
         )

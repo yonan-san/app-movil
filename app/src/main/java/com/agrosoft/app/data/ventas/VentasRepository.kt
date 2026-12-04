@@ -138,9 +138,16 @@ class VentasRepository(
             ),
         )
 
-        /** Una fila por cultivo de la venta; las líneas sin cultivo no se pueden mostrar en ninguno. */
-        fun rowsOf(dto: VentaDto): List<VentaEntity> =
-            dto.detalles.filter { it.cultivoId != null }.groupBy { it.cultivoId!! }.map { (cultivoId, lines) ->
+        /** Cultivo ficticio de las ventas cuyas líneas no traen cultivo: no pertenece a ningún cultivo real. */
+        const val SIN_CULTIVO = 0L
+
+        /**
+         * Una fila por cultivo de la venta. Las líneas sin cultivo (o una venta sin líneas) van en una fila de
+         * [SIN_CULTIVO]: no salen en ningún cultivo, pero cuentan en Inicio.
+         */
+        fun rowsOf(dto: VentaDto): List<VentaEntity> {
+            val porCultivo = dto.detalles.groupBy { it.cultivoId ?: SIN_CULTIVO }.ifEmpty { mapOf(SIN_CULTIVO to emptyList()) }
+            return porCultivo.map { (cultivoId, lines) ->
                 VentaEntity(
                     id = dto.id,
                     cultivoId = cultivoId,
@@ -149,7 +156,7 @@ class VentasRepository(
                     fecha = dto.fecha.orEmpty(),
                     producto = lines.mapNotNull { it.producto }.distinct().joinToString(", "),
                     cantidadKg = lines.sumOf { it.cantidadKg.asDouble() ?: 0.0 },
-                    total = lines.sumOf { it.precioTotal.asDouble() ?: 0.0 },
+                    total = if (lines.isEmpty()) dto.total.asDouble() ?: 0.0 else lines.sumOf { it.precioTotal.asDouble() ?: 0.0 },
                     estado = dto.estado.orEmpty(),
                     loteProduccionId = null,
                     precioKg = null,
@@ -158,5 +165,6 @@ class VentasRepository(
                     ownerId = null,
                 )
             }
+        }
     }
 }

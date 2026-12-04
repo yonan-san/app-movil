@@ -5,24 +5,23 @@ import com.agrosoft.app.data.actividades.SyncState
 import com.agrosoft.app.data.fitosanitario.ContingenciaResumen
 import com.agrosoft.app.data.inicio.ReglasInicio
 import com.agrosoft.app.data.territorio.UnidadEntity
+import com.agrosoft.app.data.ventas.VentaDto
 import com.agrosoft.app.data.ventas.VentaResumen
+import com.agrosoft.app.data.ventas.VentasRepository
 import com.agrosoft.app.feature.home.tecnico.formatHomeDate
 import com.agrosoft.app.feature.home.tecnico.formatSummaryMoney
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class InicioTest {
 
-    private val zone = ZoneId.of("America/Bogota")
-
     private fun venta(id: Long, fecha: String, total: Double, estado: String = "pendiente") =
         VentaResumen(id, "Cliente", fecha, "Producto", 1.0, total, estado, SyncState.SYNCED, null)
 
     @Test
-    fun ventasDelMesCuentaUnaVezPorVentaYSumaTotales() {
+    fun ventasCuentaTodasLasDelSistemaSinAnuladasYUnaVezPorVenta() {
         val ventas = listOf(
             venta(1, "2026-10-23T13:30:00Z", 168_000.0),
             venta(1, "2026-10-23T13:30:00Z", 20_000.0),
@@ -30,9 +29,17 @@ class InicioTest {
             venta(3, "2026-09-30T12:00:00Z", 50_000.0),
             venta(4, "2026-10-10T12:00:00Z", 99_000.0, estado = "anulada"),
         )
-        val (count, total) = ReglasInicio.ventasDelMes(ventas, YearMonth.of(2026, 10), zone)
-        assertEquals(2, count)
-        assertEquals(269_000.0, total, 0.0)
+        val (count, total) = ReglasInicio.ventas(ventas)
+        assertEquals(3, count)
+        assertEquals(319_000.0, total, 0.0)
+    }
+
+    @Test
+    fun ventaSinCultivoSeGuardaEnFilaSinCultivoYCuenta() {
+        val dto = VentaDto(id = 9, fecha = "2026-10-23T13:30:00Z", total = JsonPrimitive(40_000), estado = "pendiente_pago")
+        val rows = VentasRepository.rowsOf(dto)
+        assertEquals(listOf(VentasRepository.SIN_CULTIVO), rows.map { it.cultivoId })
+        assertEquals(40_000.0, rows.single().total, 0.0)
     }
 
     @Test
@@ -48,14 +55,14 @@ class InicioTest {
     }
 
     @Test
-    fun contingenciasSoloAbiertasDeGravedadAlta() {
+    fun contingenciasCuentaAbiertasDeCualquierGravedad() {
         fun c(id: Long, gravedad: String, estado: String) = ContingenciaResumen(
             id, 1, "Cultivo", "Unidad", "Lote", "EPA", "2026-10-23", gravedad, estado, "", emptyList(), 0, SyncState.SYNCED, null,
         )
-        val n = ReglasInicio.contingenciasAltas(
-            listOf(c(1, "alta", "activa"), c(2, "critica", "en_seguimiento"), c(3, "alta", "resuelta"), c(4, "media", "activa")),
+        val n = ReglasInicio.contingenciasAbiertas(
+            listOf(c(1, "alta", "activa"), c(2, "critica", "en_seguimiento"), c(3, "alta", "resuelta"), c(4, "media", "activa"), c(5, "baja", "cerrada")),
         )
-        assertEquals(2, n)
+        assertEquals(3, n)
     }
 
     @Test
