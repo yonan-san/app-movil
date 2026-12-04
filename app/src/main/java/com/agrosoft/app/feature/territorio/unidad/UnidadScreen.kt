@@ -163,7 +163,17 @@ private fun UnidadContent(
                     uiState.lastUpdated?.takeIf { readOnly }?.let { millis -> item { AgrosoftLastUpdatedNotice(millis) } }
                     if (detail.cultivos.isEmpty()) {
                         item {
-                            AgrosoftEmptyState(stringResource(if (readOnly) R.string.list_empty_default else R.string.unit_crops_empty))
+                            if (readOnly) {
+                                AgrosoftEmptyState(stringResource(R.string.list_empty_default))
+                            } else {
+                                // El botón sigue la misma regla que "Agregar cultivo" del encabezado: sin `onAddCrop` no existe.
+                                AgrosoftEmptyState(
+                                    message = stringResource(R.string.unit_crops_empty),
+                                    icon = R.drawable.ic_sprout,
+                                    actionText = stringResource(R.string.unit_add_crop),
+                                    onAction = onAddCrop,
+                                )
+                            }
                         }
                     } else {
                         items(detail.cultivos, key = { "cultivo-${it.id}" }) { crop ->

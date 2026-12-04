@@ -72,6 +72,12 @@ object AgrosoftDimens {
     val ListNoticeMinHeight = 40.dp
     val EmptyStateMinHeight = 130.dp
     val EmptyStatePadding = 18.dp
+    // Estado vacío con ícono y botón (cultivos del técnico)
+    val EmptyStateActionMinHeight = 210.dp
+    val EmptyStateActionPadding = 22.dp
+    val EmptyStateIcon = 34.dp
+    val EmptyStateTitleTop = 10.dp
+    val EmptyStateTitleBottom = 14.dp
     val RadiusLastUpdatedNotice = 10.dp
     val ListNoticePaddingHorizontal = 11.dp
     val ListNoticeIcon = 15.dp

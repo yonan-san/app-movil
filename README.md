@@ -104,7 +104,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftFilterChips.kt` | Fila de filtros tipo etiqueta (una opción activa). |
 | `AgrosoftPhoto.kt` | Miniatura de una foto guardada en el teléfono. |
 | `AgrosoftDropdownField.kt` | Campo de lista desplegable. |
-| `AgrosoftEmptyState.kt` | Lista sin registros como en el diseño: tarjeta de 130 de alto con el texto centrado; con `card = false`, solo el texto (avisos "no encontrado"). |
+| `AgrosoftEmptyState.kt` | Lista sin registros como en el diseño: tarjeta de 130 de alto con el texto centrado; con `card = false`, solo el texto (avisos "no encontrado"); con `icon`, `actionText` y `onAction`, la variante de 210 de alto con ícono y botón (cultivos del técnico). |
 | `AgrosoftFieldContainer.kt` | Contenedor común (etiqueta y error) de los campos. |
 | `AgrosoftFooter.kt` | Pie de página de las pantallas de autenticación. |
 | `AgrosoftIconBadge.kt` | Icono dentro de un círculo o insignia. |

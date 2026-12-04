@@ -243,6 +243,13 @@ val EmptyStateTextStyle = TextStyle(
     fontSize = 12.sp,
 )
 
+/** Texto de una lista vacía con ícono y botón (14 sp, negrita). */
+val EmptyStateTitleTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 14.sp,
+)
+
 /** Aviso gris "Última actualización" (10,5 sp, negrita). */
 val ListNoticeTextStyle = TextStyle(
     fontFamily = Inter,
