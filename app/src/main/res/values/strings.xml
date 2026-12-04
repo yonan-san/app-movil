@@ -94,7 +94,6 @@
     <string name="home_greeting">Hola, %1$s</string>
     <string name="home_role_tecnico">Encargado técnico</string>
     <string name="home_role_aprendiz">Aprendiz</string>
-    <string name="home_logout">Cerrar sesión</string>
 
     <!-- Estructura del Encargado técnico -->
     <string name="main_tab_home">Inicio</string>

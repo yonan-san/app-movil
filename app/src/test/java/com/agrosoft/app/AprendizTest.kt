@@ -2,6 +2,7 @@ package com.agrosoft.app
 
 import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.permissions.UserPermissions
+import com.agrosoft.app.core.navigation.AppRoutes
 import com.agrosoft.app.core.session.AppRole
 import com.agrosoft.app.core.ui.components.SyncBarTone
 import com.agrosoft.app.core.ui.theme.Amber300
@@ -125,5 +126,19 @@ class AprendizTest {
         assertEquals(Amber50, SyncBarTone.Amber.background)
         assertEquals(Amber300, SyncBarTone.Amber.border)
         assertEquals(Amber800, SyncBarTone.Amber.content)
+    }
+
+    @Test
+    fun `el rol APRENDIZ del backend se reconoce y lleva a la pantalla principal del Aprendiz`() {
+        // El backend (`RolNombre.APRENDIZ`) devuelve exactamente "APRENDIZ" en el login y en /permisos/mios.
+        assertEquals(AppRole.APRENDIZ, AppRole.fromApi("APRENDIZ"))
+        assertEquals(AppRoutes.HOME_APRENDIZ, AppRoutes.home(AppRole.APRENDIZ))
+        assertEquals(AppRoutes.HOME_TECNICO, AppRoutes.home(AppRole.TECNICO))
+    }
+
+    @Test
+    fun `el Administrador y los roles desconocidos no entran a la movil`() {
+        assertNull(AppRole.fromApi("ADMINISTRADOR"))
+        assertNull(AppRole.fromApi(null))
     }
 }
