@@ -37,22 +37,18 @@ fun rememberActividadesState(cultivoId: Long): Pair<ActividadesUiState, () -> Un
 }
 
 /**
- * Sección "Actividades" dentro del cultivo, como en el diseño: encabezado y lista. Con `actividades.crear`
- * ([onCreate]) se añade el botón de registrar (decisión del proyecto: se registran sin internet).
+ * Sección "Actividades" dentro del cultivo, como en el diseño: encabezado y lista, **solo de consulta**.
+ * En la móvil las actividades no se registran ni se editan (regla del proyecto, ver CLAUDE.md).
  */
 fun LazyListScope.actividadesSection(
     uiState: ActividadesUiState,
     onRetry: () -> Unit,
     onOpen: (Long) -> Unit,
-    onCreate: (() -> Unit)?,
 ) {
     item(key = "actividades-header") {
         AgrosoftSectionHeader(
             title = stringResource(R.string.activities_title),
             subtitle = stringResource(R.string.activities_subtitle),
-            actionText = stringResource(R.string.activities_new).takeIf { onCreate != null && uiState.cultivoAcceptsActivities },
-            onAction = { onCreate?.invoke() },
-            actionIcon = R.drawable.ic_plus,
         )
     }
     uiState.error?.let { error ->

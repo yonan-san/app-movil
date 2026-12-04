@@ -89,7 +89,6 @@ fun CultivoScreen(
                     uiState = activities.first,
                     onRetry = activities.second,
                     onOpen = { links.activities.onOpen?.invoke(it) },
-                    onCreate = links.activities.onCreate?.let { create -> { create(cropId) } },
                 )
             }
             CropSection.CONTINGENCIES -> if (contingencies != null && links.contingencies != null) {

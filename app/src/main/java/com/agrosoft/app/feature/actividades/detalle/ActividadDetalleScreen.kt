@@ -1,10 +1,5 @@
 package com.agrosoft.app.feature.actividades.detalle
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,18 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,7 +21,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.components.AgrosoftBackButton
-import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftDatum
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
@@ -60,74 +48,33 @@ import com.agrosoft.app.feature.territorio.formatDate
 import com.agrosoft.app.feature.territorio.formatMoney
 
 /**
- * Detalle de una actividad. Los botones salen de los permisos: [canEdit] (`actividades.editar`) habilita
- * editar, completar y agregar evidencias; sin él la pantalla es solo de consulta.
+ * Detalle de una actividad, **solo de consulta**: sin botones de editar, completar ni agregar evidencias.
  */
 @Composable
 fun ActividadDetalleScreen(
     activityId: Long,
-    canEdit: Boolean,
     onBack: () -> Unit,
-    onEdit: () -> Unit,
-    onAddEvidence: () -> Unit,
     viewModel: ActividadDetalleViewModel = viewModel(
         key = "actividad-detalle-$activityId",
         factory = ActividadDetalleViewModel.factory(LocalAppContainer.current, activityId),
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    // El aviso de rechazo llega como notificación: en Android 13+ se pide el permiso la primera vez que se completa.
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    var confirmComplete by remember { mutableStateOf(false) }
-
     ActividadDetalleContent(
         uiState = uiState,
-        canEdit = canEdit,
         onBack = onBack,
-        onEdit = onEdit,
-        onAddEvidence = onAddEvidence,
-        onComplete = { confirmComplete = true },
         onRetry = viewModel::retry,
         onDismiss = viewModel::dismissRejection,
         onDiscard = { viewModel.discard(onBack) },
         onDiscardEvidence = viewModel::discardEvidence,
         loadPhoto = viewModel::photo,
     )
-
-    if (confirmComplete) {
-        AlertDialog(
-            onDismissRequest = { confirmComplete = false },
-            title = { Text(stringResource(R.string.activity_complete_title)) },
-            text = { Text(stringResource(R.string.activity_complete_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmComplete = false
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                        viewModel.complete()
-                    },
-                ) { Text(stringResource(R.string.activity_complete_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmComplete = false }) { Text(stringResource(R.string.action_cancel)) }
-            },
-        )
-    }
 }
 
 @Composable
 private fun ActividadDetalleContent(
     uiState: ActividadDetalleUiState,
-    canEdit: Boolean,
     onBack: () -> Unit,
-    onEdit: () -> Unit,
-    onAddEvidence: () -> Unit,
-    onComplete: () -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
     onDiscard: () -> Unit,
@@ -156,35 +103,12 @@ private fun ActividadDetalleContent(
                         onDiscard = onDiscard,
                     )
                 }
-                if (canEdit && !activity.isCompleted) {
-                    item {
-                        AgrosoftButton(text = stringResource(R.string.activity_complete), onClick = onComplete, trailingIcon = R.drawable.ic_check)
-                    }
-                    item {
-                        AgrosoftButton(
-                            text = stringResource(R.string.activity_edit),
-                            onClick = onEdit,
-                            trailingIcon = R.drawable.ic_pencil,
-                            containerColor = Slate500,
-                        )
-                    }
-                }
                 item {
                     Text(
                         text = stringResource(R.string.activity_evidences_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = Slate900,
                     )
-                }
-                if (canEdit) {
-                    item {
-                        AgrosoftButton(
-                            text = stringResource(R.string.activity_add_evidence),
-                            onClick = onAddEvidence,
-                            trailingIcon = R.drawable.ic_camera,
-                            containerColor = Slate500,
-                        )
-                    }
                 }
                 if (uiState.evidences.isEmpty()) {
                     item { AgrosoftEmptyState(stringResource(R.string.activity_evidences_empty)) }
@@ -322,7 +246,7 @@ private fun ActividadDetalleContentPreview() {
                 ),
                 evidences = listOf(EvidenciaResumen(-1, "Estado de las plantas", emptyList(), null, SyncState.PENDING, null)),
             ),
-            canEdit = true, onBack = {}, onEdit = {}, onAddEvidence = {}, onComplete = {}, onRetry = {},
+            onBack = {}, onRetry = {},
             onDismiss = {}, onDiscard = {}, onDiscardEvidence = {}, loadPhoto = { null },
         )
     }

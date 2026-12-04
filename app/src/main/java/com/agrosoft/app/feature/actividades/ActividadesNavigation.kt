@@ -8,73 +8,29 @@ import androidx.navigation.navArgument
 import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.permissions.UserPermissions
 import com.agrosoft.app.feature.actividades.detalle.ActividadDetalleScreen
-import com.agrosoft.app.feature.actividades.evidencia.EvidenciaScreen
-import com.agrosoft.app.feature.actividades.formulario.ActividadFormularioScreen
-import com.agrosoft.app.feature.actividades.formulario.ActividadFormularioViewModel
 
 object ActividadesRoutes {
-    const val CROP_ARG = "cultivoId"
     const val ACTIVITY_ARG = "actividadId"
 
     const val DETAIL = "actividades/detalle/{$ACTIVITY_ARG}"
-    const val FORM = "actividades/formulario/{$CROP_ARG}/{$ACTIVITY_ARG}"
-    const val EVIDENCE = "actividades/evidencia/{$ACTIVITY_ARG}"
 
     fun detail(id: Long) = "actividades/detalle/$id"
-
-    /** Registrar una actividad nueva en el cultivo. */
-    fun create(cropId: Long) = "actividades/formulario/$cropId/${ActividadFormularioViewModel.NEW}"
-
-    /** Editar una actividad existente (el cultivo no cambia). */
-    fun edit(id: Long) = "actividades/formulario/0/$id"
-    fun evidence(id: Long) = "actividades/evidencia/$id"
 }
 
 /**
- * Pantallas de Actividades para cualquier rol: solo se registran si el usuario tiene `actividades.ver`
- * (no importa su rol). Crear y editar dependen de `actividades.crear` y `actividades.editar`, así que
- * el Aprendiz las verá en solo consulta sin cambios.
+ * Pantallas de Actividades: **solo consulta**, para cualquier rol con `actividades.ver`. En la móvil no se
+ * registran, editan ni completan actividades, aunque el usuario tenga `actividades.crear` o `editar`
+ * (eso se hace desde la web). No agregar rutas de formulario ni de evidencias.
  */
 fun NavGraphBuilder.actividadesGraph(navController: NavHostController, permissions: UserPermissions) {
     if (!permissions.can(Permiso.ACTIVIDADES_VER)) return
-    val canCreate = permissions.can(Permiso.ACTIVIDADES_CREAR)
-    val canEdit = permissions.can(Permiso.ACTIVIDADES_EDITAR)
-    val cropArgument = navArgument(ActividadesRoutes.CROP_ARG) { type = NavType.LongType }
-    val activityArgument = navArgument(ActividadesRoutes.ACTIVITY_ARG) { type = NavType.LongType }
-
-    composable(ActividadesRoutes.DETAIL, arguments = listOf(activityArgument)) { entry ->
-        val id = entry.arguments?.getLong(ActividadesRoutes.ACTIVITY_ARG) ?: return@composable
+    composable(
+        ActividadesRoutes.DETAIL,
+        arguments = listOf(navArgument(ActividadesRoutes.ACTIVITY_ARG) { type = NavType.LongType }),
+    ) { entry ->
         ActividadDetalleScreen(
-            activityId = id,
-            canEdit = canEdit,
+            activityId = entry.arguments?.getLong(ActividadesRoutes.ACTIVITY_ARG) ?: return@composable,
             onBack = navController::popBackStack,
-            onEdit = { navController.navigate(ActividadesRoutes.edit(id)) },
-            onAddEvidence = { navController.navigate(ActividadesRoutes.evidence(id)) },
         )
-    }
-    if (canCreate || canEdit) {
-        composable(ActividadesRoutes.FORM, arguments = listOf(cropArgument, activityArgument)) { entry ->
-            val cropId = entry.arguments?.getLong(ActividadesRoutes.CROP_ARG) ?: return@composable
-            val id = entry.arguments?.getLong(ActividadesRoutes.ACTIVITY_ARG) ?: return@composable
-            // Crear exige `actividades.crear` y editar `actividades.editar`.
-            val allowed = if (id == ActividadFormularioViewModel.NEW) canCreate else canEdit
-            if (!allowed) return@composable
-            ActividadFormularioScreen(
-                cultivoId = cropId,
-                activityId = id,
-                onBack = navController::popBackStack,
-                onSaved = navController::popBackStack,
-            )
-        }
-    }
-    if (canEdit) {
-        composable(ActividadesRoutes.EVIDENCE, arguments = listOf(activityArgument)) { entry ->
-            val id = entry.arguments?.getLong(ActividadesRoutes.ACTIVITY_ARG) ?: return@composable
-            EvidenciaScreen(
-                activityId = id,
-                onBack = navController::popBackStack,
-                onSaved = navController::popBackStack,
-            )
-        }
     }
 }

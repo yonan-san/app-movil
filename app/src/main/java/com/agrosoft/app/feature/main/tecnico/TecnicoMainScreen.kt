@@ -109,8 +109,6 @@ private fun TecnicoMainContent(
                         .takeIf { uiState.permissions.can(Permiso.VENTAS_CREAR) },
                     activities = SectionLink(
                         onOpen = { id: Long -> navController.navigate(ActividadesRoutes.detail(id)) },
-                        onCreate = { cropId: Long -> navController.navigate(ActividadesRoutes.create(cropId)) }
-                            .takeIf { uiState.permissions.can(Permiso.ACTIVIDADES_CREAR) },
                     ).takeIf { uiState.permissions.can(Permiso.ACTIVIDADES_VER) },
                     contingencies = SectionLink(
                         // Quien registra (técnico) no abre detalle: en el diseño solo la consulta lo abre.
