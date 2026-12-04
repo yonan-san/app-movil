@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
@@ -30,6 +31,9 @@ fun AgrosoftCard(
     softShadow: Boolean = false,
     /** Espacio entre los elementos; con 0 cada elemento lleva su propio margen, como en el diseño. */
     spacing: Dp = AgrosoftDimens.SpaceMd,
+    /** Distribución vertical del contenido; por defecto, [spacing] entre elementos (para centrarlo: `Arrangement.Center`). */
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(spacing),
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
@@ -45,7 +49,8 @@ fun AgrosoftCard(
             .background(White, shape)
             .border(AgrosoftDimens.BorderThin, Slate200, shape)
             .padding(contentPadding),
-        verticalArrangement = Arrangement.spacedBy(spacing),
+        verticalArrangement = verticalArrangement,
+        horizontalAlignment = horizontalAlignment,
         content = content,
     )
 }

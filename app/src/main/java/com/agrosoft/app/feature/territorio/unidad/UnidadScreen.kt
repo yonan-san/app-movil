@@ -110,7 +110,7 @@ private fun UnidadContent(
                     LoadingIndicator(color = Green700)
                 }
             }
-            detail == null -> item { AgrosoftEmptyState(stringResource(R.string.unit_not_found)) }
+            detail == null -> item { AgrosoftEmptyState(stringResource(R.string.unit_not_found), card = false) }
             else -> {
                 item { UnitHeader(detail.unidad) }
                 item {

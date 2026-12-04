@@ -127,7 +127,7 @@ private fun CultivoContent(
                     LoadingIndicator(color = Green700)
                 }
             }
-            crop == null -> item { AgrosoftEmptyState(stringResource(R.string.crop_not_found)) }
+            crop == null -> item { AgrosoftEmptyState(stringResource(R.string.crop_not_found), card = false) }
             else -> {
                 item { CropSummary(crop) }
                 if (selected != null) {

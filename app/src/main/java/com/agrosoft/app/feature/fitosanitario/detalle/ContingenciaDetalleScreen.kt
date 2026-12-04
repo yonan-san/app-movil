@@ -72,7 +72,7 @@ private fun ContingenciaDetalleContent(
             uiState.isLoading -> item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LoadingIndicator(color = Green700) }
             }
-            item == null -> item { AgrosoftEmptyState(stringResource(R.string.contingency_not_found)) }
+            item == null -> item { AgrosoftEmptyState(stringResource(R.string.contingency_not_found), card = false) }
             else -> {
                 item {
                     AgrosoftScreenHeader(compact = true, title = item.epa, subtitle = stringResource(R.string.contingency_detail_subtitle))

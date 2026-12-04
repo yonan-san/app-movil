@@ -92,7 +92,7 @@ private fun ActividadDetalleContent(
             uiState.isLoading -> item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LoadingIndicator(color = Green700) }
             }
-            activity == null -> item { AgrosoftEmptyState(stringResource(R.string.activity_not_found)) }
+            activity == null -> item { AgrosoftEmptyState(stringResource(R.string.activity_not_found), card = false) }
             else -> {
                 item { ActivityData(activity) }
                 item {
@@ -111,7 +111,7 @@ private fun ActividadDetalleContent(
                     )
                 }
                 if (uiState.evidences.isEmpty()) {
-                    item { AgrosoftEmptyState(stringResource(R.string.activity_evidences_empty)) }
+                    item { AgrosoftEmptyState(stringResource(R.string.activity_evidences_empty), card = false) }
                 } else {
                     items(uiState.evidences, key = { it.id }) { evidence ->
                         EvidenceCard(evidence, onDiscard = { onDiscardEvidence(evidence.id) }, loadPhoto = loadPhoto)

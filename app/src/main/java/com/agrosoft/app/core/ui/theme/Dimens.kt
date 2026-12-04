@@ -70,6 +70,8 @@ object AgrosoftDimens {
     val IconTopBar = 20.dp
     val SyncBarMinHeight = 38.dp
     val ListNoticeMinHeight = 40.dp
+    val EmptyStateMinHeight = 130.dp
+    val EmptyStatePadding = 18.dp
     val RadiusLastUpdatedNotice = 10.dp
     val ListNoticePaddingHorizontal = 11.dp
     val ListNoticeIcon = 15.dp

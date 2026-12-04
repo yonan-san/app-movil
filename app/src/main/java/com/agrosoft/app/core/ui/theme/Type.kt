@@ -236,6 +236,13 @@ val HomeSectionTextStyle = TextStyle(
     fontSize = 15.sp,
 )
 
+/** Texto de una lista vacía (12 sp). */
+val EmptyStateTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 12.sp,
+)
+
 /** Aviso gris "Última actualización" (10,5 sp, negrita). */
 val ListNoticeTextStyle = TextStyle(
     fontFamily = Inter,

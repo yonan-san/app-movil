@@ -91,7 +91,7 @@ private fun TerritorioContent(
                 }
             }
             uiState.units.isEmpty() && uiState.error == null -> item {
-                AgrosoftEmptyState(stringResource(if (readOnly) R.string.list_empty_default else R.string.territory_empty))
+                AgrosoftEmptyState(stringResource(R.string.list_empty_default))
             }
             else -> items(uiState.units, key = { it.id }) { unit ->
                 UnitCard(unit = unit, onOpen = { onOpenUnit(unit.id) })

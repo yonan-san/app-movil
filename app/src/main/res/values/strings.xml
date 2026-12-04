@@ -137,7 +137,6 @@
     <string name="territory_active_crops">Cultivos activos</string>
     <string name="territory_total_area">Área total</string>
     <string name="territory_view_crops">Ver cultivos</string>
-    <string name="territory_empty">Aún no hay unidades productivas</string>
     <string name="territory_retry">Reintentar</string>
     <string name="territory_back">Volver a Territorio y cultivos</string>
     <plurals name="territory_crops_count">
@@ -167,7 +166,7 @@
     <string name="crop_form_error_cost">Escribe el costo total, por ejemplo 412.500,00.</string>
     <string name="crop_form_save_failed">No se pudo guardar el cultivo. Inicia sesión e inténtalo de nuevo.</string>
     <string name="unit_add_crop">Agregar cultivo</string>
-    <string name="unit_crops_empty">Esta unidad aún no tiene cultivos</string>
+    <string name="unit_crops_empty">Aún no hay cultivos en esta unidad</string>
     <string name="unit_not_found">No se encontró la unidad productiva</string>
     <string name="crop_context">%1$s · %2$s · %3$s</string>
     <string name="crop_no_sublot">Sin sublote</string>

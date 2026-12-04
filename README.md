@@ -79,7 +79,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftOutlinedButton.kt` | Botón secundario con borde verde ("Ver detalle"). |
 | `AgrosoftBottomBar.kt` | Barra inferior de pestañas; la elegida se pinta entera de verde claro. |
 | `AgrosoftChevronLink.kt` | Enlace de ancho completo con flecha a la derecha ("Ver cultivos ›"). |
-| `AgrosoftCard.kt` | Tarjeta blanca con borde suave para agrupar contenido. |
+| `AgrosoftCard.kt` | Tarjeta blanca con borde suave para agrupar contenido (distribución y alineación del contenido configurables). |
 | `AgrosoftButton.kt` | Botón principal. |
 | `AgrosoftCheckbox.kt` | Casilla de verificación. |
 | `AgrosoftCodeInput.kt` | Campo para el código de verificación de 6 caracteres. |
@@ -104,7 +104,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftFilterChips.kt` | Fila de filtros tipo etiqueta (una opción activa). |
 | `AgrosoftPhoto.kt` | Miniatura de una foto guardada en el teléfono. |
 | `AgrosoftDropdownField.kt` | Campo de lista desplegable. |
-| `AgrosoftEmptyState.kt` | Mensaje centrado para una lista sin registros. |
+| `AgrosoftEmptyState.kt` | Lista sin registros como en el diseño: tarjeta de 130 de alto con el texto centrado; con `card = false`, solo el texto (avisos "no encontrado"). |
 | `AgrosoftFieldContainer.kt` | Contenedor común (etiqueta y error) de los campos. |
 | `AgrosoftFooter.kt` | Pie de página de las pantallas de autenticación. |
 | `AgrosoftIconBadge.kt` | Icono dentro de un círculo o insignia. |
