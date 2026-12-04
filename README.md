@@ -15,9 +15,9 @@ App Android de **Agrosoft** para los roles **Encargado técnico** y **Aprendiz**
 1. Instala Android Studio con JDK 17 o superior y el SDK de Android (`minSdk` 24).
 2. Abre la carpeta del proyecto y deja que Gradle sincronice (Android Studio crea `local.properties` con la ruta del SDK).
 3. Levanta el backend de Agrosoft (NestJS) en el puerto 3000.
-4. Ejecuta la variante `debug` en un emulador. La URL base es `http://10.0.2.2:3000/`.
+4. Ejecuta la variante `debug`. En el emulador la URL base es `http://10.0.2.2:3000/`.
 
-En un teléfono físico `10.0.2.2` no funciona: hay que apuntar a la IP del equipo donde corre el backend.
+En un teléfono físico `10.0.2.2` no funciona: agrega en `local.properties` (no se sube a Git) la IP del equipo en el WiFi, p. ej. `api.host.device=192.168.137.232` (y `api.port=3000` si cambia). La app elige sola entre emulador y teléfono en ejecución; el HTTP en claro se permite solo en debug hacia esos dos hosts.
 
 ## Backend
 
@@ -42,6 +42,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `database/AppDatabase.kt` | Base de datos Room única (permisos, cola de pendientes, Territorio, Actividades, Fitosanitario, Ventas y Notificaciones). |
 | `di/AppContainer.kt` | Crea y entrega las dependencias (no se usa Hilt). |
 | `navigation/AppNavHost.kt` | Define las rutas y la navegación entre pantallas. |
+| `network/ApiBaseUrl.kt` | Elige la URL del backend: emulador (`10.0.2.2`) o teléfono real (`api.host.device`). |
 | `network/ApiClient.kt` | Configura Retrofit y OkHttp. |
 | `network/ApiCaller.kt` | Ejecuta llamadas y traduce los errores a mensajes. |
 | `network/ApiResult.kt` | Resultado de una llamada: éxito o error. |

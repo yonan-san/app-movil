@@ -1,8 +1,56 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+}
+
+// Backend local para el celular real: se lee de local.properties (no se sube a Git).
+//   api.host.device=192.168.137.232
+//   api.port=3000   (opcional, por defecto 3000)
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+val emulatorHost = "10.0.2.2"
+val deviceHost: String = localProps.getProperty("api.host.device")?.trim().orEmpty().ifEmpty { emulatorHost }
+val apiPort: String = localProps.getProperty("api.port")?.trim().orEmpty().ifEmpty { "3000" }
+
+/** Genera network_security_config.xml (solo debug) con HTTP permitido únicamente hacia los hosts del backend local. */
+abstract class GenerateDebugNetworkConfig : DefaultTask() {
+    @get:Input
+    abstract val hosts: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val xmlDir = outputDir.get().asFile.resolve("xml").apply { mkdirs() }
+        val domains = hosts.get().distinct().joinToString(separator = System.lineSeparator()) {
+            "        <domain includeSubdomains=\"false\">$it</domain>"
+        }
+        xmlDir.resolve("network_security_config.xml").writeText(
+            """<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+$domains
+    </domain-config>
+</network-security-config>
+""",
+        )
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val task = tasks.register<GenerateDebugNetworkConfig>("generate${variant.name.replaceFirstChar { it.uppercase() }}NetworkConfig") {
+            hosts.set(listOf(emulatorHost, deviceHost))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(task, GenerateDebugNetworkConfig::outputDir)
+    }
 }
 
 android {
@@ -23,12 +71,15 @@ android {
 
     buildTypes {
         debug {
-            // Emulador de Android: 10.0.2.2 es el equipo donde corre el backend.
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/\"")
+            // Emulador: 10.0.2.2 es el equipo anfitrión. Celular real: api.host.device de local.properties.
+            // La app elige una u otra en ejecución (ver core/network/ApiBaseUrl.kt).
+            buildConfigField("String", "API_BASE_URL_EMULATOR", "\"http://$emulatorHost:$apiPort/\"")
+            buildConfigField("String", "API_BASE_URL_DEVICE", "\"http://$deviceHost:$apiPort/\"")
         }
         release {
             // Pendiente: URL real del backend desplegado (HTTPS).
-            buildConfigField("String", "API_BASE_URL", "\"https://api.agrosoft.invalid/\"")
+            buildConfigField("String", "API_BASE_URL_EMULATOR", "\"https://api.agrosoft.invalid/\"")
+            buildConfigField("String", "API_BASE_URL_DEVICE", "\"https://api.agrosoft.invalid/\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

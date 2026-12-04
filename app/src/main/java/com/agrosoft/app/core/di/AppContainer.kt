@@ -5,10 +5,10 @@ import android.net.ConnectivityManager
 import android.util.Log
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.room.Room
-import com.agrosoft.app.BuildConfig
 import com.agrosoft.app.core.database.AppDatabase
 import com.agrosoft.app.core.network.AndroidConnectivityMonitor
 import com.agrosoft.app.core.network.ApiCaller
+import com.agrosoft.app.core.network.ApiBaseUrl
 import com.agrosoft.app.core.network.ApiClient
 import com.agrosoft.app.core.media.AndroidPhotoCompressor
 import com.agrosoft.app.core.media.PhotoCompressor
@@ -75,7 +75,7 @@ class AppContainer(context: Context) {
     private val database = Room.databaseBuilder(appContext, AppDatabase::class.java, "agrosoft.db")
         .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9)
         .build()
-    private val apiClient = ApiClient(BuildConfig.API_BASE_URL) { sessionManager.token }
+    private val apiClient = ApiClient(ApiBaseUrl.current) { sessionManager.token }
 
     val permisosStore: PermisosStore = RoomPermisosStore(database.permisosDao())
 
