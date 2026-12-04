@@ -25,6 +25,12 @@ class NotificacionesRepository(
         return dao.observe(uid).map { rows -> rows.map { it.toResumen() } }
     }
 
+    /** Hora (ms) de la última descarga de la lista de este usuario; nulo si nunca se ha descargado. */
+    fun observeUpdatedAt(): Flow<Long?> {
+        val uid = userId() ?: return flowOf(null)
+        return dao.observeUpdatedAt(uid).map { it.firstOrNull() }
+    }
+
     /** True si ya se descargó alguna vez la lista de este usuario. */
     suspend fun hasData(): Boolean = userId()?.let { dao.count(it) > 0 } ?: false
 

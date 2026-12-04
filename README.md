@@ -109,12 +109,12 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftFooter.kt` | Pie de página de las pantallas de autenticación. |
 | `AgrosoftIconBadge.kt` | Icono dentro de un círculo o insignia. |
 | `AgrosoftInfoMessage.kt` | Mensaje informativo (por ejemplo, el aviso verde). |
-| `AgrosoftLastUpdatedNotice.kt` | Aviso gris con la fecha de la última actualización de datos guardados. |
+| `AgrosoftLastUpdatedNotice.kt` | Aviso gris "Última actualización: dd/MM/yyyy HH:mm" con la hora de la última descarga guardada (la lleva el Aprendiz). |
 | `AgrosoftPasswordField.kt` | Campo de contraseña con mostrar/ocultar. |
 | `AgrosoftScreenHeader.kt` | Encabezado con título de una pantalla. |
 | `AgrosoftResponsibleLine.kt` | Línea "Responsable: nombre" de las tarjetas de unidad, con el nombre en negrita. |
 | `AgrosoftStatusChip.kt` | Etiqueta redondeada con el estado de un registro (verde, ámbar, roja o gris). |
-| `AgrosoftSyncBar.kt` | Aviso ámbar siempre visible: "N registros pendientes de sincronizar". |
+| `AgrosoftSyncBar.kt` | Aviso siempre visible: "N registros pendientes de sincronizar". Ámbar (técnico) o naranja (Aprendiz) con el parámetro `tone` (`SyncBarTone`). |
 | `AgrosoftTextDivider.kt` | Separador con texto. |
 | `AgrosoftTextField.kt` | Campo de texto. |
 | `AgrosoftTextLink.kt` | Enlace de texto. |

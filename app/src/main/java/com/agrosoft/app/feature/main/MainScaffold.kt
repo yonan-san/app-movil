@@ -22,6 +22,7 @@ import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.components.AgrosoftBottomBar
 import com.agrosoft.app.core.ui.components.AgrosoftSyncBar
 import com.agrosoft.app.core.ui.components.AgrosoftTopBar
+import com.agrosoft.app.core.ui.components.SyncBarTone
 import com.agrosoft.app.core.ui.components.BottomBarItem
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
 import com.agrosoft.app.feature.notificaciones.NotificacionesScreen
@@ -80,7 +81,11 @@ private fun MainContent(
                     actionDescription = stringResource(R.string.main_logout_description),
                     onActionClick = onLogoutClick,
                 )
-                AgrosoftSyncBar(pendingCount = uiState.pendingCount)
+                // El Aprendiz lleva el aviso en naranja; el técnico, en ámbar (diseño de Figma).
+                AgrosoftSyncBar(
+                    pendingCount = uiState.pendingCount,
+                    tone = if (uiState.permissions.readOnly) SyncBarTone.Orange else SyncBarTone.Amber,
+                )
             }
         },
         bottomBar = {
@@ -126,7 +131,7 @@ private fun MainContent(
             actividadesGraph(navController, uiState.permissions)
             fitosanitarioGraph(navController, uiState.permissions)
             ventasGraph(navController, uiState.permissions)
-            composable(MainTab.NOTIFICATIONS.route) { NotificacionesScreen() }
+            composable(MainTab.NOTIFICATIONS.route) { NotificacionesScreen(showLastUpdated = uiState.permissions.readOnly) }
         }
     }
 }

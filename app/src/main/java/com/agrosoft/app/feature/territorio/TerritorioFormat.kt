@@ -2,8 +2,6 @@ package com.agrosoft.app.feature.territorio
 
 import com.agrosoft.app.core.ui.components.StatusTone
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 private val LOCALE = Locale.forLanguageTag("es-CO")
@@ -24,10 +22,6 @@ fun formatDate(raw: String?): String? {
     if (parts.size != DATE_PARTS || parts.any { it.toIntOrNull() == null }) return null
     return "${parts[2]}/${parts[1]}/${parts[0]}"
 }
-
-/** Fecha y hora de la última actualización: "01/12/2026 08:30". */
-fun formatDateTime(millis: Long): String =
-    SimpleDateFormat("dd/MM/yyyy HH:mm", LOCALE).format(Date(millis))
 
 /** "en_desarrollo" a "En desarrollo". */
 fun statusLabel(status: String): String =

@@ -236,6 +236,13 @@ val HomeSectionTextStyle = TextStyle(
     fontSize = 15.sp,
 )
 
+/** Aviso gris "Última actualización" (10,5 sp, negrita). */
+val ListNoticeTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 10.5.sp,
+)
+
 /** Texto de un acceso rápido de Inicio (14 sp, peso 750 del diseño: negrita). */
 val ShortcutLabelTextStyle = TextStyle(
     fontFamily = Inter,

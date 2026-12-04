@@ -20,7 +20,7 @@ class UnidadViewModel(
 ) : ViewModel() {
 
     val uiState: StateFlow<UnidadUiState> = repository.snapshot
-        .map { UnidadUiState(detail = it.unidadDetalle(unitId), isLoading = false) }
+        .map { UnidadUiState(detail = it.unidadDetalle(unitId), isLoading = false, lastUpdated = it.updatedAt) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UnidadUiState())
 
     /** Reenvía un cultivo que el servidor rechazó. */

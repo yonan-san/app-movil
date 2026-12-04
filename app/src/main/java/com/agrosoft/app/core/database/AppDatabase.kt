@@ -52,7 +52,7 @@ import com.agrosoft.app.data.territorio.UnidadEntity
         NotificacionEntity::class,
         NotificacionesMetaEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -118,6 +118,13 @@ abstract class AppDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `territorio_meta` (" +
                         "`id` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
                 )
+            }
+        }
+
+        /** La lista de notificaciones guarda la hora de su última descarga (la muestra el Aprendiz). */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `notificaciones_meta` ADD COLUMN `updatedAt` INTEGER DEFAULT NULL")
             }
         }
 

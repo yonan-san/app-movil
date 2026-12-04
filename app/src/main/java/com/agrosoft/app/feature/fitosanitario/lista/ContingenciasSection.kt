@@ -17,6 +17,7 @@ import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.asString
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
+import com.agrosoft.app.core.ui.components.AgrosoftLastUpdatedNotice
 import com.agrosoft.app.core.ui.components.AgrosoftSectionHeader
 import com.agrosoft.app.core.ui.components.AgrosoftTextLink
 import com.agrosoft.app.core.ui.components.ErrorMessage
@@ -63,6 +64,10 @@ fun LazyListScope.contingenciasSection(
             onAction = { onCreate?.invoke() },
             actionIcon = R.drawable.ic_plus,
         )
+    }
+    // Solo el Aprendiz (solo lectura) lleva la hora de la última descarga guardada.
+    uiState.lastUpdated?.takeIf { readOnly }?.let { millis ->
+        item(key = "contingencias-last-updated") { AgrosoftLastUpdatedNotice(millis) }
     }
     uiState.error?.let { error ->
         item(key = "contingencias-error") {

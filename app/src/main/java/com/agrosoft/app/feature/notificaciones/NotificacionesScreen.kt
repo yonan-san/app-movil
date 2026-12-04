@@ -20,6 +20,7 @@ import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.asString
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
+import com.agrosoft.app.core.ui.components.AgrosoftLastUpdatedNotice
 import com.agrosoft.app.core.ui.components.AgrosoftNoticeCard
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftTextLink
@@ -35,10 +36,17 @@ import java.time.ZoneId
 /** Notificaciones del Encargado técnico: lista de avisos con su punto verde si están sin leer. */
 @Composable
 fun NotificacionesScreen(
+    /** Solo el Aprendiz: muestra la hora de la última descarga guardada. */
+    showLastUpdated: Boolean = false,
     viewModel: NotificacionesViewModel = viewModel(factory = NotificacionesViewModel.factory(LocalAppContainer.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    NotificacionesContent(uiState = uiState, onRetry = viewModel::refresh, onNoticeClick = viewModel::onNoticeClick)
+    NotificacionesContent(
+        uiState = uiState,
+        onRetry = viewModel::refresh,
+        onNoticeClick = viewModel::onNoticeClick,
+        showLastUpdated = showLastUpdated,
+    )
 }
 
 @Composable
@@ -46,6 +54,7 @@ private fun NotificacionesContent(
     uiState: NotificacionesUiState,
     onRetry: () -> Unit,
     onNoticeClick: (Long) -> Unit,
+    showLastUpdated: Boolean = false,
     /** Da formato a la fecha de un aviso; la vista previa usa una zona fija. */
     formatDate: (String) -> String = { formatSaleDateTime(it) },
 ) {
@@ -62,6 +71,7 @@ private fun NotificacionesContent(
                 subtitle = stringResource(R.string.notifications_subtitle),
             )
         }
+        uiState.lastUpdated?.takeIf { showLastUpdated }?.let { millis -> item { AgrosoftLastUpdatedNotice(millis) } }
         uiState.error?.let { error ->
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceXs)) {

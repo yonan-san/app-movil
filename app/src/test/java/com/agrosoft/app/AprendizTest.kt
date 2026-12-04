@@ -3,6 +3,13 @@ package com.agrosoft.app
 import com.agrosoft.app.core.permissions.Permiso
 import com.agrosoft.app.core.permissions.UserPermissions
 import com.agrosoft.app.core.session.AppRole
+import com.agrosoft.app.core.ui.components.SyncBarTone
+import com.agrosoft.app.core.ui.theme.Amber300
+import com.agrosoft.app.core.ui.theme.Amber50
+import com.agrosoft.app.core.ui.theme.Amber800
+import com.agrosoft.app.core.ui.theme.Orange200
+import com.agrosoft.app.core.ui.theme.Orange50
+import com.agrosoft.app.core.ui.theme.Orange800
 import com.agrosoft.app.feature.main.MainTab
 import com.agrosoft.app.feature.territorio.cultivo.CropSectionLinks
 import org.junit.Assert.assertNotNull
@@ -108,5 +115,15 @@ class AprendizTest {
         assertNotNull(tecnico.onCreateSale)
         assertNotNull(tecnico.contingencies?.onCreate)
         assertNull("el tecnico no abre detalle de contingencia", tecnico.contingencies?.onOpen)
+    }
+
+    @Test
+    fun `el aviso de sincronizacion del Aprendiz es naranja y el del tecnico ambar, como el diseño`() {
+        assertEquals(Orange50, SyncBarTone.Orange.background)
+        assertEquals(Orange200, SyncBarTone.Orange.border)
+        assertEquals(Orange800, SyncBarTone.Orange.content)
+        assertEquals(Amber50, SyncBarTone.Amber.background)
+        assertEquals(Amber300, SyncBarTone.Amber.border)
+        assertEquals(Amber800, SyncBarTone.Amber.content)
     }
 }

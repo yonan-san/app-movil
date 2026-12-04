@@ -41,10 +41,12 @@ class NotificacionesViewModel(
         refreshing,
         failure,
         loadedOnce,
-    ) { items, isRefreshing, error, loaded ->
+        repository.observeUpdatedAt(),
+    ) { items, isRefreshing, error, loaded, updatedAt ->
         val hasCache = loaded || items.isNotEmpty()
         NotificacionesUiState(
             items = items,
+            lastUpdated = updatedAt,
             isLoading = isRefreshing && !hasCache,
             // Sin conexión con datos guardados no es un error: el aviso de la barra ya lo indica.
             error = error?.takeUnless { it is ApiError.Network && hasCache }?.toUiText(),

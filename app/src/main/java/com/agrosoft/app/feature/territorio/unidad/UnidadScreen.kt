@@ -35,6 +35,7 @@ import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftDatum
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
+import com.agrosoft.app.core.ui.components.AgrosoftLastUpdatedNotice
 import com.agrosoft.app.core.ui.components.AgrosoftResponsibleLine
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftStatusChip
@@ -159,6 +160,7 @@ private fun UnidadContent(
                             }
                         }
                     }
+                    uiState.lastUpdated?.takeIf { readOnly }?.let { millis -> item { AgrosoftLastUpdatedNotice(millis) } }
                     if (detail.cultivos.isEmpty()) {
                         item {
                             AgrosoftEmptyState(stringResource(if (readOnly) R.string.list_empty_default else R.string.unit_crops_empty))

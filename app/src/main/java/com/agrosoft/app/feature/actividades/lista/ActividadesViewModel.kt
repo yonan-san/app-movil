@@ -68,6 +68,7 @@ class ActividadesViewModel(
         ActividadesUiState(
             cultivoName = data.cultivoName,
             items = data.items,
+            lastUpdated = data.updatedAt,
             isLoading = isRefreshing && !hasCache,
             // Sin conexión con datos guardados no es un error: el aviso de la barra ya lo indica.
             error = error?.takeUnless { it is ApiError.Network && hasCache }?.toUiText(),

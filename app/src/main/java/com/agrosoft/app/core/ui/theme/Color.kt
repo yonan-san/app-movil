@@ -35,6 +35,13 @@ val Amber800 = Color(0xFF92400E)
 
 /** Colores de aviso de las notificaciones (ámbar y rojo del diseño) y su fecha. */
 val Amber500 = Color(0xFFF59E0B)
+
+// Aviso de sincronización del Aprendiz (naranja) y aviso gris "Última actualización"
+val Orange50 = Color(0xFFFFF7ED)
+val Orange200 = Color(0xFFFED7AA)
+val Orange800 = Color(0xFF9A3412)
+val ListNoticeBackground = Color(0xFFF8FAF9)
+val ListNoticeBorder = Color(0xFFD9E2DC)
 val Red600 = Color(0xFFDC2626)
 /** Azul de la tarjeta de Actividades en Inicio. */
 val Blue600 = Color(0xFF2563EB)

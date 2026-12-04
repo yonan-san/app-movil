@@ -57,6 +57,10 @@ private class FakeNotificacionesDao : NotificacionesDao {
     override suspend fun putMeta(meta: NotificacionesMetaEntity) {
         this.meta.value = this.meta.value.filterNot { it.ownerId == meta.ownerId } + meta
     }
+    override fun observeUpdatedAt(userId: Int) = meta.map { l -> l.filter { it.ownerId == userId }.map { it.updatedAt } }
+    override suspend fun setUnread(userId: Int, count: Int) {
+        meta.value = meta.value.map { if (it.ownerId == userId) it.copy(noLeidas = count) else it }
+    }
     override suspend fun serverUnread(userId: Int) = meta.value.firstOrNull { it.ownerId == userId }?.noLeidas
     override suspend fun deleteMeta() { meta.value = emptyList() }
 }
@@ -223,5 +227,35 @@ class NotificacionesTest {
             "tratamiento_pendiente", "tratamiento_aprobado", "tratamiento_rechazado", "stock_bajo", "reserva_vencida",
             "factura_por_vencer", "factura_vencida", "cosecha_proxima", "riego_pendiente", null, "otro_tipo_nuevo",
         ).forEach { assertEquals(NoticeTone.Green, noticeTone(it)) }
+    }
+
+    @Test
+    fun `la descarga guarda la hora para Ultima actualizacion y se conserva sin internet`() = runTest {
+        val e = notiEnv()
+        assertNull(e.repository.observeUpdatedAt().first()) // nunca descargada: el aviso no se muestra
+        e.api.server = mutableListOf(aviso(1))
+        e.api.conteo = 1
+
+        e.repository.refresh()
+        val saved = e.repository.observeUpdatedAt().first()
+        assertNotNull(saved)
+
+        e.api.failure = IOException("sin red")
+        e.repository.refresh() // sin red no cambia la hora guardada
+        assertEquals(saved, e.repository.observeUpdatedAt().first())
+    }
+
+    @Test
+    fun `marcar un aviso como leido no borra la hora de la ultima descarga`() = runTest {
+        val e = notiEnv()
+        e.api.server = mutableListOf(aviso(1), aviso(2))
+        e.api.conteo = 2
+        e.repository.refresh()
+        val saved = e.repository.observeUpdatedAt().first()
+        e.repository.markRead(1)
+
+        e.engine.run(1) // el envío confirmado baja el conteo del servidor
+
+        assertEquals(saved, e.repository.observeUpdatedAt().first())
     }
 }

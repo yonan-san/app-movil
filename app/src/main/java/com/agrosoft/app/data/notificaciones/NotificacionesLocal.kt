@@ -33,6 +33,8 @@ data class NotificacionEntity(
 data class NotificacionesMetaEntity(
     @PrimaryKey val ownerId: Int,
     val noLeidas: Int,
+    /** Hora (ms) de la última descarga de la lista; nulo en lo guardado antes de existir este dato. */
+    val updatedAt: Long? = null,
 )
 
 @Dao
@@ -48,6 +50,12 @@ interface NotificacionesDao {
 
     @Query("SELECT noLeidas FROM notificaciones_meta WHERE ownerId = :userId")
     fun observeServerUnread(userId: Int): Flow<List<Int>>
+
+    @Query("SELECT updatedAt FROM notificaciones_meta WHERE ownerId = :userId")
+    fun observeUpdatedAt(userId: Int): Flow<List<Long?>>
+
+    @Query("UPDATE notificaciones_meta SET noLeidas = :count WHERE ownerId = :userId")
+    suspend fun setUnread(userId: Int, count: Int)
 
     @Query("SELECT * FROM notificaciones WHERE id = :id")
     suspend fun get(id: Long): NotificacionEntity?
@@ -90,18 +98,19 @@ interface NotificacionesDao {
      * todavía lo tenga sin leer.
      */
     @Transaction
-    suspend fun replaceSynced(userId: Int, items: List<NotificacionEntity>, unread: Int?) {
+    suspend fun replaceSynced(userId: Int, items: List<NotificacionEntity>, unread: Int?, updatedAt: Long = System.currentTimeMillis()) {
         val pending = pendingReadIds(userId).toSet()
         deleteSynced(userId)
         insertIgnoring(items.map { if (it.id in pending) it.copy(leida = true, pendingRead = true) else it })
-        if (unread != null) putMeta(NotificacionesMetaEntity(userId, unread))
+        // Siempre se guarda la hora de la descarga; si el conteo falló se conserva el último o se cuentan las guardadas.
+        putMeta(NotificacionesMetaEntity(userId, unread ?: serverUnread(userId) ?: items.count { !it.leida }, updatedAt))
     }
 
     /** Un envío confirmado: la notificación deja de estar pendiente y el conteo del servidor baja una. */
     @Transaction
     suspend fun confirmReadAndCount(id: Long, userId: Int) {
         confirmRead(id)
-        serverUnread(userId)?.let { putMeta(NotificacionesMetaEntity(userId, (it - 1).coerceAtLeast(0))) }
+        serverUnread(userId)?.let { setUnread(userId, (it - 1).coerceAtLeast(0)) }
     }
 
     /** Al cerrar sesión: lo ya sincronizado se borra, lo leído sin enviar se conserva. */

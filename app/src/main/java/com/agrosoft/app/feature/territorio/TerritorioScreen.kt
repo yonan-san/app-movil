@@ -29,6 +29,7 @@ import com.agrosoft.app.core.ui.components.AgrosoftCard
 import com.agrosoft.app.core.ui.components.AgrosoftChevronLink
 import com.agrosoft.app.core.ui.components.AgrosoftDatumRow
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
+import com.agrosoft.app.core.ui.components.AgrosoftLastUpdatedNotice
 import com.agrosoft.app.core.ui.components.AgrosoftResponsibleLine
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftStatusChip
@@ -76,6 +77,8 @@ private fun TerritorioContent(
                 subtitle = stringResource(R.string.territory_subtitle),
             )
         }
+        // Solo el Aprendiz (solo lectura) lo lleva: la hora de la última descarga guardada.
+        uiState.lastUpdated?.takeIf { readOnly }?.let { millis -> item { AgrosoftLastUpdatedNotice(millis) } }
         uiState.error?.let { error ->
             item {
                 LoadError(message = error.asString(), onRetry = onRetry)

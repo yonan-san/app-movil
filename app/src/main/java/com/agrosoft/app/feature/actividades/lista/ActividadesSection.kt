@@ -17,6 +17,7 @@ import com.agrosoft.app.R
 import com.agrosoft.app.core.di.LocalAppContainer
 import com.agrosoft.app.core.ui.asString
 import com.agrosoft.app.core.ui.components.AgrosoftEmptyState
+import com.agrosoft.app.core.ui.components.AgrosoftLastUpdatedNotice
 import com.agrosoft.app.core.ui.components.AgrosoftSectionHeader
 import com.agrosoft.app.core.ui.components.AgrosoftTextLink
 import com.agrosoft.app.core.ui.components.ErrorMessage
@@ -44,12 +45,17 @@ fun LazyListScope.actividadesSection(
     uiState: ActividadesUiState,
     onRetry: () -> Unit,
     onOpen: (Long) -> Unit,
+    /** Solo el Aprendiz: muestra la hora de la última descarga guardada. */
+    showLastUpdated: Boolean = false,
 ) {
     item(key = "actividades-header") {
         AgrosoftSectionHeader(
             title = stringResource(R.string.activities_title),
             subtitle = stringResource(R.string.activities_subtitle),
         )
+    }
+    uiState.lastUpdated?.takeIf { showLastUpdated }?.let { millis ->
+        item(key = "actividades-last-updated") { AgrosoftLastUpdatedNotice(millis) }
     }
     uiState.error?.let { error ->
         item(key = "actividades-error") {
