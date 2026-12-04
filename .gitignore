@@ -34,3 +34,6 @@ keystore.properties
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Imagen de referencia del diseño del Login (solo local)
+login_fondo_ajustado.png
