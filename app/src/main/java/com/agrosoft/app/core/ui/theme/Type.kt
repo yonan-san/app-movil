@@ -20,6 +20,7 @@ val Inter = FontFamily(
 )
 
 val Outfit = FontFamily(
+    Font(R.font.outfit_400, FontWeight.Normal),
     Font(R.font.outfit_700, FontWeight.Bold),
     Font(R.font.outfit_800, FontWeight.ExtraBold),
 )
@@ -204,16 +205,16 @@ val HomeDateTextStyle = TextStyle(
     fontSize = 13.sp,
 )
 
-/** Saludo de Inicio "Hola, nombre" (23 sp, negrita). */
+/** Saludo de Inicio "Hola, nombre" (`h1` del diseño: Outfit 23 sp, peso normal). */
 val HomeGreetingTextStyle = TextStyle(
-    fontFamily = Inter,
-    fontWeight = FontWeight.Bold,
+    fontFamily = Outfit,
+    fontWeight = FontWeight.Normal,
     fontSize = 23.sp,
 )
 
-/** Título de sección de Inicio "Resumen del día" (15 sp, negrita). */
+/** Título de sección de Inicio "Resumen del día" (`h2` del diseño: Outfit 15 sp, peso normal). */
 val HomeSectionTextStyle = TextStyle(
-    fontFamily = Inter,
-    fontWeight = FontWeight.Bold,
+    fontFamily = Outfit,
+    fontWeight = FontWeight.Normal,
     fontSize = 15.sp,
 )
