@@ -97,7 +97,6 @@
     <string name="home_logout">Cerrar sesión</string>
 
     <!-- Estructura del Encargado técnico -->
-    <string name="main_nav_label">Navegación principal</string>
     <string name="main_tab_home">Inicio</string>
     <string name="main_tab_territory">Territorio</string>
     <string name="main_tab_notifications">Notificaciones</string>
@@ -114,7 +113,6 @@
     <string name="module_coming_soon">Este módulo se está construyendo.</string>
 
     <!-- Territorio (solo lectura) -->
-    <string name="territory_last_updated">Última actualización: %1$s</string>
     <string name="territory_responsible">Responsable: %1$s</string>
     <string name="territory_no_responsible">Sin responsable asignado</string>
     <string name="territory_active_crops">Cultivos activos</string>
@@ -123,7 +121,6 @@
     <string name="territory_empty">Aún no hay unidades productivas</string>
     <string name="territory_retry">Reintentar</string>
     <string name="territory_back">Volver a Territorio y cultivos</string>
-    <string name="territory_loading">Cargando territorio</string>
     <plurals name="territory_crops_count">
         <item quantity="one">%1$d cultivo</item>
         <item quantity="other">%1$d cultivos</item>
@@ -185,13 +182,10 @@
     <string name="crop_view_detail">Ver detalle</string>
     <string name="crop_back">Volver a Cultivos</string>
     <string name="crop_location">Ubicación</string>
-    <string name="crop_unit">Unidad productiva</string>
-    <string name="crop_type">Tipo de cultivo</string>
     <string name="crop_planting">Siembra</string>
     <string name="crop_completion">Finalización</string>
     <string name="crop_manager">Encargado</string>
     <string name="crop_total_cost">Costo total</string>
-    <string name="crop_description">Descripción</string>
     <string name="crop_not_found">No se encontró el cultivo</string>
     <string name="value_missing">Sin registrar</string>
 
