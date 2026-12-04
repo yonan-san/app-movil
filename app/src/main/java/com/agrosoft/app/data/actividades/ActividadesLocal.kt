@@ -80,6 +80,10 @@ interface ActividadesDao {
     )
     fun observeByCultivo(cultivoId: Long, userId: Int): Flow<List<ActividadEntity>>
 
+    /** Todas las actividades del usuario (de todos los cultivos), para el resumen de Inicio. */
+    @Query("SELECT * FROM actividades WHERE syncState = 'SYNCED' OR ownerId = :userId")
+    fun observeAll(userId: Int): Flow<List<ActividadEntity>>
+
     @Query("SELECT * FROM actividades WHERE id = :id")
     fun observe(id: Long): Flow<ActividadEntity?>
 

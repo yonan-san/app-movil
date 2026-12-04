@@ -36,6 +36,8 @@ val Amber800 = Color(0xFF92400E)
 /** Colores de aviso de las notificaciones (ámbar y rojo del diseño) y su fecha. */
 val Amber500 = Color(0xFFF59E0B)
 val Red600 = Color(0xFFDC2626)
+/** Azul de la tarjeta de Actividades en Inicio. */
+val Blue600 = Color(0xFF2563EB)
 val NoticeDate = Color(0xFF8A9790)
 
 /** Fondo de la pestaña seleccionada en la barra inferior. */

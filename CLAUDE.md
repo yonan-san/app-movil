@@ -131,10 +131,17 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - **Particularidades del backend:** `GET /contingencias` no trae las fotos (solo `totalEvidencias`); `GET /contingencias/:id` sí. La lista no filtra por cultivo (se filtra en el cliente).
 - **Datos de prueba:** ver `docs/datos-de-prueba-fitosanitario.md`.
 
-### Inicio del Encargado técnico (se hace al final)
+### Inicio del Encargado técnico (hecho, sin internet)
 
-- La pantalla **Inicio** del técnico (saludo, fecha y las 4 tarjetas de resumen: Territorio, Ventas, Actividades, Contingencias) se desarrolla **al final**, cuando estén terminados Territorio, cultivos, Ventas, Actividades y Fitosanitario. Mientras tanto `feature/home/tecnico/` queda como está (provisional).
-- Ojo: en el diseño las cifras de esas tarjetas son fijas (mock); al construirla hay que calcularlas con los datos reales o acordarlas con el usuario.
+- **Diseño (`HomeScreen`, rol técnico):** fecha ("Viernes, 23 de octubre", gris 13 sp), saludo "Hola, {nombre}" (solo el nombre de pila, `#166534`, 23 sp), "Resumen del día" y cuadrícula **2x2** de `AgrosoftSummaryCard` (ícono, número en Outfit 23 del mismo color, etiqueta y detalle). Son **solo informativas: no se tocan**. El técnico no lleva "Accesos rápidos".
+- **Reglas de cada tarjeta (acordadas el 2026-12-03; el diseño tiene cifras fijas y el backend no tiene endpoint de resumen, así que se calculan con Room en `data/inicio/`, `ReglasInicio`):**
+  - **Territorio** (ícono y número verdes): unidades con estado `activa`; detalle fijo "unidades activas".
+  - **Ventas** (verde): ventas **del mes en curso** (hora del teléfono), sin las anuladas; una venta con cosechas de varios cultivos cuenta una vez. Detalle: suma de sus totales, "$438.000".
+  - **Actividades** (azul `#2563eb`): número = todas las actividades guardadas; detalle = "N pendientes" (estado `pendiente` o `en_progreso`).
+  - **Contingencias** (rojo): abiertas (`activa` o `en_seguimiento`) con gravedad `alta` o `critica`; detalle fijo "Prioridad alta".
+- **Permisos:** cada tarjeta sale de su `.ver` (`territorio`, `ventas`, `actividades`, `fitosanitario`); sin permiso **no se muestra** (no sale en cero). Una sola tarjeta ocupa media fila.
+- **Datos:** se leen de Room (también lo pendiente del usuario); con internet, `InicioRepository.refresh()` descarga los módulos permitidos al abrir Inicio y al recuperar la red. Sin datos aún, las cifras son 0.
+- **Fecha:** la real del teléfono, en español, día de la semana con mayúscula, día y mes, sin año (el ejemplo de Figma "Miércoles, 23 de octubre" es un valor de muestra).
 
 ### Base offline (`core/`)
 

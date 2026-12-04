@@ -91,6 +91,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftFormHeading.kt` | Título verde de un formulario, sin subtítulo. |
 | `AgrosoftFormSection.kt` | Tarjeta de formulario con título verde subrayado ("Datos generales"). |
 | `AgrosoftImagePlaceholder.kt` | Marcador de imagen verde claro (con chip encima opcional). |
+| `AgrosoftSummaryCard.kt` | Tarjeta de resumen de Inicio: ícono y número de un color, etiqueta y detalle; solo informativa. |
 | `AgrosoftMetricCard.kt` | Tarjeta pequeña con una cifra destacada. |
 | `AgrosoftRejectedActions.kt` | "Reintentar envío" y "Descartar" de un registro rechazado por el servidor; descartar pide confirmación. |
 | `AgrosoftSectionHeader.kt` | Encabezado de sección (título y subtítulo a la izquierda) con botón de acción opcional a la derecha, en la misma fila. |
@@ -148,6 +149,8 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `ventas/VentasModels.kt` | Modelos de pantalla: venta, cosecha, cliente y datos del formulario. |
 | `ventas/VentasRepository.kt` | Descargar ventas, clientes y cosechas; registrar ventas sin internet (Room y cola), reintentar y descartar. |
 | `ventas/VentasSyncHandler.kt` | Envía las ventas pendientes; si el servidor rechaza, la conserva con el motivo y avisa. |
+| `inicio/InicioModels.kt` | Cifras de Inicio (`ResumenInicio`) y las reglas de cada tarjeta (`ReglasInicio`). |
+| `inicio/InicioRepository.kt` | Calcula el resumen con lo guardado en Room y descarga los módulos permitidos. |
 | `notificaciones/NotificacionesApi.kt` | Endpoints de notificaciones (`/notificaciones`, `/conteo`, `/:id/leida`). |
 | `notificaciones/NotificacionesDtos.kt` | Respuestas del backend (título, mensaje, leída, tipo, fecha) y conteo. |
 | `notificaciones/NotificacionesLocal.kt` | Tablas y consultas de Room: notificaciones por usuario, las leídas sin enviar y el conteo del servidor. |
@@ -170,7 +173,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `auth/verify/` | Código de verificación del correo. |
 | `auth/recover/` | Solicitud de recuperación de contraseña (pide el correo). |
 | `auth/recover/sent/` | Confirmación "Correo enviado". |
-| `home/tecnico/` | Pestaña Inicio del Encargado técnico (provisional). |
+| `home/tecnico/` | Pestaña Inicio del Encargado técnico: fecha, saludo y cuatro tarjetas de resumen (pantalla, ViewModel, estado y formato de fecha y dinero en `InicioFormat.kt`). |
 | `home/aprendiz/` | Inicio del Aprendiz (provisional). |
 | `main/tecnico/` | Estructura del Encargado técnico: barra superior, aviso de sincronización y pestañas (`TecnicoTab.kt` define cada pestaña según permisos). |
 | `actividades/` | Actividades de un cultivo: navegación (`ActividadesNavigation.kt`, permiso `actividades.ver`), formatos y tarjeta de actividad (`ActividadCard.kt`, con la marca de sincronización). |

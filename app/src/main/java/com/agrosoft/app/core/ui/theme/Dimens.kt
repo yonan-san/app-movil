@@ -88,6 +88,17 @@ object AgrosoftDimens {
     val TabIndicator = 2.dp
     val IconCropImage = 34.dp
 
+    // Inicio del técnico: tarjetas de resumen y encabezado
+    val SummaryCardMinHeight = 118.dp
+    val SummaryCardPadding = 13.dp
+    val IconSummary = 19.dp
+    val SummaryValueTop = 7.dp
+    val SummaryDetailTop = 3.dp
+    val HomeHeaderBottom = 17.dp
+    val HomeTitleTop = 3.dp
+    val HomeSectionBottom = 10.dp
+    val HomeGridBottom = 22.dp
+
     // Tarjeta de aviso (notificaciones)
     val RadiusTechnicalCard = 16.dp
     val TechnicalCardShadow = 3.dp

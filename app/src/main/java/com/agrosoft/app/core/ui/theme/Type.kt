@@ -157,3 +157,45 @@ val ScreenSubtitleTextStyle = TextStyle(
     fontSize = 12.5.sp,
     lineHeight = 1.55.em,
 )
+
+/** Número de una tarjeta de resumen (Outfit 23 sp, extranegrita). */
+val SummaryValueTextStyle = TextStyle(
+    fontFamily = Outfit,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 23.sp,
+)
+
+/** Etiqueta de una tarjeta de resumen (11 sp, negrita). */
+val SummaryLabelTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 11.sp,
+)
+
+/** Detalle de una tarjeta de resumen (9,5 sp). */
+val SummaryDetailTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 9.5.sp,
+)
+
+/** Fecha del saludo de Inicio (13 sp). */
+val HomeDateTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Normal,
+    fontSize = 13.sp,
+)
+
+/** Saludo de Inicio "Hola, nombre" (23 sp, negrita). */
+val HomeGreetingTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 23.sp,
+)
+
+/** Título de sección de Inicio "Resumen del día" (15 sp, negrita). */
+val HomeSectionTextStyle = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Bold,
+    fontSize = 15.sp,
+)

@@ -41,6 +41,8 @@ import com.agrosoft.app.data.permisos.RoomPermisosStore
 import com.agrosoft.app.data.territorio.TerritorioApi
 import com.agrosoft.app.data.territorio.TerritorioRepository
 import com.agrosoft.app.data.territorio.TerritorioSyncHandler
+import com.agrosoft.app.core.permissions.UserPermissions
+import com.agrosoft.app.data.inicio.InicioRepository
 import com.agrosoft.app.data.notificaciones.NotificacionesApi
 import com.agrosoft.app.data.notificaciones.NotificacionesRepository
 import com.agrosoft.app.data.notificaciones.NotificacionesSyncHandler
@@ -145,6 +147,15 @@ class AppContainer(context: Context) {
         outbox = outbox,
         caller = caller,
         userId = { (sessionManager.state.value as? SessionState.LoggedIn)?.user?.id },
+    )
+
+    /** Resumen de Inicio: se calcula con lo guardado de Territorio, Ventas, Actividades y Contingencias. */
+    val inicioRepository = InicioRepository(
+        territorio = territorioRepository,
+        ventas = ventasRepository,
+        actividades = actividadesRepository,
+        fitosanitario = fitosanitarioRepository,
+        permissions = { UserPermissions(permisosStore.current.toSet()) },
     )
 
     /** Cada módulo con datos sin conexión agrega aquí el manejador que envía sus pendientes. */

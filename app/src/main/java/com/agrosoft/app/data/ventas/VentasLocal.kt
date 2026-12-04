@@ -61,6 +61,10 @@ interface VentasDao {
     )
     fun observeByCultivo(cultivoId: Long, userId: Int): Flow<List<VentaEntity>>
 
+    /** Todas las ventas del usuario (de todos los cultivos), para el resumen de Inicio. */
+    @Query("SELECT * FROM ventas WHERE syncState = 'SYNCED' OR ownerId = :userId")
+    fun observeAll(userId: Int): Flow<List<VentaEntity>>
+
     @Query("SELECT * FROM ventas WHERE id = :id")
     suspend fun get(id: Long): List<VentaEntity>
 

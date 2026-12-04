@@ -39,6 +39,9 @@ internal class FakeContingenciasDao : ContingenciasDao {
     override fun observeByCultivo(cultivoId: Long, userId: Int): Flow<List<ContingenciaEntity>> = rows.map { list ->
         list.filter { it.cultivoId == cultivoId && (it.syncState == SyncState.SYNCED.name || it.ownerId == userId) }
     }
+    override fun observeAll(userId: Int): Flow<List<ContingenciaEntity>> = rows.map { list ->
+        list.filter { it.syncState == SyncState.SYNCED.name || it.ownerId == userId }
+    }
 
     override fun observe(id: Long) = rows.map { list -> list.firstOrNull { it.id == id } }
     override suspend fun get(id: Long) = rows.value.firstOrNull { it.id == id }

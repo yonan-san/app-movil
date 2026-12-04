@@ -31,6 +31,12 @@ class ActividadesRepository(
         return dao.observeByCultivo(cultivoId, uid).map { rows -> rows.map { it.toResumen() } }
     }
 
+    /** Todas las actividades del usuario, de todos los cultivos. */
+    fun observeAll(): Flow<List<ActividadResumen>> {
+        val uid = userId() ?: return flowOf(emptyList())
+        return dao.observeAll(uid).map { rows -> rows.map { it.toResumen() } }
+    }
+
     fun observe(id: Long): Flow<ActividadResumen?> = dao.observe(id).map { it?.toResumen() }
 
     fun observeEvidences(actividadId: Long): Flow<List<EvidenciaResumen>> {

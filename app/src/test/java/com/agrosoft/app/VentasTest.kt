@@ -54,6 +54,9 @@ private class FakeVentasDao : VentasDao {
     override fun observeByCultivo(cultivoId: Long, userId: Int): Flow<List<VentaEntity>> = ventas.map { list ->
         list.filter { it.cultivoId == cultivoId && (it.syncState == "SYNCED" || it.ownerId == userId) }
     }
+    override fun observeAll(userId: Int): Flow<List<VentaEntity>> = ventas.map { list ->
+        list.filter { it.syncState == "SYNCED" || it.ownerId == userId }
+    }
     override suspend fun get(id: Long) = ventas.value.filter { it.id == id }
     override suspend fun synced() = ventas.value.filter { it.syncState == "SYNCED" }
     override fun observeClientes(): Flow<List<ClienteEntity>> = clientes

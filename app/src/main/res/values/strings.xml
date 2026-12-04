@@ -105,7 +105,16 @@
     <string name="sync_pending_one">1 registro pendiente de sincronizar</string>
     <string name="sync_pending_many">%1$d registros pendientes de sincronizar</string>
     <string name="home_tecnico_subtitle">Resumen del día</string>
-    <string name="home_tecnico_empty">Aquí verás el resumen de tu trabajo de campo.</string>
+    <string name="home_card_territory">Territorio</string>
+    <string name="home_card_territory_detail">unidades activas</string>
+    <string name="home_card_sales">Ventas</string>
+    <string name="home_card_activities">Actividades</string>
+    <plurals name="home_card_activities_detail">
+        <item quantity="one">%d pendiente</item>
+        <item quantity="other">%d pendientes</item>
+    </plurals>
+    <string name="home_card_contingencies">Contingencias</string>
+    <string name="home_card_contingencies_detail">Prioridad alta</string>
     <string name="territory_title">Territorio y Cultivos</string>
     <string name="territory_subtitle">Organiza la finca por unidades productivas. Dentro de cada unidad se registran sus lotes, sublotes y cultivos.</string>
     <string name="notifications_title">Notificaciones</string>

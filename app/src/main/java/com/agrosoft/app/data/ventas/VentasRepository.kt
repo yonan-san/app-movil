@@ -31,6 +31,12 @@ class VentasRepository(
         return dao.observeByCultivo(cultivoId, uid).map { rows -> rows.map { it.toResumen() } }
     }
 
+    /** Todas las ventas del usuario, una fila por venta y cultivo. */
+    fun observeAll(): Flow<List<VentaResumen>> {
+        val uid = userId() ?: return flowOf(emptyList())
+        return dao.observeAll(uid).map { rows -> rows.map { it.toResumen() } }
+    }
+
     fun observeClientes(): Flow<List<ClienteOpcion>> =
         dao.observeClientes().map { rows -> rows.map { ClienteOpcion(it.id, it.nombre) } }
 

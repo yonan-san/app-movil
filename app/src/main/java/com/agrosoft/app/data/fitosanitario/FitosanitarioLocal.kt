@@ -54,6 +54,10 @@ interface ContingenciasDao {
     )
     fun observeByCultivo(cultivoId: Long, userId: Int): Flow<List<ContingenciaEntity>>
 
+    /** Todas las contingencias del usuario (de todos los cultivos), para el resumen de Inicio. */
+    @Query("SELECT * FROM contingencias WHERE syncState = 'SYNCED' OR ownerId = :userId")
+    fun observeAll(userId: Int): Flow<List<ContingenciaEntity>>
+
     @Query("SELECT * FROM contingencias WHERE id = :id")
     fun observe(id: Long): Flow<ContingenciaEntity?>
 
