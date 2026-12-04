@@ -8,7 +8,5 @@ data class ActividadesUiState(
     val items: List<ActividadResumen> = emptyList(),
     /** Primera carga: no hay nada guardado y se está descargando. */
     val isLoading: Boolean = true,
-    /** Un cultivo finalizado o cancelado ya no admite actividades nuevas (lo valida el backend). */
-    val cultivoAcceptsActivities: Boolean = true,
     val error: UiText? = null,
 )

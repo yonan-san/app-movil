@@ -30,20 +30,6 @@ data class ResponsableActividad(
     val costo: Double = 0.0,
 )
 
-/** Lo que el técnico llena en el formulario de crear o editar. */
-data class ActividadInput(
-    val nombre: String,
-    val tipo: String,
-    val subtipo: String,
-    val estado: String,
-    /** Fecha en formato `yyyy-MM-dd'T'HH:mm:ss`. */
-    val fecha: String,
-    val plantas: Int?,
-    val descripcion: String,
-    /** Solo al crear: igual que la web, queda asignado un responsable con 0 horas y 0 de precio. */
-    val responsable: ResponsableActividad? = null,
-)
-
 /** Actividad lista para mostrar. */
 data class ActividadResumen(
     val id: Long,

@@ -131,8 +131,8 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `actividades/ActividadesDtos.kt` | Respuestas y cuerpos de petición de actividades y evidencias. |
 | `actividades/ActividadesLocal.kt` | Tablas y consultas de Room: actividades y evidencias guardadas, con su estado de envío. |
 | `actividades/ActividadesModels.kt` | Modelos que muestran las pantallas y conversiones desde y hacia el caché. |
-| `actividades/ActividadesRepository.kt` | Crear, editar, completar y agregar evidencias sin internet (todo queda en Room y en la cola). |
-| `actividades/ActividadesSyncHandler.kt` | Envía los pendientes de actividades; si el servidor rechaza, revierte con el motivo y avisa. |
+| `actividades/ActividadesRepository.kt` | Descargar actividades y evidencias para verlas sin internet; reintentar o descartar lo que quedó pendiente de versiones anteriores. |
+| `actividades/ActividadesSyncHandler.kt` | Envía lo que quedó pendiente de versiones anteriores (la app ya no crea actividades); se borrará cuando no haya pendientes. |
 | `actividades/EvidenceFiles.kt` | Fotos de las evidencias como archivos privados del teléfono. |
 | `fitosanitario/FitosanitarioApi.kt` | Endpoints de contingencias. |
 | `fitosanitario/FitosanitarioDtos.kt` | Respuestas y cuerpo de petición de contingencias. |
@@ -167,9 +167,7 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `main/tecnico/` | Estructura del Encargado técnico: barra superior, aviso de sincronización y pestañas (`TecnicoTab.kt` define cada pestaña según permisos). |
 | `actividades/` | Actividades de un cultivo: navegación (`ActividadesNavigation.kt`, permiso `actividades.ver`), formatos y tarjeta de actividad (`ActividadCard.kt`, con la marca de sincronización). |
 | `actividades/lista/` | Sección Actividades del cultivo (`ActividadesSection.kt`) y su ViewModel. |
-| `actividades/detalle/` | Detalle: completar, editar, evidencias y motivo del rechazo. |
-| `actividades/formulario/` | Registrar o editar una actividad (funciona sin internet). |
-| `actividades/evidencia/` | Agregar una evidencia con fotos de la cámara o la galería. |
+| `actividades/detalle/` | Detalle de solo consulta: datos, evidencias y motivo del rechazo de pendientes antiguos. |
 | `fitosanitario/` | Contingencias de un cultivo: navegación (`FitosanitarioNavigation.kt`, permisos `fitosanitario.ver` y `crear`), formatos y tarjeta (`ContingenciaCard.kt`). |
 | `fitosanitario/lista/` | Sección Contingencias del cultivo (`ContingenciasSection.kt`) y su ViewModel. |
 | `fitosanitario/formulario/` | Formulario "Registrar contingencia" (funciona sin internet, con fotos). |

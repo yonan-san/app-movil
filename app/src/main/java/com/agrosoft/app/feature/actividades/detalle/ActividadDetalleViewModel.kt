@@ -47,11 +47,6 @@ class ActividadDetalleViewModel(
     /** Foto guardada en el teléfono; se lee fuera del hilo principal. */
     fun photo(name: String): ByteArray? = repository.photo(name)
 
-    /** Completar funciona sin internet: queda "completada, pendiente de sincronizar". */
-    fun complete() {
-        viewModelScope.launch { repository.complete(activityId) }
-    }
-
     fun retry() {
         viewModelScope.launch { repository.retry(activityId) }
     }

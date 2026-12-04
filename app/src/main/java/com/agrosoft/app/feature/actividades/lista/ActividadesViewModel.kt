@@ -43,7 +43,6 @@ class ActividadesViewModel(
     private data class Stored(
         val items: List<ActividadResumen>,
         val cultivoName: String,
-        val accepts: Boolean,
         val updatedAt: Long?,
     )
 
@@ -56,7 +55,6 @@ class ActividadesViewModel(
         Stored(
             items = items,
             cultivoName = cultivo?.nombre.orEmpty(),
-            accepts = cultivo?.estado !in CLOSED_CROP_STATES,
             updatedAt = updatedAt,
         )
     }
@@ -71,7 +69,6 @@ class ActividadesViewModel(
             cultivoName = data.cultivoName,
             items = data.items,
             isLoading = isRefreshing && !hasCache,
-            cultivoAcceptsActivities = data.accepts,
             // Sin conexión con datos guardados no es un error: el aviso de la barra ya lo indica.
             error = error?.takeUnless { it is ApiError.Network && hasCache }?.toUiText(),
         )
@@ -99,7 +96,6 @@ class ActividadesViewModel(
 
     companion object {
         private const val STOP_TIMEOUT_MS = 5_000L
-        private val CLOSED_CROP_STATES = setOf("finalizado", "cancelado")
 
         fun factory(container: AppContainer, cultivoId: Long) = viewModelFactory {
             initializer {
