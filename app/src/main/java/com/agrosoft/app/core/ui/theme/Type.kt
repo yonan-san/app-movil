@@ -166,6 +166,13 @@ val ScreenTitleTextStyle = TextStyle(
     lineHeight = 1.2.em,
 )
 
+/** Cifra de una tarjeta de métrica de la unidad (`strong` del diseño: Outfit 19 sp, negrita). */
+val MetricValueTextStyle = TextStyle(
+    fontFamily = Outfit,
+    fontWeight = FontWeight.Bold,
+    fontSize = 19.sp,
+)
+
 /** Texto corrido de las tarjetas del técnico (12,5 sp, interlineado 1,55): descripción de una unidad. */
 val CardDescriptionTextStyle = ScreenSubtitleTextStyle
 
