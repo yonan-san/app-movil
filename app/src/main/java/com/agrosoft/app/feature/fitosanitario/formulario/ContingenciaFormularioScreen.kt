@@ -188,13 +188,13 @@ private fun ContingenciaFormularioContent(
                 value = uiState.epa,
                 onValueChange = onEpa,
                 label = stringResource(R.string.contingency_epa),
-                leadingIcon = R.drawable.ic_clipboard_list,
+                leadingIcon = null,
             )
         }
         item {
             AgrosoftDropdownField(
                 label = stringResource(R.string.contingency_severity),
-                leadingIcon = R.drawable.ic_hash,
+                leadingIcon = null,
                 options = Gravedad.opciones,
                 selectedOption = uiState.gravedad,
                 optionLabel = { severityLabels.getValue(it) },
@@ -205,7 +205,7 @@ private fun ContingenciaFormularioContent(
         item {
             AgrosoftDropdownField(
                 label = stringResource(R.string.contingency_status),
-                leadingIcon = R.drawable.ic_circle_check,
+                leadingIcon = null,
                 options = EstadoContingencia.opciones,
                 selectedOption = uiState.estado,
                 optionLabel = { statusLabels.getValue(it) },
@@ -218,7 +218,7 @@ private fun ContingenciaFormularioContent(
                 value = uiState.descripcion,
                 onValueChange = onDescripcion,
                 label = stringResource(R.string.contingency_description),
-                leadingIcon = R.drawable.ic_pencil,
+                leadingIcon = null,
                 singleLine = false,
                 minLines = 3,
             )
