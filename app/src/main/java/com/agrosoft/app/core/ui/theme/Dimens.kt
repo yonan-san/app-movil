@@ -153,6 +153,15 @@ object AgrosoftDimens {
 
     // Fotos de evidencias
     val PhotoThumb = 88.dp
+    val RadiusPhotoGrid = 12.dp
+    const val PhotoGridColumns = 3
+    val PhotoRemoveSize = 24.dp
+    val PhotoRemoveIcon = 14.dp
+
+    // Botones grandes (formulario de contingencia) y hoja de permiso
+    val ButtonLargeHeight = 52.dp
+    val RadiusButtonLarge = 16.dp
+    val RadiusSheet = 24.dp
 
     // Tarjeta de vidrio del Login
     val SpaceGlassScreen = 18.dp

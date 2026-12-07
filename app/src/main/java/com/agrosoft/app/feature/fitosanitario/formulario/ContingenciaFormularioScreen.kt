@@ -1,6 +1,11 @@
 package com.agrosoft.app.feature.fitosanitario.formulario
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,12 +22,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agrosoft.app.R
@@ -33,16 +40,20 @@ import com.agrosoft.app.core.ui.components.AgrosoftButton
 import com.agrosoft.app.core.ui.components.AgrosoftContextCard
 import com.agrosoft.app.core.ui.components.AgrosoftDropdownField
 import com.agrosoft.app.core.ui.components.AgrosoftOutlinedButton
-import com.agrosoft.app.core.ui.components.AgrosoftPhoto
+import com.agrosoft.app.core.ui.components.AgrosoftPermissionSheet
+import com.agrosoft.app.core.ui.components.AgrosoftPermissionWarning
+import com.agrosoft.app.core.ui.components.AgrosoftPhotoGrid
 import com.agrosoft.app.core.ui.components.AgrosoftScreenHeader
 import com.agrosoft.app.core.ui.components.AgrosoftTextField
-import com.agrosoft.app.core.ui.components.AgrosoftTextLink
 import com.agrosoft.app.core.ui.components.ErrorMessage
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.AgrosoftTheme
+import com.agrosoft.app.core.ui.theme.EvidenceTitleTextStyle
+import com.agrosoft.app.core.ui.theme.GreenGradientDark
 import com.agrosoft.app.core.ui.theme.Slate200
 import com.agrosoft.app.core.ui.theme.Slate500
 import com.agrosoft.app.core.ui.theme.Slate600
+import com.agrosoft.app.core.ui.theme.Slate700
 import com.agrosoft.app.data.fitosanitario.EstadoContingencia
 import com.agrosoft.app.data.fitosanitario.Gravedad
 import com.agrosoft.app.data.fitosanitario.MAX_FOTOS_CONTINGENCIA
@@ -62,15 +73,51 @@ fun ContingenciaFormularioScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var captureUri by remember { mutableStateOf<Uri?>(null) }
+    var captureUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
-    // La cámara escribe en un archivo temporal compartido por FileProvider; no hace falta permiso de cámara.
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
         captureUri?.takeIf { taken }?.let { viewModel.addPhotos(listOf(it)) }
+    }
+    val openCamera = {
+        val uri = CameraCapture.newUri(context)
+        captureUri = uri
+        takePicture.launch(uri)
+    }
+    val requestCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        viewModel.onCameraPermission(granted)
+        if (granted) openCamera()
     }
     val pickPhotos = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(MAX_FOTOS_CONTINGENCIA),
     ) { uris -> viewModel.addPhotos(uris) }
+    val openGallery = { pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+
+    // Si el usuario activa la cámara en los ajustes y vuelve, el aviso ámbar desaparece.
+    LifecycleResumeEffect(Unit) {
+        if (context.hasCameraPermission()) viewModel.onCameraPermission(true)
+        onPauseOrDispose {}
+    }
+
+    uiState.permissionSheet?.let { source ->
+        val camera = source == PhotoSource.CAMERA
+        AgrosoftPermissionSheet(
+            icon = if (camera) R.drawable.ic_camera else R.drawable.ic_image,
+            title = stringResource(if (camera) R.string.camera_sheet_title else R.string.gallery_sheet_title),
+            message = stringResource(if (camera) R.string.camera_sheet_message else R.string.gallery_sheet_message),
+            allowText = stringResource(R.string.permission_allow),
+            dismissText = stringResource(R.string.permission_not_now),
+            onAllow = {
+                if (camera) {
+                    viewModel.dismissPermissionSheet()
+                    requestCamera.launch(Manifest.permission.CAMERA)
+                } else {
+                    viewModel.acceptGallery()
+                    openGallery()
+                }
+            },
+            onDismiss = viewModel::dismissPermissionSheet,
+        )
+    }
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
@@ -87,11 +134,10 @@ fun ContingenciaFormularioScreen(
         onEstado = viewModel::onEstadoChange,
         onDescripcion = viewModel::onDescripcionChange,
         onTakePhoto = {
-            val uri = CameraCapture.newUri(context)
-            captureUri = uri
-            takePicture.launch(uri)
+            if (context.hasCameraPermission()) openCamera() else viewModel.showPermissionSheet(PhotoSource.CAMERA)
         },
-        onPickPhotos = { pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onPickPhotos = { if (viewModel.onPickPhotosClick()) openGallery() },
+        onCameraHelp = { context.openAppSettings() },
         onRemovePhoto = viewModel::removePhoto,
         onSave = viewModel::save,
     )
@@ -107,6 +153,7 @@ private fun ContingenciaFormularioContent(
     onDescripcion: (String) -> Unit,
     onTakePhoto: () -> Unit,
     onPickPhotos: () -> Unit,
+    onCameraHelp: () -> Unit,
     onRemovePhoto: (Int) -> Unit,
     onSave: () -> Unit,
 ) {
@@ -177,67 +224,83 @@ private fun ContingenciaFormularioContent(
             )
         }
         item {
-            Text(
-                text = stringResource(R.string.contingency_evidences),
-                style = MaterialTheme.typography.labelLarge,
-                color = Slate500,
-            )
-        }
-        if (uiState.photos.isNotEmpty()) {
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm)) {
-                    uiState.photos.forEachIndexed { index, bytes ->
-                        Column(verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceXxs)) {
-                            AgrosoftPhoto(key = bytes, contentDescription = photoLabel) { bytes }
-                            AgrosoftTextLink(text = stringResource(R.string.evidence_remove_photo), onClick = { onRemovePhoto(index) })
-                        }
-                    }
-                }
-            }
-        }
-        if (uiState.canAddMore) {
-            item {
+            Column(verticalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
+                Text(
+                    text = stringResource(R.string.contingency_evidences),
+                    style = EvidenceTitleTextStyle,
+                    color = Slate600,
+                )
                 AgrosoftButton(
                     text = stringResource(R.string.evidence_take_photo),
                     onClick = onTakePhoto,
                     trailingIcon = R.drawable.ic_camera,
                     containerColor = Slate500,
-                    enabled = !uiState.isProcessing,
+                    enabled = uiState.canAddMore && !uiState.isProcessing,
                     isLoading = uiState.isProcessing,
+                    large = true,
                 )
-            }
-            item {
                 AgrosoftButton(
                     text = stringResource(R.string.evidence_pick_photos),
                     onClick = onPickPhotos,
                     trailingIcon = R.drawable.ic_image_plus,
                     containerColor = Slate500,
-                    enabled = !uiState.isProcessing,
+                    enabled = uiState.canAddMore && !uiState.isProcessing,
+                    large = true,
                 )
+                if (uiState.cameraDenied) {
+                    AgrosoftPermissionWarning(
+                        text = stringResource(R.string.camera_denied),
+                        linkText = stringResource(R.string.permission_how_to),
+                        onLinkClick = onCameraHelp,
+                    )
+                }
+                if (uiState.photos.isNotEmpty()) {
+                    AgrosoftPhotoGrid(
+                        photos = uiState.photos,
+                        photoDescription = photoLabel,
+                        removeDescription = stringResource(R.string.evidence_remove_photo),
+                        onRemove = onRemovePhoto,
+                    )
+                    Text(
+                        text = stringResource(R.string.contingency_evidences_count, uiState.photos.size, MAX_FOTOS_CONTINGENCIA),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Slate500,
+                    )
+                }
             }
         }
         uiState.error?.let { error -> item { ErrorMessage(error.asString()) } }
         item {
-            // "Cancelar" y "Guardar contingencia" en una fila, con la proporción del diseño (1 a 1,35).
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceSm)) {
+            // "Cancelar" y "Guardar contingencia" en una fila, con la proporción del diseño (2 a 3).
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AgrosoftDimens.SpaceMd)) {
                 AgrosoftOutlinedButton(
                     text = stringResource(R.string.action_cancel),
                     onClick = onCancel,
-                    contentColor = Slate600,
+                    contentColor = Slate700,
                     borderColor = Slate200,
-                    modifier = Modifier.weight(1f),
+                    large = true,
+                    modifier = Modifier.weight(2f),
                 )
                 AgrosoftButton(
                     text = stringResource(R.string.contingency_save),
                     onClick = onSave,
                     isLoading = uiState.isSaving,
                     enabled = !uiState.isSaving && !uiState.isProcessing,
-                    modifier = Modifier.weight(1.35f),
+                    large = true,
+                    gradientStart = GreenGradientDark,
+                    modifier = Modifier.weight(3f),
                 )
             }
         }
     }
 }
+
+private fun Context.hasCameraPermission() =
+    ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+/** Abre los ajustes de la app en el sistema, donde se activan los permisos. */
+private fun Context.openAppSettings() =
+    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 1000)
 @Composable
@@ -248,7 +311,7 @@ private fun ContingenciaFormularioContentPreview() {
                 unidad = "Pancoger", cultivo = "Fríjol", lote = "Lote 1", sublote = "Sublote 1A", epa = "Áfidos",
             ),
             onCancel = {}, onEpa = {}, onGravedad = {}, onEstado = {}, onDescripcion = {},
-            onTakePhoto = {}, onPickPhotos = {}, onRemovePhoto = {}, onSave = {},
+            onTakePhoto = {}, onPickPhotos = {}, onCameraHelp = {}, onRemovePhoto = {}, onSave = {},
         )
     }
 }

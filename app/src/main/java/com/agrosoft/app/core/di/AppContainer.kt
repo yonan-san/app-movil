@@ -11,7 +11,9 @@ import com.agrosoft.app.core.network.ApiCaller
 import com.agrosoft.app.core.network.ApiBaseUrl
 import com.agrosoft.app.core.network.ApiClient
 import com.agrosoft.app.core.media.AndroidPhotoCompressor
+import com.agrosoft.app.core.media.GalleryConsentStore
 import com.agrosoft.app.core.media.PhotoCompressor
+import com.agrosoft.app.core.media.PreferencesGalleryConsentStore
 import com.agrosoft.app.core.network.ConnectivityMonitor
 import com.agrosoft.app.core.notifications.AndroidSyncNotifier
 import com.agrosoft.app.core.session.DataStoreSessionStore
@@ -102,6 +104,8 @@ class AppContainer(context: Context) {
     val evidenceFiles: EvidenceFiles = DirectoryEvidenceFiles(File(appContext.filesDir, "evidencias"))
 
     val photoCompressor: PhotoCompressor = AndroidPhotoCompressor(appContext)
+
+    val galleryConsent: GalleryConsentStore = PreferencesGalleryConsentStore(appContext)
 
     private val actividadesApi = apiClient.create<ActividadesApi>()
 

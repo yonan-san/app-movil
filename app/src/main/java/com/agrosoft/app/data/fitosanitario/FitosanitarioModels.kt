@@ -30,7 +30,7 @@ object EstadoContingencia {
 const val TIPO_CONTINGENCIA = "Otro"
 
 /** Máximo de fotos por contingencia que admite el backend. */
-const val MAX_FOTOS_CONTINGENCIA = 6
+const val MAX_FOTOS_CONTINGENCIA = 5
 
 /** Lo que el técnico llena en el formulario, más el contexto del cultivo que muestra el diseño. */
 data class ContingenciaInput(

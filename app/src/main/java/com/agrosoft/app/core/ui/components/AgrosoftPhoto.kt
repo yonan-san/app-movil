@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -29,20 +30,23 @@ fun AgrosoftPhoto(
     key: Any,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    size: Dp = AgrosoftDimens.PhotoThumb,
+    /** Lado de la miniatura; nulo para llenar el cuadrado que le dé quien la usa. */
+    size: Dp? = AgrosoftDimens.PhotoThumb,
+    cornerRadius: Dp = AgrosoftDimens.RadiusControl,
     load: () -> ByteArray?,
 ) {
     val bitmap: ImageBitmap? by produceState<ImageBitmap?>(initialValue = null, key) {
         value = withContext(Dispatchers.IO) { load()?.let(::decodeSampled) }
     }
-    val shape = RoundedCornerShape(AgrosoftDimens.RadiusControl)
-    Box(modifier = modifier.size(size).clip(shape).background(Slate200, shape)) {
+    val shape = RoundedCornerShape(cornerRadius)
+    val sizing = if (size != null) Modifier.size(size) else Modifier.fillMaxSize()
+    Box(modifier = modifier.then(sizing).clip(shape).background(Slate200, shape)) {
         bitmap?.let {
             Image(
                 bitmap = it,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(size),
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }

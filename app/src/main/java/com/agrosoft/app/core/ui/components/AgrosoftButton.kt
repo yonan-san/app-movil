@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import com.agrosoft.app.core.ui.theme.AgrosoftAlpha
@@ -30,7 +31,8 @@ import com.agrosoft.app.core.ui.theme.Green700
 /**
  * Botón principal: ancho completo. Por defecto tiene fondo verde en degradado;
  * con [containerColor] el fondo es de un solo color. Con [isLoading] muestra un indicador
- * y no responde a toques. Con [fillWidth] en `false` ocupa solo su contenido.
+ * y no responde a toques. Con [fillWidth] en `false` ocupa solo su contenido. Con [large] mide 52 dp,
+ * tiene esquinas más redondas y una sombra neutra.
  */
 @Composable
 fun AgrosoftButton(
@@ -45,29 +47,32 @@ fun AgrosoftButton(
     containerColor: Color? = null,
     enabled: Boolean = true,
     isLoading: Boolean = false,
+    large: Boolean = false,
+    /** Color inicial del degradado verde. */
+    gradientStart: Color = Green700,
 ) {
-    val shape = RoundedCornerShape(AgrosoftDimens.RadiusControl)
+    val shape = RoundedCornerShape(if (large) AgrosoftDimens.RadiusButtonLarge else AgrosoftDimens.RadiusControl)
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
 
     Row(
         modifier = modifier
             .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
-            .heightIn(min = AgrosoftDimens.TouchTarget)
+            .heightIn(min = if (large) AgrosoftDimens.ButtonLargeHeight else AgrosoftDimens.TouchTarget)
             .alpha(if (enabled || isLoading) 1f else AgrosoftAlpha.Disabled)
             // El color de la sombra solo se aplica desde Android 9.
             .shadow(
                 elevation = AgrosoftDimens.ButtonShadow,
                 shape = shape,
-                ambientColor = primary,
-                spotColor = primary,
+                ambientColor = if (large) Black else primary,
+                spotColor = if (large) Black else primary,
             )
             .clip(shape)
             .background(
                 if (containerColor != null) {
                     Brush.linearGradient(listOf(containerColor, containerColor))
                 } else {
-                    Brush.linearGradient(listOf(Green700, primary))
+                    Brush.linearGradient(listOf(gradientStart, primary))
                 }
             )
             .clickable(enabled = enabled && !isLoading, role = Role.Button, onClick = onClick)

@@ -63,7 +63,8 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `sync/SyncScheduler.kt` | Contrato para pedir una sincronización. |
 | `sync/SyncWorker.kt` | Trabajo de WorkManager que ejecuta la sincronización. |
 | `media/PhotoCompressor.kt` | Reduce las fotos a JPEG de hasta 420 KB para que quepan en el límite del backend. |
-| `media/CameraCapture.kt` | Archivo temporal para la cámara (FileProvider, sin permiso de cámara). |
+| `media/CameraCapture.kt` | Archivo temporal para la cámara (FileProvider). |
+| `media/GalleryConsentStore.kt` | Recuerda que ya se aceptó la hoja informativa de la galería. |
 | `notifications/SyncNotifier.kt` | Notificación del sistema cuando el servidor rechaza algo hecho sin internet. |
 | `validation/FormValidators.kt` | Validaciones de formularios (correo, contraseña, etc.). |
 | `ui/UiText.kt` | Textos de interfaz (recursos o cadenas). |
@@ -104,6 +105,9 @@ Archivos en la raíz: `AgrosoftApplication.kt` (arranque de la app) y `MainActiv
 | `AgrosoftSelectableCardRow.kt` | Fila de tarjetas seleccionables del mismo ancho. |
 | `AgrosoftTabs.kt` | Pestañas de texto con línea verde bajo la elegida. |
 | `AgrosoftFilterChips.kt` | Fila de filtros tipo etiqueta (una opción activa). |
+| `AgrosoftPhotoGrid.kt` | Cuadrícula de 3 fotos por fila con "x" para quitarlas. |
+| `AgrosoftPermissionSheet.kt` | Hoja inferior que explica un permiso antes de pedirlo. |
+| `AgrosoftPermissionWarning.kt` | Caja ámbar de permiso negado, con enlace. |
 | `AgrosoftPhoto.kt` | Miniatura de una foto guardada en el teléfono. |
 | `AgrosoftDropdownField.kt` | Campo de lista desplegable. |
 | `AgrosoftEmptyState.kt` | Lista sin registros como en el diseño: tarjeta de 130 de alto con el texto centrado; con `card = false`, solo el texto (avisos "no encontrado"); con `icon`, `actionText` y `onAction`, la variante de 210 de alto con ícono y botón (cultivos del técnico). |

@@ -271,6 +271,15 @@
     <string name="contingency_status_placeholder">Seleccionar estado</string>
     <string name="contingency_description">Descripción</string>
     <string name="contingency_evidences">Evidencias</string>
+    <string name="contingency_evidences_count">%1$d/%2$d evidencias</string>
+    <string name="camera_sheet_title">Permitir acceso a la cámara</string>
+    <string name="camera_sheet_message">AGROSOFT necesita la cámara para tomar fotos de las evidencias de la contingencia.</string>
+    <string name="gallery_sheet_title">Permitir acceso a la galería</string>
+    <string name="gallery_sheet_message">AGROSOFT necesita acceder a tus fotos para adjuntar evidencias.</string>
+    <string name="permission_allow">Permitir</string>
+    <string name="permission_not_now">Ahora no</string>
+    <string name="camera_denied">No tienes permiso para usar la cámara. Actívalo en los ajustes del dispositivo.</string>
+    <string name="permission_how_to">Cómo activarlo</string>
     <string name="contingency_save">Guardar contingencia</string>
     <string name="severity_alta">Alta</string>
     <string name="severity_media">Media</string>

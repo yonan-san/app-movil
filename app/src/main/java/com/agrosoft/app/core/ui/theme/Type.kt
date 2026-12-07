@@ -92,6 +92,12 @@ val SectionCardLabelStyle = TextStyle(
     lineHeight = 1.2.em,
 )
 
+/** Título de la sección "Evidencias" (18 sp, seminegrita). */
+val EvidenceTitleTextStyle = inter(18, FontWeight.SemiBold)
+
+/** Texto de "Cancelar" en un botón grande (14 sp, seminegrita). */
+val LargeSecondaryButtonTextStyle = inter(14, FontWeight.SemiBold)
+
 /** Estilo del dato destacado dentro de una frase, por ejemplo el correo. */
 val EmphasisSpanStyle = SpanStyle(fontWeight = FontWeight.Bold, color = Slate700)
 

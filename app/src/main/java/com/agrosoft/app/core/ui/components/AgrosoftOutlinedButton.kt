@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import com.agrosoft.app.core.ui.theme.AgrosoftDimens
 import com.agrosoft.app.core.ui.theme.Green800
+import com.agrosoft.app.core.ui.theme.LargeSecondaryButtonTextStyle
 import com.agrosoft.app.core.ui.theme.White
 
 /** Botón secundario con borde y texto verdes, por ejemplo "Ver detalle" en la tarjeta de un cultivo. */
@@ -28,11 +29,13 @@ fun AgrosoftOutlinedButton(
     /** Color del texto y del borde; por defecto verde. El botón "Cancelar" del diseño es gris. */
     contentColor: Color = Green800,
     borderColor: Color = Green800,
+    /** Mide 52 dp y tiene esquinas más redondas, para ir junto a un [AgrosoftButton] grande. */
+    large: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(AgrosoftDimens.RadiusControl)
+    val shape = RoundedCornerShape(if (large) AgrosoftDimens.RadiusButtonLarge else AgrosoftDimens.RadiusControl)
     Box(
         modifier = modifier
-            .heightIn(min = AgrosoftDimens.TouchTarget)
+            .heightIn(min = if (large) AgrosoftDimens.ButtonLargeHeight else AgrosoftDimens.TouchTarget)
             .clip(shape)
             .background(White)
             .border(AgrosoftDimens.BorderThin, borderColor, shape)
@@ -40,6 +43,6 @@ fun AgrosoftOutlinedButton(
             .padding(horizontal = AgrosoftDimens.SpaceMd),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = contentColor)
+        Text(text = text, style = if (large) LargeSecondaryButtonTextStyle else MaterialTheme.typography.labelLarge, color = contentColor)
     }
 }

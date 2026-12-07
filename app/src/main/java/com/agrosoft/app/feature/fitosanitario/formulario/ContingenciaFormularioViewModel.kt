@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.agrosoft.app.R
 import com.agrosoft.app.core.di.AppContainer
+import com.agrosoft.app.core.media.GalleryConsentStore
 import com.agrosoft.app.core.media.PhotoCompressor
 import com.agrosoft.app.core.ui.UiText
 import com.agrosoft.app.data.fitosanitario.ContingenciaInput
@@ -29,6 +30,7 @@ class ContingenciaFormularioViewModel(
     private val repository: FitosanitarioRepository,
     private val territorio: TerritorioRepository,
     private val compressor: PhotoCompressor,
+    private val galleryConsent: GalleryConsentStore,
     private val cultivoId: Long,
 ) : ViewModel() {
 
@@ -55,6 +57,24 @@ class ContingenciaFormularioViewModel(
 
     private fun change(block: ContingenciaFormularioUiState.() -> ContingenciaFormularioUiState) {
         _uiState.update { it.block().copy(error = null) }
+    }
+
+    fun showPermissionSheet(source: PhotoSource) = _uiState.update { it.copy(permissionSheet = source) }
+
+    fun dismissPermissionSheet() = _uiState.update { it.copy(permissionSheet = null) }
+
+    fun onCameraPermission(granted: Boolean) = _uiState.update { it.copy(cameraDenied = !granted) }
+
+    /** `true` si ya se puede abrir la galería; si no, muestra primero la hoja informativa. */
+    fun onPickPhotosClick(): Boolean {
+        if (galleryConsent.accepted) return true
+        showPermissionSheet(PhotoSource.GALLERY)
+        return false
+    }
+
+    fun acceptGallery() {
+        galleryConsent.accepted = true
+        dismissPermissionSheet()
     }
 
     /** Comprime las fotos elegidas o tomadas; las que no caben o no se pueden leer se omiten. */
@@ -122,6 +142,7 @@ class ContingenciaFormularioViewModel(
                     container.fitosanitarioRepository,
                     container.territorioRepository,
                     container.photoCompressor,
+                    container.galleryConsent,
                     cultivoId,
                 )
             }

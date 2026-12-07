@@ -9,6 +9,9 @@ val Green800 = Color(0xFF15733E)
 /** Verde oscuro de los títulos de las pantallas y tarjetas del técnico (`greenDark` en el diseño). */
 val GreenDark = Color(0xFF166534)
 val Green700 = Color(0xFF15803D)
+
+/** Inicio del degradado de "Guardar contingencia". */
+val GreenGradientDark = Color(0xFF17703F)
 val Green600 = Color(0xFF16A34A)
 val Green200 = Color(0xFFBBF7D0)
 val Green100 = Color(0xFFDCFCE7)
