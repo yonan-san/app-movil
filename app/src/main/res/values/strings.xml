@@ -37,6 +37,9 @@
     <string name="register_subtitle">Completa el formulario para solicitar acceso</string>
     <string name="register_avatar_label">Foto</string>
     <string name="register_avatar_hint">Sube una foto de perfil opcional</string>
+    <string name="register_avatar_change">Cambiar o eliminar foto</string>
+    <string name="register_photo_failed">No se pudo leer la foto. Puedes elegir otra o registrarte sin ella.</string>
+    <string name="verify_photo_not_saved">Tu cuenta se creó, pero la foto de perfil no se pudo guardar. Puedes agregarla después desde la web.</string>
     <string name="register_first_name_label">Nombre</string>
     <string name="register_first_name_placeholder">Tu nombre</string>
     <string name="register_last_name_label">Apellido</string>

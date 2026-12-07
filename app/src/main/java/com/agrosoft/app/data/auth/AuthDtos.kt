@@ -32,6 +32,8 @@ data class RegisterRequest(
     val idFicha: Int,
     /** Se omite cuando es null: el backend rechaza cadenas vacías en opcionales. */
     val telefono: String? = null,
+    /** Data URL (`data:image/jpeg;base64,...`); se omite sin foto. */
+    val fotoPerfil: String? = null,
 )
 
 @Serializable

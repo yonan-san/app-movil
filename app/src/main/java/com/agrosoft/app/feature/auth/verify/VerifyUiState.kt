@@ -15,6 +15,8 @@ data class VerifyUiState(
     val isResending: Boolean = false,
     val error: UiText? = null,
     val notice: UiText? = null,
+    /** La cuenta se creó, pero la foto de perfil no se guardó. */
+    val photoNotSaved: Boolean = false,
     /** El código se validó: la pantalla vuelve al Login y consume este valor. */
     val verified: Boolean = false,
 ) {

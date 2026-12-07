@@ -14,12 +14,19 @@ data class RegisterUiState(
     val password: String = "",
     val confirmPassword: String = "",
     val isPasswordVisible: Boolean = false,
+    /** Foto de perfil opcional, ya comprimida. */
+    val photo: ByteArray? = null,
+    val isProcessingPhoto: Boolean = false,
+    /** La foto elegida no se pudo leer; el registro sigue sin ella. */
+    val photoError: Boolean = false,
     val isLoading: Boolean = false,
     val error: UiText? = null,
     /** Correo de la cuenta creada: la pantalla navega a la verificación y lo consume. */
     val emailToVerify: String? = null,
     /** El correo con el código no salió (503): la verificación debe pedir uno nuevo. */
     val resendOnVerify: Boolean = false,
+    /** La cuenta se creó sin la foto porque el servidor la rechazó: la verificación lo avisa. */
+    val photoNotSaved: Boolean = false,
 )
 
 /** `apiName` es el valor que espera `programaFormacion` en el backend. */

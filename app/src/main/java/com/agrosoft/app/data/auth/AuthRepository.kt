@@ -10,6 +10,7 @@ import com.agrosoft.app.core.session.SessionState
 import com.agrosoft.app.core.session.SessionUser
 import com.agrosoft.app.data.permisos.PermisosApi
 import com.agrosoft.app.data.permisos.PermisosStore
+import okio.ByteString.Companion.toByteString
 
 sealed interface LoginResult {
     data class Success(val role: AppRole) : LoginResult
@@ -32,6 +33,9 @@ sealed interface RegisterResult {
     data object EmailTaken : RegisterResult
     data object IdentificationTaken : RegisterResult
     data class Failure(val error: ApiError) : RegisterResult
+
+    /** El servidor rechazó la foto y se registró sin ella; [result] es lo que pasó en ese segundo intento. */
+    data class PhotoRejected(val result: RegisterResult) : RegisterResult
 }
 
 data class RegisterData(
@@ -43,6 +47,8 @@ data class RegisterData(
     val programApiName: String,
     val ficha: Int,
     val password: String,
+    /** Foto de perfil ya comprimida (JPEG), si eligió una. */
+    val photo: ByteArray? = null,
 )
 
 /** Rol que envía siempre el registro de la móvil: quien se registra desde la app es Aprendiz. */
@@ -103,12 +109,22 @@ class AuthRepository(
             programaFormacion = data.programApiName,
             idFicha = data.ficha,
             telefono = data.phone.trim().ifEmpty { null },
+            fotoPerfil = data.photo?.let { "data:image/jpeg;base64," + it.toByteString().base64() },
         )
         return when (val result = caller.call { authApi.register(body) }) {
             is ApiResult.Success -> RegisterResult.Success
-            is ApiResult.Failure -> registerFailure(result.error)
+            is ApiResult.Failure ->
+                // La foto es opcional: si es lo que el servidor rechaza, la cuenta se crea sin ella.
+                if (body.fotoPerfil != null && isPhotoRejection(result.error)) {
+                    RegisterResult.PhotoRejected(register(data.copy(photo = null)))
+                } else {
+                    registerFailure(result.error)
+                }
         }
     }
+
+    private fun isPhotoRejection(error: ApiError): Boolean = error is ApiError.Http &&
+        (error.status == HTTP_TOO_LARGE || (error.status == HTTP_BAD_REQUEST && error.message.contains("fotoPerfil")))
 
     private fun registerFailure(error: ApiError): RegisterResult = when {
         error is ApiError.Http && error.status == HTTP_CONFLICT ->
@@ -170,6 +186,8 @@ class AuthRepository(
     }
 
     private companion object {
+        const val HTTP_BAD_REQUEST = 400
+        const val HTTP_TOO_LARGE = 413
         const val HTTP_UNAUTHORIZED = 401
         const val HTTP_FORBIDDEN = 403
         const val HTTP_CONFLICT = 409

@@ -1,5 +1,8 @@
 package com.agrosoft.app.feature.auth.register
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,7 +38,7 @@ import com.agrosoft.app.core.ui.theme.Green800
 @Composable
 fun RegisterScreen(
     onNavigateBack: () -> Unit,
-    onRegistered: (email: String, resendCode: Boolean) -> Unit,
+    onRegistered: (email: String, resendCode: Boolean, photoNotSaved: Boolean) -> Unit,
     viewModel: RegisterViewModel = viewModel(factory = RegisterViewModel.factory(LocalAppContainer.current)),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -43,12 +46,19 @@ fun RegisterScreen(
     LaunchedEffect(uiState.emailToVerify) {
         uiState.emailToVerify?.let {
             viewModel.onVerificationNavigationHandled()
-            onRegistered(it, uiState.resendOnVerify)
+            onRegistered(it, uiState.resendOnVerify, uiState.photoNotSaved)
         }
+    }
+
+    // Selector de fotos del sistema: no pide permiso de galería.
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { viewModel.onPhotoPicked(it.toString()) }
     }
 
     RegisterContent(
         uiState = uiState,
+        onPickPhoto = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onRemovePhoto = viewModel::onRemovePhoto,
         onBackClick = onNavigateBack,
         onFirstNameChange = viewModel::onFirstNameChange,
         onLastNameChange = viewModel::onLastNameChange,
@@ -67,6 +77,8 @@ fun RegisterScreen(
 @Composable
 private fun RegisterContent(
     uiState: RegisterUiState,
+    onPickPhoto: () -> Unit,
+    onRemovePhoto: () -> Unit,
     onBackClick: () -> Unit,
     onFirstNameChange: (String) -> Unit,
     onLastNameChange: (String) -> Unit,
@@ -111,9 +123,18 @@ private fun RegisterContent(
         AgrosoftAvatarPicker(
             label = stringResource(R.string.register_avatar_label),
             hint = stringResource(R.string.register_avatar_hint),
-            onClick = {}, // Sin acción por ahora.
+            onClick = onPickPhoto,
             modifier = Modifier.align(Alignment.Start),
+            photo = uiState.photo,
+            photoDescription = stringResource(R.string.register_avatar_label),
+            removeText = stringResource(R.string.register_avatar_change),
+            onRemove = onRemovePhoto,
+            isLoading = uiState.isProcessingPhoto,
         )
+        if (uiState.photoError) {
+            Spacer(Modifier.height(AgrosoftDimens.SpaceMd))
+            ErrorMessage(message = stringResource(R.string.register_photo_failed))
+        }
         Spacer(Modifier.height(AgrosoftDimens.SpaceLg))
 
         AgrosoftTextField(
@@ -225,6 +246,8 @@ private fun RegisterContentPreview() {
     AgrosoftTheme {
         RegisterContent(
             uiState = RegisterUiState(),
+            onPickPhoto = {},
+            onRemovePhoto = {},
             onBackClick = {},
             onFirstNameChange = {},
             onLastNameChange = {},

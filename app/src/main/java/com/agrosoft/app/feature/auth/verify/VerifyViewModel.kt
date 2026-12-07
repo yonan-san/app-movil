@@ -27,7 +27,9 @@ class VerifyViewModel(
 
     private val email: String = savedStateHandle[AppRoutes.ARG_EMAIL] ?: ""
 
-    private val _uiState = MutableStateFlow(VerifyUiState(maskedEmail = maskEmail(email)))
+    private val _uiState = MutableStateFlow(
+        VerifyUiState(maskedEmail = maskEmail(email), photoNotSaved = savedStateHandle[AppRoutes.ARG_PHOTO_FAILED] ?: false),
+    )
     val uiState: StateFlow<VerifyUiState> = _uiState.asStateFlow()
 
     init {

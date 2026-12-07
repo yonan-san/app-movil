@@ -106,6 +106,10 @@ private fun VerifyContent(
         )
         Spacer(Modifier.height(AgrosoftDimens.SpaceLg))
 
+        if (uiState.photoNotSaved) {
+            ErrorMessage(message = stringResource(R.string.verify_photo_not_saved))
+            Spacer(Modifier.height(AgrosoftDimens.SpaceMd))
+        }
         uiState.notice?.let {
             AgrosoftInfoMessage(text = it.asString())
             Spacer(Modifier.height(AgrosoftDimens.SpaceMd))

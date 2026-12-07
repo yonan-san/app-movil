@@ -35,19 +35,22 @@ object AppRoutes {
     /** Si es `true`, la verificación pide un código nuevo al abrirse. */
     const val ARG_RESEND = "resend"
 
+    /** Si es `true`, la cuenta se creó pero la foto de perfil no se guardó. */
+    const val ARG_PHOTO_FAILED = "photoFailed"
+
     /** Clave del aviso "correo verificado" que se deja en la entrada del Login. */
     const val KEY_EMAIL_VERIFIED = "email_verified"
 
     const val LOGIN = "login"
     const val REGISTER = "register"
-    const val VERIFY = "verify?$ARG_EMAIL={$ARG_EMAIL}&$ARG_RESEND={$ARG_RESEND}"
+    const val VERIFY = "verify?$ARG_EMAIL={$ARG_EMAIL}&$ARG_RESEND={$ARG_RESEND}&$ARG_PHOTO_FAILED={$ARG_PHOTO_FAILED}"
     const val RECOVER = "recover"
     const val RECOVER_SENT = "recover_sent?$ARG_EMAIL={$ARG_EMAIL}"
     const val HOME_TECNICO = "home_tecnico"
     const val HOME_APRENDIZ = "home_aprendiz"
 
-    fun verify(email: String, resendCode: Boolean = false) =
-        "verify?$ARG_EMAIL=${Uri.encode(email)}&$ARG_RESEND=$resendCode"
+    fun verify(email: String, resendCode: Boolean = false, photoFailed: Boolean = false) =
+        "verify?$ARG_EMAIL=${Uri.encode(email)}&$ARG_RESEND=$resendCode&$ARG_PHOTO_FAILED=$photoFailed"
 
     fun recoverSent(email: String) = "recover_sent?$ARG_EMAIL=${Uri.encode(email)}"
 
@@ -64,9 +67,11 @@ private val emailArgument = listOf(
     }
 )
 
-private val verifyArguments = emailArgument + navArgument(AppRoutes.ARG_RESEND) {
-    type = NavType.BoolType
-    defaultValue = false
+private val verifyArguments = emailArgument + listOf(AppRoutes.ARG_RESEND, AppRoutes.ARG_PHOTO_FAILED).map { name ->
+    navArgument(name) {
+        type = NavType.BoolType
+        defaultValue = false
+    }
 }
 
 private val homeRoutes = setOf(AppRoutes.HOME_TECNICO, AppRoutes.HOME_APRENDIZ)
@@ -99,7 +104,9 @@ fun AppNavHost() {
         composable(AppRoutes.REGISTER) {
             RegisterScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onRegistered = { email, resendCode -> navController.navigate(AppRoutes.verify(email, resendCode)) },
+                onRegistered = { email, resendCode, photoNotSaved ->
+                    navController.navigate(AppRoutes.verify(email, resendCode, photoNotSaved))
+                },
             )
         }
         composable(AppRoutes.VERIFY, arguments = verifyArguments) {

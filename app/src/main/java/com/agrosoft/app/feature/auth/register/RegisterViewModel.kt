@@ -1,5 +1,6 @@
 package com.agrosoft.app.feature.auth.register
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -18,7 +19,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel() {
+class RegisterViewModel(
+    private val authRepository: AuthRepository,
+    /** Lee y comprime la foto de la dirección dada; nulo si no se puede leer. */
+    private val loadPhoto: suspend (String) -> ByteArray?,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
@@ -44,11 +49,22 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
     fun onTogglePasswordVisibility() =
         _uiState.update { it.copy(isPasswordVisible = !it.isPasswordVisible) }
 
+    fun onPhotoPicked(uri: String) {
+        _uiState.update { it.copy(isProcessingPhoto = true, photoError = false) }
+        viewModelScope.launch {
+            val photo = loadPhoto(uri)
+            // Si falla se conserva la foto anterior, si había.
+            _uiState.update { it.copy(isProcessingPhoto = false, photo = photo ?: it.photo, photoError = photo == null) }
+        }
+    }
+
+    fun onRemovePhoto() = _uiState.update { it.copy(photo = null, photoError = false) }
+
     fun onVerificationNavigationHandled() = _uiState.update { it.copy(emailToVerify = null) }
 
     fun onSubmit() {
         val state = _uiState.value
-        if (state.isLoading) return
+        if (state.isLoading || state.isProcessingPhoto) return
         val problem = validate(state)
         if (problem != null) {
             _uiState.update { it.copy(error = UiText.Resource(problem)) }
@@ -63,12 +79,15 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
             programApiName = requireNotNull(state.program).apiName,
             ficha = requireNotNull(state.ficha.toIntOrNull()),
             password = state.password,
+            photo = state.photo,
         )
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             val email = state.email.trim().lowercase()
-            val result = authRepository.register(data)
-            _uiState.update { current ->
+            val outcome = authRepository.register(data)
+            val result = if (outcome is RegisterResult.PhotoRejected) outcome.result else outcome
+            _uiState.update { state ->
+                val current = state.copy(photoNotSaved = outcome is RegisterResult.PhotoRejected)
                 when (result) {
                     // Con 503 la cuenta quedó creada pero el código no salió: la verificación lo pide de nuevo.
                     RegisterResult.Success -> current.copy(isLoading = false, emailToVerify = email)
@@ -79,6 +98,8 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
                     RegisterResult.IdentificationTaken ->
                         current.copy(isLoading = false, error = UiText.Resource(R.string.register_error_id_taken))
                     is RegisterResult.Failure -> current.copy(isLoading = false, error = result.error.toUiText())
+                    // El segundo intento va sin foto: no puede volver a rechazarla.
+                    is RegisterResult.PhotoRejected -> current.copy(isLoading = false)
                 }
             }
         }
@@ -99,7 +120,9 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
         private const val MIN_PASSWORD_LENGTH = 8
 
         fun factory(container: AppContainer) = viewModelFactory {
-            initializer { RegisterViewModel(container.authRepository) }
+            initializer {
+                RegisterViewModel(container.authRepository) { container.photoCompressor.compress(Uri.parse(it), upright = true) }
+            }
         }
     }
 }
