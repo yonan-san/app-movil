@@ -7,12 +7,18 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Backend local para el celular real: se lee de local.properties (no se sube a Git).
-//   api.host.device=192.168.137.232
-//   api.port=3000   (opcional, por defecto 3000)
+// URL del backend desplegado (HTTPS): `api.url` de gradle.properties, que sí se sube a Git.
+// Para probar contra tu backend local, en local.properties (no se sube a Git):
+//   api.use.local=true
+//   api.host.device=192.168.137.32   (IP del equipo; el emulador usa 10.0.2.2)
+//   api.port=3000                    (opcional, por defecto 3000)
+// Sin `api.use.local=true` el debug usa la URL desplegada. El release siempre la usa.
 val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
+fun String.normalizedBaseUrl() = trim().trimEnd('/') + "/"
+val remoteUrl: String = (providers.gradleProperty("api.url").orNull ?: "").normalizedBaseUrl()
+val useLocal: Boolean = localProps.getProperty("api.use.local")?.trim().equals("true", ignoreCase = true)
 val emulatorHost = "10.0.2.2"
 val deviceHost: String = localProps.getProperty("api.host.device")?.trim().orEmpty().ifEmpty { emulatorHost }
 val apiPort: String = localProps.getProperty("api.port")?.trim().orEmpty().ifEmpty { "3000" }
@@ -31,14 +37,15 @@ abstract class GenerateDebugNetworkConfig : DefaultTask() {
         val domains = hosts.get().distinct().joinToString(separator = System.lineSeparator()) {
             "        <domain includeSubdomains=\"false\">$it</domain>"
         }
+        val domainConfig = if (domains.isEmpty()) "" else """    <domain-config cleartextTrafficPermitted="true">
+$domains
+    </domain-config>
+"""
         xmlDir.resolve("network_security_config.xml").writeText(
             """<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true">
-$domains
-    </domain-config>
-</network-security-config>
+$domainConfig</network-security-config>
 """,
         )
     }
@@ -47,7 +54,7 @@ $domains
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
         val task = tasks.register<GenerateDebugNetworkConfig>("generate${variant.name.replaceFirstChar { it.uppercase() }}NetworkConfig") {
-            hosts.set(listOf(emulatorHost, deviceHost))
+            hosts.set(if (useLocal) listOf(emulatorHost, deviceHost) else emptyList())
         }
         variant.sources.res?.addGeneratedSourceDirectory(task, GenerateDebugNetworkConfig::outputDir)
     }
@@ -71,15 +78,15 @@ android {
 
     buildTypes {
         debug {
-            // Emulador: 10.0.2.2 es el equipo anfitrión. Celular real: api.host.device de local.properties.
-            // La app elige una u otra en ejecución (ver core/network/ApiBaseUrl.kt).
-            buildConfigField("String", "API_BASE_URL_EMULATOR", "\"http://$emulatorHost:$apiPort/\"")
-            buildConfigField("String", "API_BASE_URL_DEVICE", "\"http://$deviceHost:$apiPort/\"")
+            // Con api.use.local=true la app elige en ejecución emulador (10.0.2.2) o celular (ver core/network/ApiBaseUrl.kt).
+            val emulatorUrl = if (useLocal) "http://$emulatorHost:$apiPort/" else remoteUrl
+            val deviceUrl = if (useLocal) "http://$deviceHost:$apiPort/" else remoteUrl
+            buildConfigField("String", "API_BASE_URL_EMULATOR", "\"$emulatorUrl\"")
+            buildConfigField("String", "API_BASE_URL_DEVICE", "\"$deviceUrl\"")
         }
         release {
-            // Pendiente: URL real del backend desplegado (HTTPS).
-            buildConfigField("String", "API_BASE_URL_EMULATOR", "\"https://api.agrosoft.invalid/\"")
-            buildConfigField("String", "API_BASE_URL_DEVICE", "\"https://api.agrosoft.invalid/\"")
+            buildConfigField("String", "API_BASE_URL_EMULATOR", "\"$remoteUrl\"")
+            buildConfigField("String", "API_BASE_URL_DEVICE", "\"$remoteUrl\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

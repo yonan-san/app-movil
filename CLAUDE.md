@@ -16,7 +16,7 @@ Lo que sigue se obtuvo leyendo el código, sin ejecutar el backend ni la web. Si
 - Todo el código en **Kotlin** con **Jetpack Compose** y arquitectura **MVVM**.
 - Solo roles **Técnico** (`ENCARGADO_TECNICO`) y **Aprendiz** (`APRENDIZ`). En la interfaz de la móvil se muestran como **"Encargado técnico"** y **"Aprendiz"**. El Administrador usa solo la web: si inicia sesión en la móvil, **mostrar un mensaje y no dejarlo entrar** (no guardar el token; si `rol` es `ADMINISTRADOR` o `null`, no navegar). Aplicar la misma comprobación al restaurar una sesión, usando `GET /permisos/mios`, que devuelve `rol`.
 - Los diseños salen de **Figma** (se pasa un enlace por pantalla).
-- URL base en el emulador: `http://10.0.2.2:3000`. `main.ts` usa `PORT` o 3000, y el `.env` actual no define `PORT`.
+- **URL del backend (2026-12-09):** por defecto la app usa el backend desplegado, `api.url` en `gradle.properties` (HTTPS, sin prefijo `/api`; se normaliza con una sola barra final). Debug y release la usan; el release siempre. Para probar contra el backend local, en `local.properties` (no se sube a Git): `api.use.local=true` + `api.host.device=<IP del equipo>` (el emulador usa `http://10.0.2.2:3000`); solo entonces el debug permite HTTP en claro hacia esos hosts. `main.ts` usa `PORT` o 3000.
 
 ## Regla de diseño (obligatoria)
 
