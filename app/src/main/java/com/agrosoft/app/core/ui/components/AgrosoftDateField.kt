@@ -38,20 +38,22 @@ fun AgrosoftDateField(
     date: LocalDate?,
     displayText: String,
     placeholder: String,
-    @DrawableRes leadingIcon: Int,
+    @DrawableRes leadingIcon: Int?,
     onDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showPicker by remember { mutableStateOf(false) }
 
     AgrosoftFieldContainer(label = label, modifier = modifier, onClick = { showPicker = true }) {
-        Icon(
-            painter = painterResource(leadingIcon),
-            contentDescription = null,
-            tint = Slate400,
-            modifier = Modifier.size(AgrosoftDimens.IconField),
-        )
-        Spacer(Modifier.width(AgrosoftDimens.SpaceSm))
+        if (leadingIcon != null) {
+            Icon(
+                painter = painterResource(leadingIcon),
+                contentDescription = null,
+                tint = Slate400,
+                modifier = Modifier.size(AgrosoftDimens.IconField),
+            )
+            Spacer(Modifier.width(AgrosoftDimens.SpaceSm))
+        }
         Text(
             text = if (date != null) displayText else placeholder,
             style = MaterialTheme.typography.bodyLarge,

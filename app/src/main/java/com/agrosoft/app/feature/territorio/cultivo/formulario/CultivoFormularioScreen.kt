@@ -95,17 +95,17 @@ private fun CultivoFormularioContent(
                 value = uiState.nombre,
                 onValueChange = onNombre,
                 label = stringResource(R.string.crop_form_name),
-                leadingIcon = R.drawable.ic_sprout,
+                leadingIcon = null,
             )
             AgrosoftTextField(
                 value = uiState.categoria,
                 onValueChange = onCategoria,
                 label = stringResource(R.string.crop_form_category),
-                leadingIcon = R.drawable.ic_clipboard_list,
+                leadingIcon = null,
             )
             AgrosoftDropdownField(
                 label = stringResource(R.string.crop_form_location),
-                leadingIcon = R.drawable.ic_map_pinned,
+                leadingIcon = null,
                 options = uiState.ubicaciones,
                 selectedOption = uiState.ubicacion,
                 optionLabel = { it.etiqueta },
@@ -117,12 +117,12 @@ private fun CultivoFormularioContent(
                 date = uiState.fechaSiembra,
                 displayText = formatDate(uiState.fechaSiembra.toString()).orEmpty(),
                 placeholder = "",
-                leadingIcon = R.drawable.ic_calendar,
+                leadingIcon = null,
                 onDateSelected = onFecha,
             )
             AgrosoftDropdownField(
                 label = stringResource(R.string.crop_form_manager),
-                leadingIcon = R.drawable.ic_user,
+                leadingIcon = null,
                 options = uiState.encargados,
                 selectedOption = uiState.encargado,
                 optionLabel = { it.nombre },
@@ -133,7 +133,7 @@ private fun CultivoFormularioContent(
                 onValueChange = onCosto,
                 label = stringResource(R.string.crop_form_cost),
                 placeholder = stringResource(R.string.crop_form_cost_placeholder),
-                leadingIcon = R.drawable.ic_hash,
+                leadingIcon = null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
             uiState.error?.let { ErrorMessage(it.asString()) }
